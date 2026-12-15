@@ -26,7 +26,13 @@ export class ApiError extends Error {
   readonly body: ErrorBody;
 
   constructor(status: number, body: ErrorBody) {
-    super(body.message);
+    // A server-side failure is only useful to report with its reference,
+    // which finds the matching line in the server log.
+    super(
+      status >= 500 && body.correlation_id
+        ? `${body.message} (reference ${body.correlation_id})`
+        : body.message,
+    );
     this.name = "ApiError";
     this.status = status;
     this.body = body;
