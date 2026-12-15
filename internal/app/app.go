@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/Christopher-Doyle/PULSE/internal/alerts"
 	"io/fs"
 	"log/slog"
 	"net"
@@ -41,7 +42,7 @@ type Components struct {
 	Tracker  *stream.Tracker
 
 	// Set by Prepare when present.
-	Alerts server.Alerts
+	Alerts *alerts.Service
 	Extra  func(mux *http.ServeMux, wrap func(httpx.Handler) http.Handler)
 	// Background goroutines started after the listener is up; they must
 	// return when ctx ends.
@@ -116,10 +117,15 @@ func Open(ctx context.Context, opts Options) (*Components, error) {
 	hub := stream.New(stream.Options{Now: now, Log: log})
 	tracker := stream.NewTracker(hub, st, now, log, 0)
 	ing.AddObserver(tracker)
+	al, err := alerts.New(ctx, st, hub, log, now)
+	if err != nil {
+		return fail(err)
+	}
+	ing.AddObserver(al)
 	return &Components{
 		Config: cfg, Log: log, Now: now, Store: st, Settings: set, Ingest: ing,
 		Auth: auth.NewManager(st, cfg.TLSEnabled(), now),
-		Hub:  hub, Tracker: tracker,
+		Hub:  hub, Tracker: tracker, Alerts: al,
 	}, nil
 }
 

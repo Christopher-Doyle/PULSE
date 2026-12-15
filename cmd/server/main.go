@@ -114,6 +114,11 @@ func runDemo(ctx context.Context) error {
 			log.Info("SYNTHETIC demo fleet ready", "devices", stats.Devices, "raw_samples", stats.RawSamples,
 				"minute_buckets", stats.MinuteBuckets, "hour_buckets", stats.HourBuckets, "checks", stats.Checks,
 				"took", time.Since(start).Round(time.Millisecond))
+			fired, err := demo.SeedAlerts(ctx, c.Store, c.Alerts, start, demo.DefaultHistory)
+			if err != nil {
+				return err
+			}
+			log.Info("SYNTHETIC alert history replayed", "rules", len(demo.Rules), "alerts", fired)
 			src := &demo.Source{Ingest: c.Ingest, Store: c.Store, Now: c.Now, Log: log}
 			if err := src.Start(ctx, start); err != nil {
 				return err

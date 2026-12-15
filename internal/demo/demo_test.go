@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/Christopher-Doyle/PULSE/internal/alerts"
 	"github.com/Christopher-Doyle/PULSE/internal/ids"
 	"github.com/Christopher-Doyle/PULSE/internal/ingest"
 	"github.com/Christopher-Doyle/PULSE/internal/metrics"
@@ -199,6 +200,52 @@ func TestSourceContinuesFromSeedThroughIngest(t *testing.T) {
 
 // BenchmarkSeedDefault measures a full demo seed (the startup cost of
 // `pulse-server demo`).
+func TestSeedAlertsReplaysTheSpikeCycle(t *testing.T) {
+	ctx := context.Background()
+	now := t0
+	st := openStore(t, &now)
+	h := small
+	h.Raw = 2 * time.Hour
+	for range 2 { // reseeding replaces the rules rather than conflicting
+		if _, err := SeedFleet(ctx, st, now, h); err != nil {
+			t.Fatal(err)
+		}
+		svc, err := alerts.New(ctx, st, nil, slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now })
+		if err != nil {
+			t.Fatal(err)
+		}
+		n, err := SeedAlerts(ctx, st, svc, now, h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// One alert per 20 minute spike: six in two hours, give or take
+		// the cycles cut by the window edges.
+		if n < 5 || n > 7 {
+			t.Fatalf("%d alerts from two hours of spikes", n)
+		}
+		list, _ := svc.List(ctx, store.AlertFilter{Limit: 500})
+		for _, a := range list {
+			if a.DeviceLabel != "demo-build-runner" || !a.Synthetic {
+				t.Fatalf("unexpected alert %+v", a)
+			}
+			if a.State != "resolved" && a.State != "firing" && a.State != "recovering" {
+				t.Fatalf("state %s", a.State)
+			}
+		}
+		resolved := list[len(list)-1]
+		d, _ := svc.Get(ctx, resolved.ID)
+		var steps []string
+		for _, e := range d.Events {
+			steps = append(steps, e.To)
+		}
+		// The 84% plateau sits between the fire (90) and clear (75) levels,
+		// so the alert stays firing through it and resolves only afterwards.
+		if len(steps) != 4 || steps[2] != "recovering" || d.Events[2].At.Sub(*d.FiredAt) < 4*time.Minute {
+			t.Fatalf("timeline %v (fired %v, recovering %v)", steps, d.FiredAt, d.Events[2].At)
+		}
+	}
+}
+
 func BenchmarkSeedDefault(b *testing.B) {
 	now := t0
 	for b.Loop() {
