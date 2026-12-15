@@ -18,6 +18,9 @@ const DevicePage = lazy(() =>
 const AlertsPage = lazy(() =>
   import("./pages/alerts/AlertsPage").then((m) => ({ default: m.AlertsPage })),
 );
+const ChecksPage = lazy(() =>
+  import("./pages/checks/ChecksPage").then((m) => ({ default: m.ChecksPage })),
+);
 const ExplorerPage = lazy(() =>
   import("./pages/explorer/ExplorerPage").then((m) => ({ default: m.ExplorerPage })),
 );
@@ -39,6 +42,7 @@ function Screens() {
           <Route path="/" element={<FleetPage />} />
           <Route path="/devices/:id" element={<DevicePage />} />
           <Route path="/alerts" element={<AlertsPage />} />
+          <Route path="/checks" element={<ChecksPage />} />
           <Route path="/explorer" element={<ExplorerPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />

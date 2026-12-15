@@ -1,0 +1,156 @@
+.checks-page {
+  max-width: 1200px;
+}
+
+.checks-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-2);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.checks-summary [data-state="down"] {
+  color: var(--danger);
+}
+
+.checks-summary [data-state="up"] {
+  color: var(--success);
+}
+
+.check-list {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px var(--s-2) var(--s-2);
+  border-left: 3px solid var(--hairline-strong);
+}
+
+.check-card[data-state="up"] {
+  border-left-color: var(--success);
+}
+
+.check-card[data-state="down"] {
+  border-left-color: var(--danger);
+}
+
+.check-card[data-state="off"] {
+  border-left-style: dashed;
+}
+
+.check-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-half) 12px;
+}
+
+.check-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.check-device {
+  color: var(--muted);
+}
+
+.check-actions {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.check-url {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+/* The strip takes the room; the facts sit beside it, below it when narrow. */
+.check-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s-1) var(--s-3);
+}
+
+.check-strip {
+  display: block;
+  width: 100%;
+  height: 36px;
+  padding: 4px 6px;
+  box-sizing: content-box;
+  border-radius: var(--r-chip);
+  background: var(--panel-sunk);
+}
+
+.check-strip-wrap {
+  margin: 0;
+  min-width: 0;
+}
+
+.check-strip-axis {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 6px 0;
+  font-size: var(--text-2xs);
+  color: var(--muted);
+}
+
+.cs-pass {
+  fill: var(--success);
+}
+
+.cs-fail {
+  fill: var(--danger);
+}
+
+.cs-empty {
+  fill: var(--hairline-strong);
+}
+
+.check-card[data-state="off"] .cs-pass,
+.check-card[data-state="off"] .cs-fail {
+  fill: var(--muted);
+}
+
+.check-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3);
+  margin: 0;
+}
+
+.check-facts dd {
+  margin: 4px 0 0;
+  white-space: nowrap;
+}
+
+.check-why {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: var(--r-chip);
+  background: var(--danger-wash);
+  font-size: var(--text-sm);
+}
+
+.target-editor {
+  width: min(560px, calc(100vw - 32px));
+  max-height: 84dvh;
+  overflow-y: auto;
+}
+
+@media (max-width: 760px) {
+  .check-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

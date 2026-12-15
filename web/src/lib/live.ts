@@ -9,6 +9,7 @@
 import { api } from "./api";
 import type {
   AlertView,
+  CheckPayload,
   DeviceView,
   LiveEvent,
   Overview,
@@ -41,7 +42,12 @@ export interface LiveState {
   /** Arrival times of recent events (ms), for the heartbeat trace. */
   beats: number[];
   spark: Record<string, Record<string, SparkPoint[]>>;
+  /** Check results received on the stream since load, newest last, per target. */
+  checks: Record<string, CheckPayload[]>;
 }
+
+/** Live check results kept per target. */
+export const LIVE_CHECKS = 60;
 
 const initial: LiveState = {
   loaded: false,
@@ -55,6 +61,7 @@ const initial: LiveState = {
   lastEventAt: null,
   beats: [],
   spark: {},
+  checks: {},
 };
 
 type Listener = () => void;
@@ -228,6 +235,7 @@ export class LiveStore {
     let devices = this.state.devices;
     let spark = this.state.spark;
     let alerts = this.state.alerts;
+    let checks = this.state.checks;
     let resync = false;
     const cloneDevice = (id: string): DeviceView | undefined => {
       const d = devices[id];
@@ -287,6 +295,12 @@ export class LiveStore {
           if (d) d.active_alerts = alerts.filter((x) => x.device_id === a.device_id).length;
           break;
         }
+        case "health.check": {
+          const c = ev.payload as CheckPayload;
+          if (checks === this.state.checks) checks = { ...checks };
+          checks[c.target_id] = (checks[c.target_id] ?? []).concat(c).slice(-LIVE_CHECKS);
+          break;
+        }
         case "resync":
           resync = true;
           break;
@@ -298,6 +312,7 @@ export class LiveStore {
       order: devices === this.state.devices ? this.state.order : sortOrder(devices),
       spark,
       alerts,
+      checks,
       lastEventAt: now,
       beats,
       stream: "live",

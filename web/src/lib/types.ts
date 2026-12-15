@@ -224,6 +224,53 @@ export interface SamplesPayload {
   samples: { metric: string; t: string; v: number }[];
 }
 
+export interface CheckPayload {
+  device_id: string;
+  target_id: string;
+  observed_at: string;
+  success: boolean;
+  status_code?: number;
+  latency_ms?: number;
+  error?: string;
+  synthetic: boolean;
+}
+
+export interface HealthCheckView {
+  id: string;
+  target_id: string;
+  observed_at: string;
+  success: boolean;
+  status_code: number | null;
+  latency_ms: number | null;
+  error: string;
+}
+
+export interface ServiceTargetView {
+  id: string;
+  device_id: string;
+  device_label: string;
+  name: string;
+  url: string;
+  enabled: boolean;
+  timeout_ms: number;
+  allow_local: boolean;
+  synthetic: boolean;
+  consecutive_failures: number;
+  success_rate_1h: number | null;
+  checks_1h: number;
+  latest: HealthCheckView | null;
+  updated_at: string;
+}
+
+export interface ServiceTargetInput {
+  device_id: string;
+  name: string;
+  url: string;
+  enabled: boolean;
+  timeout_ms: number;
+  allow_local: boolean;
+}
+
 export interface StatusPayload {
   device_id: string;
   from?: string;

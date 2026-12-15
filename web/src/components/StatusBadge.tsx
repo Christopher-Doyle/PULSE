@@ -2,6 +2,9 @@ import {
   IconAlertOctagon,
   IconAlertTriangle,
   IconArrowBackUp,
+  IconCircleDashed,
+  IconCircleOff,
+  IconCircleX,
   IconCircleCheck,
   IconClockPause,
   IconHourglassLow,
@@ -9,6 +12,7 @@ import {
   IconPlugConnectedX,
   type Icon,
 } from "@tabler/icons-react";
+import type { CheckState } from "../lib/checks";
 import type { AlertState, DisplayStatus } from "../lib/types";
 import "./status-badge.css";
 
@@ -27,6 +31,13 @@ const ALERT: Record<AlertState, { icon: Icon; label: string; tone: Tone }> = {
   firing: { icon: IconAlertOctagon, label: "Firing", tone: "danger" },
   recovering: { icon: IconArrowBackUp, label: "Recovering", tone: "accent" },
   resolved: { icon: IconCircleCheck, label: "Resolved", tone: "success" },
+};
+
+const CHECK: Record<CheckState, { icon: Icon; label: string; tone: Tone }> = {
+  up: { icon: IconCircleCheck, label: "Up", tone: "success" },
+  down: { icon: IconCircleX, label: "Down", tone: "danger" },
+  waiting: { icon: IconCircleDashed, label: "No result yet", tone: "muted" },
+  off: { icon: IconCircleOff, label: "Off", tone: "muted" },
 };
 
 interface Props {
@@ -54,4 +65,8 @@ export function DeviceStatusBadge({ status, ...rest }: Props & { status: Display
 
 export function AlertStateBadge({ state, ...rest }: Props & { state: AlertState }) {
   return <Badge spec={ALERT[state]} {...rest} />;
+}
+
+export function CheckStateBadge({ state, ...rest }: Props & { state: CheckState }) {
+  return <Badge spec={CHECK[state]} {...rest} />;
 }

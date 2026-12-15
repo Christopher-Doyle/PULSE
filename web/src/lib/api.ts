@@ -9,11 +9,14 @@ import type {
   AlertView,
   DeviceView,
   ErrorBody,
+  HealthCheckView,
   MetricDefinition,
   Overview,
   RegistrationTokenView,
   Resolution,
   Series,
+  ServiceTargetInput,
+  ServiceTargetView,
   SessionState,
   SettingsView,
 } from "./types";
@@ -139,6 +142,17 @@ export const api = {
     request<AlertRuleView>("PUT", `/api/v1/alert-rules/${encodeURIComponent(id)}`, rule),
   deleteAlertRule: (id: string) =>
     request<undefined>("DELETE", `/api/v1/alert-rules/${encodeURIComponent(id)}`),
+
+  serviceTargets: () => request<{ targets: ServiceTargetView[] }>("GET", "/api/v1/service-targets"),
+  putServiceTarget: (id: string, t: ServiceTargetInput) =>
+    request<ServiceTargetView>("PUT", `/api/v1/service-targets/${encodeURIComponent(id)}`, t),
+  deleteServiceTarget: (id: string) =>
+    request<undefined>("DELETE", `/api/v1/service-targets/${encodeURIComponent(id)}`),
+  checks: (id: string, limit = 60) =>
+    request<{ checks: HealthCheckView[] }>(
+      "GET",
+      `/api/v1/service-targets/${encodeURIComponent(id)}/checks?limit=${limit}`,
+    ),
 
   registrationTokens: () =>
     request<{ tokens: RegistrationTokenView[] }>("GET", "/api/v1/registration-tokens"),
