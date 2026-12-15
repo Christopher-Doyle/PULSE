@@ -115,6 +115,22 @@ export class LiveStore {
     this.listeners.forEach((l) => l());
   }
 
+  /** Applies a rename made by this client without waiting for a reload. */
+  updateDevice(d: DeviceView): void {
+    const prev = this.state.devices[d.id];
+    if (!prev) return;
+    this.set({ devices: { ...this.state.devices, [d.id]: { ...prev, label: d.label } } });
+  }
+
+  /** Drops a device this client deleted. */
+  removeDevice(id: string): void {
+    const devices = Object.fromEntries(
+      Object.entries(this.state.devices).filter(([k]) => k !== id),
+    );
+    const spark = Object.fromEntries(Object.entries(this.state.spark).filter(([k]) => k !== id));
+    this.set({ devices, spark, order: this.state.order.filter((x) => x !== id) });
+  }
+
   async start(): Promise<void> {
     const gen = ++this.generation;
     this.stopped = false;
