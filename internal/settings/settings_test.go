@@ -7,13 +7,14 @@ import (
 	"testing"
 
 	"github.com/Christopher-Doyle/PULSE/internal/store"
+	"github.com/Christopher-Doyle/PULSE/internal/testutil"
 )
 
 var defaults = Values{RetentionRawHours: 24, RetentionMinuteDays: 7, RetentionHourDays: 30, DiskQuotaMB: 1024, DefaultSampleIntervalSec: 5}
 
 func newService(t *testing.T) *Service {
 	t.Helper()
-	st, err := store.Open(filepath.Join(t.TempDir(), "p.db"), store.Options{})
+	st, err := store.Open(filepath.Join(testutil.TempDir(t), "p.db"), store.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}

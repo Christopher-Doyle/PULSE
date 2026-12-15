@@ -9,11 +9,12 @@ import (
 	"time"
 
 	"github.com/Christopher-Doyle/PULSE/internal/metrics"
+	"github.com/Christopher-Doyle/PULSE/internal/testutil"
 )
 
 func openTemp(t *testing.T) *Store {
 	t.Helper()
-	s, err := Open(filepath.Join(t.TempDir(), "pulse.db"), Options{})
+	s, err := Open(filepath.Join(testutil.TempDir(t), "pulse.db"), Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -28,7 +29,7 @@ func newTestStore(t *testing.T, now *time.Time) *Store {
 	if now != nil {
 		opts.Now = func() time.Time { return *now }
 	}
-	s, err := Open(filepath.Join(t.TempDir(), "pulse.db"), opts)
+	s, err := Open(filepath.Join(testutil.TempDir(t), "pulse.db"), opts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +69,7 @@ func TestMigrateEmptyDatabase(t *testing.T) {
 
 func TestMigrateExistingDatabaseBacksUpFirst(t *testing.T) {
 	ctx := context.Background()
-	dir := t.TempDir()
+	dir := testutil.TempDir(t)
 	dbPath := filepath.Join(dir, "pulse.db")
 	s, err := Open(dbPath, Options{})
 	if err != nil {
