@@ -13,9 +13,11 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/Christopher-Doyle/PULSE/internal/app"
 	"github.com/Christopher-Doyle/PULSE/internal/config"
+	"github.com/Christopher-Doyle/PULSE/internal/demo"
 	"github.com/Christopher-Doyle/PULSE/internal/store"
 	"github.com/Christopher-Doyle/PULSE/internal/version"
 	"github.com/Christopher-Doyle/PULSE/internal/webui"
@@ -37,6 +39,8 @@ func main() {
 		err = runMigrate(ctx)
 	case "serve":
 		err = runServe(ctx)
+	case "demo":
+		err = runDemo(ctx)
 	default:
 		usage()
 	}
@@ -88,4 +92,34 @@ func runServe(ctx context.Context) error {
 		return err
 	}
 	return app.Run(ctx, app.Options{Config: cfg, Log: newLogger(cfg), Static: webui.Dist()})
+}
+
+// runDemo serves a SYNTHETIC fleet from its own database file. The fleet is
+// reseeded on every start so the history always ends at the current time.
+func runDemo(ctx context.Context) error {
+	cfg, err := config.Load(".env", true)
+	if err != nil {
+		return err
+	}
+	log := newLogger(cfg)
+	return app.Run(ctx, app.Options{
+		Config: cfg, Log: log, Static: webui.Dist(),
+		Prepare: func(ctx context.Context, c *app.Components) error {
+			start := c.Now()
+			log.Info("seeding SYNTHETIC demo fleet", "database", cfg.DatabasePath)
+			stats, err := demo.SeedFleet(ctx, c.Store, start, demo.DefaultHistory)
+			if err != nil {
+				return err
+			}
+			log.Info("SYNTHETIC demo fleet ready", "devices", stats.Devices, "raw_samples", stats.RawSamples,
+				"minute_buckets", stats.MinuteBuckets, "hour_buckets", stats.HourBuckets, "checks", stats.Checks,
+				"took", time.Since(start).Round(time.Millisecond))
+			src := &demo.Source{Ingest: c.Ingest, Store: c.Store, Now: c.Now, Log: log}
+			if err := src.Start(ctx, start); err != nil {
+				return err
+			}
+			c.Background = append(c.Background, src.Run)
+			return nil
+		},
+	})
 }

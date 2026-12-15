@@ -80,7 +80,7 @@ func Open(ctx context.Context, opts Options) (*Components, error) {
 	if err := os.MkdirAll(cfg.DataDir, 0o700); err != nil {
 		return nil, fmt.Errorf("creating data directory: %w", err)
 	}
-	st, err := store.Open(cfg.DatabasePath, store.Options{Now: now})
+	st, err := store.Open(cfg.DatabasePath, store.Options{Now: now, Disposable: cfg.DemoMode})
 	if err != nil {
 		return nil, err
 	}
