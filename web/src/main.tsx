@@ -1,10 +1,12 @@
+// The global styles load before App so that component and page styles,
+// imported through App, come later in the cascade and can refine them.
+import "./styles/fonts.css";
+import "./styles/tokens.css";
+import "./styles/base.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { applyTheme } from "./app/theme";
-import "./styles/fonts.css";
-import "./styles/tokens.css";
-import "./styles/base.css";
 
 applyTheme();
 
