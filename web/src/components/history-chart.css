@@ -85,10 +85,10 @@
   stroke-dasharray: 3 3;
 }
 
-.history-threshold path,
-.history-threshold rect,
-.history-threshold line {
+.history-threshold line,
+line.history-threshold {
   stroke: var(--danger);
+  stroke-width: 1;
   stroke-dasharray: 4 3;
 }
 

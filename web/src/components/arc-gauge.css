@@ -74,8 +74,8 @@
 }
 
 .gauge-threshold {
-  stroke: var(--fg);
-  stroke-width: 2;
+  stroke: var(--danger);
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 

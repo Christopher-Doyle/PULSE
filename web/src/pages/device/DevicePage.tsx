@@ -1,4 +1,4 @@
-import { IconDownload, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconAlertOctagon, IconDownload, IconPencil, IconTrash } from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useLive, useLiveStore, useNow, useSession } from "../../app/contexts";
@@ -13,6 +13,7 @@ import { formatAge, formatBytes, formatDateTime, formatValue } from "../../lib/f
 import { displayStatus } from "../../lib/live";
 import type { DeviceView, Resolution } from "../../lib/types";
 import { useSeries } from "../../lib/useSeries";
+import { useThresholds, type Threshold } from "../../lib/useThresholds";
 import "./device.css";
 
 const RESOLUTIONS: { value: Resolution | "auto"; label: string }[] = [
@@ -81,6 +82,7 @@ function DeviceDetail({ device: d }: { device: DeviceView }) {
   const to = Math.floor(now / refreshMs) * refreshMs;
   const from = to - range;
 
+  const thresholds = useThresholds(d.id);
   const latest = (m: string) => d.latest[m]?.value ?? null;
   const pct = (m: string) => {
     const f = formatValue(latest(m), "percent");
@@ -116,6 +118,13 @@ function DeviceDetail({ device: d }: { device: DeviceView }) {
           <div className="device-name-row">
             <h1>{d.label}</h1>
             <DeviceStatusBadge status={status} />
+            {d.active_alerts > 0 && (
+              <Link to={`/alerts?device=${d.id}`} className="device-alerts">
+                <IconAlertOctagon size={15} stroke={1.75} aria-hidden="true" />
+                <span className="num">{d.active_alerts}</span>
+                {d.active_alerts === 1 ? " open alert" : " open alerts"}
+              </Link>
+            )}
           </div>
         </div>
         {!session?.read_only && <DeviceActions device={d} />}
@@ -170,6 +179,7 @@ function DeviceDetail({ device: d }: { device: DeviceView }) {
           label="CPU"
           value={latest("cpu.utilisation")}
           readout={pct("cpu.utilisation")}
+          thresholds={thresholds["cpu.utilisation"]}
           stale={stale}
         />
         <ArcGauge
@@ -177,6 +187,7 @@ function DeviceDetail({ device: d }: { device: DeviceView }) {
           value={latest("memory.utilisation")}
           readout={pct("memory.utilisation")}
           detail={bytesOf("memory.used", "memory.total")}
+          thresholds={thresholds["memory.utilisation"]}
           stale={stale}
         />
         <ArcGauge
@@ -184,6 +195,7 @@ function DeviceDetail({ device: d }: { device: DeviceView }) {
           value={latest("disk.utilisation")}
           readout={pct("disk.utilisation")}
           detail={bytesOf("disk.used", "disk.total")}
+          thresholds={thresholds["disk.utilisation"]}
           stale={stale}
         />
       </section>
@@ -233,6 +245,7 @@ function DeviceDetail({ device: d }: { device: DeviceView }) {
             resolution={resolution}
             from={from}
             to={to}
+            thresholds={thresholds[c.metric]}
           />
         ))}
       </div>
@@ -265,9 +278,10 @@ interface ChartProps {
   resolution: Resolution;
   from: number;
   to: number;
+  thresholds?: Threshold[];
 }
 
-function DeviceChart({ deviceId, metric, title, resolution, from, to }: ChartProps) {
+function DeviceChart({ deviceId, metric, title, resolution, from, to, thresholds }: ChartProps) {
   const { series, error, loading } = useSeries(deviceId, metric, resolution, from, to);
   return (
     <div className="chart-wrap">
@@ -278,6 +292,7 @@ function DeviceChart({ deviceId, metric, title, resolution, from, to }: ChartPro
         to={to}
         unit="percent"
         domain={[0, 100]}
+        thresholds={thresholds}
         loading={loading && !series}
         error={error}
       />

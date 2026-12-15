@@ -5,6 +5,7 @@ import {
   ComposedChart,
   Line,
   ReferenceArea,
+  ReferenceLine,
   Tooltip,
   XAxis,
   YAxis,
@@ -141,11 +142,11 @@ export function HistoryChart({
               />
             ))}
             {thresholds.map((th) => (
-              <ReferenceArea
+              <ReferenceLine
                 key={th.label}
-                y1={th.value}
-                y2={th.value}
+                y={th.value}
                 className="history-threshold"
+                ifOverflow="hidden"
               />
             ))}
             <Area
