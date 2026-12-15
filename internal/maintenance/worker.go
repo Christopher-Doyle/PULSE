@@ -66,7 +66,9 @@ func (w *Worker) RunOnce(ctx context.Context) error {
 		}
 	}
 
-	_, err := w.Store.Rollup(ctx, now, store.DefaultRollupWindow)
+	started := time.Now()
+	rs, err := w.Store.Rollup(ctx, now, store.DefaultRollupWindow)
+	w.Log.Debug("rollup", "took_ms", time.Since(started).Milliseconds(), "minute_buckets", rs.MinuteBuckets, "hour_buckets", rs.HourBuckets)
 	if w.OnRollup != nil {
 		w.OnRollup(now, err)
 	}
