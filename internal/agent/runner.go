@@ -44,8 +44,11 @@ type Options struct {
 	FlushEvery time.Duration
 	// BufferCapacity bounds the in-memory queue in samples.
 	BufferCapacity int
-	// ConfigEvery is how often the server's settings are re-read.
+	// ConfigEvery is how often the server's settings are re-read even when
+	// unchanged; ConfigRetry is the shortest gap between reads when the
+	// server reports a change.
 	ConfigEvery time.Duration
+	ConfigRetry time.Duration
 	// Prober and Allowlist enable service checks; without them no target
 	// is ever probed.
 	Prober    Prober
@@ -75,6 +78,9 @@ func (o *Options) defaults() {
 	}
 	if o.ConfigEvery <= 0 {
 		o.ConfigEvery = 5 * time.Minute
+	}
+	if o.ConfigRetry <= 0 {
+		o.ConfigRetry = 5 * time.Second
 	}
 	if o.ProbeEvery <= 0 {
 		o.ProbeEvery = 30 * time.Second
@@ -118,6 +124,8 @@ type Runner struct {
 	state      string
 	targets    []api.ProbeTarget
 	checkSeq   int64
+	cfgVersion string // of the settings last applied
+	cfgStale   bool   // the server reported a different version
 }
 
 // NewRunner returns a runner; call Run to start it.
@@ -304,9 +312,14 @@ func (r *Runner) deliver(ctx context.Context, b *batch) (bool, error) {
 	}
 	sendCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	_, err := r.send.Send(sendCtx, api.IngestBatch{DeviceID: r.o.DeviceID, BatchID: b.id, Agent: r.report(len(samples)),
+	res, err := r.send.Send(sendCtx, api.IngestBatch{DeviceID: r.o.DeviceID, BatchID: b.id, Agent: r.report(len(samples)),
 		Samples: samples, HealthChecks: checks})
 	if err == nil {
+		if res.ConfigVersion != "" {
+			r.mu.Lock()
+			r.cfgStale = res.ConfigVersion != r.cfgVersion
+			r.mu.Unlock()
+		}
 		r.buf.Commit(start, len(samples))
 		r.checks.Commit(cstart, len(checks))
 		r.outcome(true, 0)
@@ -354,6 +367,7 @@ func (r *Runner) applyConfig(ctx context.Context) {
 	}
 	r.mu.Lock()
 	r.targets = cfg.Targets
+	r.cfgVersion, r.cfgStale = cfg.Version, false
 	r.mu.Unlock()
 	if s := cfg.SampleIntervalSec; s >= 1 && s <= 3600 {
 		select { // keep only the latest value
@@ -414,7 +428,13 @@ func (r *Runner) sendLoop(ctx context.Context) {
 				r.o.Log.Info("delivery resumed", "after_attempts", attempt, "buffered", r.buf.Len())
 			}
 			attempt = 0
-			if r.o.Now().Sub(lastConfig) >= r.o.ConfigEvery {
+			r.mu.Lock()
+			stale := r.cfgStale
+			r.mu.Unlock()
+			// Refetch when the server says the settings changed (at most
+			// every few seconds, in case fetching fails), and periodically.
+			since := r.o.Now().Sub(lastConfig)
+			if (stale && since >= r.o.ConfigRetry) || since >= r.o.ConfigEvery {
 				lastConfig = r.o.Now()
 				r.applyConfig(ctx)
 			}

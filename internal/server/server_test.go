@@ -573,7 +573,12 @@ func TestServiceTargetsOverHTTP(t *testing.T) {
 		{TargetID: id, ObservedAt: now.Add(-30 * time.Second), Seq: 2, Error: "timeout"},
 		{TargetID: id, ObservedAt: now, Seq: 3, Error: "refused"},
 	}}
-	expect(t, h.do("POST", "/api/v1/ingest", batch, map[string]string{"Authorization": "Bearer " + reg.AgentToken}), 202)
+	r = h.do("POST", "/api/v1/ingest", batch, map[string]string{"Authorization": "Bearer " + reg.AgentToken})
+	expect(t, r, 202)
+	withTarget := decodeBody[api.IngestResult](t, r).ConfigVersion
+	if withTarget == "" {
+		t.Fatal("the ingest result carries no config version")
+	}
 	// Another device cannot report for this target.
 	batch.DeviceID, batch.BatchID = other.DeviceID, ids.NewUUID()
 	expect(t, h.do("POST", "/api/v1/ingest", batch, map[string]string{"Authorization": "Bearer " + other.AgentToken}), 422)
@@ -602,8 +607,8 @@ func TestServiceTargetsOverHTTP(t *testing.T) {
 	target["enabled"] = false
 	expect(t, put(id, target), 200)
 	r = h.do("GET", "/api/v1/agent/config", nil, map[string]string{"Authorization": "Bearer " + reg.AgentToken})
-	if cfg := decodeBody[api.AgentConfig](t, r); len(cfg.Targets) != 0 {
-		t.Fatalf("disabled target still sent: %+v", cfg.Targets)
+	if cfg := decodeBody[api.AgentConfig](t, r); len(cfg.Targets) != 0 || cfg.Version == withTarget || cfg.Version == "" {
+		t.Fatalf("after disabling: targets %+v, version %q (was %q)", cfg.Targets, cfg.Version, withTarget)
 	}
 	expect(t, h.do("DELETE", "/api/v1/service-targets/"+id, nil, nil), 204)
 	expect(t, h.do("DELETE", "/api/v1/service-targets/"+id, nil, nil), 404)

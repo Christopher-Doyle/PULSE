@@ -49,6 +49,8 @@ type fakeSender struct {
 	attempts int
 	interval int
 	targets  []api.ProbeTarget
+	version  string
+	configs  int
 }
 
 func (f *fakeSender) Send(_ context.Context, b api.IngestBatch) (api.IngestResult, error) {
@@ -61,13 +63,14 @@ func (f *fakeSender) Send(_ context.Context, b api.IngestBatch) (api.IngestResul
 		}
 	}
 	f.batches = append(f.batches, b)
-	return api.IngestResult{Accepted: len(b.Samples)}, nil
+	return api.IngestResult{Accepted: len(b.Samples), ConfigVersion: f.version}, nil
 }
 
 func (f *fakeSender) Config(context.Context) (api.AgentConfig, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return api.AgentConfig{SampleIntervalSec: f.interval, ServerTime: time.Now(), Targets: f.targets}, nil
+	f.configs++
+	return api.AgentConfig{SampleIntervalSec: f.interval, ServerTime: time.Now(), Targets: f.targets, Version: f.version}, nil
 }
 
 func (f *fakeSender) delivered() (seqs map[int64]int, batches []api.IngestBatch) {
@@ -452,5 +455,39 @@ func TestAllowlistFile(t *testing.T) {
 	}
 	if p := AllowlistPath(filepath.Join("x", "agent.json")); p != filepath.Join("x", "allowlist.txt") {
 		t.Fatalf("default path = %s", p)
+	}
+}
+
+// A check added on the dashboard reaches the agent with the next batch,
+// not at the periodic settings refresh.
+func TestChangedSettingsAreFetchedAfterTheNextBatch(t *testing.T) {
+	sender := &fakeSender{version: "v1"}
+	prober := &fakeProber{}
+	o := fastOptions()
+	o.ConfigEvery, o.ConfigRetry = time.Hour, time.Millisecond
+	o.Prober, o.Allowlist, o.ProbeEvery = prober, NewAllowlist(filepath.Join(t.TempDir(), "none.txt")), 10*time.Millisecond
+	r := NewRunner(sender, &fakeSampler{perTick: 1}, o)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- r.Run(ctx) }()
+	waitFor(t, "a first delivery", func() bool { _, b := sender.delivered(); return len(b) > 0 })
+	sender.mu.Lock()
+	steady := sender.configs
+	sender.targets = []api.ProbeTarget{{ID: "t9", Name: "new", URL: "http://192.0.2.9/", TimeoutMS: 500}}
+	sender.version = "v2"
+	sender.mu.Unlock()
+	waitFor(t, "the new target probed", func() bool {
+		prober.mu.Lock()
+		defer prober.mu.Unlock()
+		return len(prober.urls) > 0
+	})
+	cancel()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	sender.mu.Lock()
+	defer sender.mu.Unlock()
+	if steady != 1 || sender.configs < 2 || sender.configs > 3 {
+		t.Fatalf("settings read %d times before the change, %d in all; want 1, then one more", steady, sender.configs)
 	}
 }

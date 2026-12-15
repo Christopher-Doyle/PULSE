@@ -143,6 +143,12 @@ paths:
                 properties:
                   accepted: { type: integer, minimum: 0 }
                   duplicates: { type: integer, minimum: 0 }
+                  config_version:
+                    type: string
+                    description: |
+                      Digest of the agent's current settings (interval and targets). When it
+                      differs from the version the agent last read, the agent fetches
+                      GET /api/v1/agent/config again.
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
@@ -773,6 +779,7 @@ components:
               url: { type: string }
               timeout_ms: { type: integer }
               allow_local: { type: boolean }
+        config_version: { type: string, description: Changes whenever the interval or targets change. }
     RegistrationToken:
       type: object
       required: [id, created_at, expires_at]

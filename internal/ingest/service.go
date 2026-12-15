@@ -2,7 +2,10 @@ package ingest
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"sync"
@@ -132,7 +135,16 @@ func (s *Service) Ingest(ctx context.Context, dev store.Device, b api.IngestBatc
 		}
 		return api.IngestResult{}, err
 	}
-	return s.store(ctx, dev, b.BatchID, v, liveness.FromReport(b.Agent), now)
+	res, err := s.store(ctx, dev, b.BatchID, v, liveness.FromReport(b.Agent), now)
+	if err != nil {
+		return res, err
+	}
+	// Tell the agent when its settings changed, so a new or edited check
+	// reaches it with the next batch instead of at its periodic refresh.
+	if cfg, err := s.AgentConfig(ctx, dev); err == nil {
+		res.ConfigVersion = cfg.Version
+	}
+	return res, nil
 }
 
 // IngestTrusted stores a batch from a server-side source (the synthetic
@@ -256,5 +268,16 @@ func (s *Service) AgentConfig(ctx context.Context, dev store.Device) (api.AgentC
 			cfg.Targets = append(cfg.Targets, api.ProbeTarget{ID: t.ID, Name: t.Name, URL: t.URL, TimeoutMS: t.TimeoutMS, AllowLocal: t.AllowLocal})
 		}
 	}
+	cfg.Version = ConfigVersion(cfg.SampleIntervalSec, cfg.Targets)
 	return cfg, nil
+}
+
+// ConfigVersion is a short digest of the settings an agent acts on.
+func ConfigVersion(intervalSec int, targets []api.ProbeTarget) string {
+	h := sha256.New()
+	fmt.Fprintf(h, "interval=%d\n", intervalSec)
+	for _, t := range targets {
+		fmt.Fprintf(h, "%s\x00%s\x00%s\x00%d\x00%t\n", t.ID, t.Name, t.URL, t.TimeoutMS, t.AllowLocal)
+	}
+	return hex.EncodeToString(h.Sum(nil)[:8])
 }

@@ -70,6 +70,9 @@ type IngestBatch struct {
 type IngestResult struct {
 	Accepted   int `json:"accepted"`
 	Duplicates int `json:"duplicates"`
+	// ConfigVersion identifies the agent's current settings; when it differs
+	// from the version the agent last read, the agent fetches them again.
+	ConfigVersion string `json:"config_version,omitempty"`
 }
 
 // RegisterRequest is the body of POST /api/v1/devices/register.
@@ -104,6 +107,8 @@ type AgentConfig struct {
 	SampleIntervalSec int           `json:"sample_interval_sec"`
 	Targets           []ProbeTarget `json:"targets"`
 	ServerTime        time.Time     `json:"server_time"`
+	// Version changes whenever the interval or targets change.
+	Version string `json:"config_version"`
 }
 
 // Device status values stored by the server.
