@@ -1,0 +1,4979 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "serialNumber": "urn:uuid:ccd933a3-700d-417e-ad9b-820f26f0163b",
+  "metadata": {
+    "timestamp": "2026-12-15T18:52:06.684Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "npm",
+          "version": "11.16.0"
+        },
+        {
+          "type": "application",
+          "name": "cyclonedx-npm",
+          "group": "@cyclonedx",
+          "version": "7.0.1",
+          "author": "Jan Kowalleck",
+          "description": "Create CycloneDX Software Bill of Materials (SBOM) from NPM projects.",
+          "licenses": [
+            {
+              "license": {
+                "id": "Apache-2.0"
+              }
+            }
+          ],
+          "externalReferences": [
+            {
+              "url": "git+https://github.com/CycloneDX/cyclonedx-node-npm.git",
+              "type": "vcs",
+              "comment": "as detected from PackageJson property \"repository.url\""
+            },
+            {
+              "url": "https://github.com/CycloneDX/cyclonedx-node-npm#readme",
+              "type": "website",
+              "comment": "as detected from PackageJson property \"homepage\""
+            },
+            {
+              "url": "https://github.com/CycloneDX/cyclonedx-node-npm/issues",
+              "type": "issue-tracker",
+              "comment": "as detected from PackageJson property \"bugs.url\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:constraint:engine:node",
+              "value": ">=20.18.0"
+            },
+            {
+              "name": "cdx:npm:package:constraint:engine:npm",
+              "value": ">=9"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "cyclonedx-library",
+          "group": "@cyclonedx",
+          "version": "10.5.1",
+          "author": "Jan Kowalleck",
+          "description": "Core functionality of CycloneDX for JavaScript (Node.js or WebBrowser).",
+          "licenses": [
+            {
+              "license": {
+                "id": "Apache-2.0"
+              }
+            }
+          ],
+          "externalReferences": [
+            {
+              "url": "git+https://github.com/CycloneDX/cyclonedx-javascript-library.git",
+              "type": "vcs",
+              "comment": "as detected from PackageJson property \"repository.url\""
+            },
+            {
+              "url": "https://github.com/CycloneDX/cyclonedx-javascript-library#readme",
+              "type": "website",
+              "comment": "as detected from PackageJson property \"homepage\""
+            },
+            {
+              "url": "https://github.com/CycloneDX/cyclonedx-javascript-library/issues",
+              "type": "issue-tracker",
+              "comment": "as detected from PackageJson property \"bugs.url\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:constraint:engine:node",
+              "value": ">=20.18.0"
+            }
+          ]
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "pulse-web",
+      "version": "0.0.0",
+      "bom-ref": "pulse-web@0.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/pulse-web@0.0.0",
+      "properties": [
+        {
+          "name": "cdx:npm:package:private",
+          "value": "true"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": ""
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "ibm-plex-sans-condensed",
+      "group": "@fontsource",
+      "version": "5.3.1",
+      "bom-ref": "pulse-web@0.0.0|@fontsource/ibm-plex-sans-condensed@5.3.1",
+      "author": "Google Inc.",
+      "description": "Self-host the IBM Plex Sans Condensed font in a neatly bundled NPM package.",
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40fontsource/ibm-plex-sans-condensed@5.3.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/fontsource/font-files.git#fonts/google/ibm-plex-sans-condensed",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://fontsource.org/fonts/ibm-plex-sans-condensed",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/fontsource/font-files/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@fontsource/ibm-plex-sans-condensed/-/ibm-plex-sans-condensed-5.3.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/ibm-plex-sans-condensed"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "jetbrains-mono",
+      "group": "@fontsource",
+      "version": "5.3.1",
+      "bom-ref": "pulse-web@0.0.0|@fontsource/jetbrains-mono@5.3.1",
+      "author": "Google Inc.",
+      "description": "Self-host the JetBrains Mono font in a neatly bundled NPM package.",
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40fontsource/jetbrains-mono@5.3.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/fontsource/font-files.git#fonts/google/jetbrains-mono",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://fontsource.org/fonts/jetbrains-mono",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/fontsource/font-files/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@fontsource/jetbrains-mono/-/jetbrains-mono-5.3.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@fontsource/jetbrains-mono"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-dialog",
+      "group": "@radix-ui",
+      "version": "1.3.4",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-dialog@1.3.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-dialog@1.3.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/dialog",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-dialog"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-dropdown-menu",
+      "group": "@radix-ui",
+      "version": "2.2.4",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-dropdown-menu@2.2.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-dropdown-menu@2.2.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/dropdown-menu",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.2.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-dropdown-menu"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-popover",
+      "group": "@radix-ui",
+      "version": "1.3.4",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-popover@1.3.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-popover@1.3.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/popover",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-popover/-/react-popover-1.3.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-popover"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-tooltip",
+      "group": "@radix-ui",
+      "version": "1.4.4",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-tooltip@1.4.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-tooltip@1.4.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/tooltip",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-tooltip/-/react-tooltip-1.4.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-tooltip"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "icons-react",
+      "group": "@tabler",
+      "version": "3.59.0",
+      "bom-ref": "pulse-web@0.0.0|@tabler/icons-react@3.59.0",
+      "author": "codecalm",
+      "description": "A set of free MIT-licensed high-quality SVG icons for you to use in your web projects.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40tabler/icons-react@3.59.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/tabler/tabler-icons.git#packages/icons-react",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://tabler.io/icons",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/tabler/tabler-icons/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@tabler/icons-react/-/icons-react-3.59.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@tabler/icons-react"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-dom",
+      "version": "19.3.1",
+      "bom-ref": "pulse-web@0.0.0|react-dom@19.3.1",
+      "description": "React package for working with the DOM.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react-dom@19.3.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/react/react.git#packages/react-dom",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://react.dev/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/react/react/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react-dom"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-router",
+      "version": "8.5.4",
+      "bom-ref": "pulse-web@0.0.0|react-router@8.5.4",
+      "author": "Remix Software",
+      "description": "Declarative routing for React",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react-router@8.5.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/remix-run/react-router.git#packages/react-router",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/remix-run/react-router#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/remix-run/react-router/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/react-router/-/react-router-8.5.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=22.22.0"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react-router"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react",
+      "version": "19.3.1",
+      "bom-ref": "pulse-web@0.0.0|react@19.3.1",
+      "description": "React is a JavaScript library for building user interfaces.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react@19.3.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/react/react.git#packages/react",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://react.dev/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/react/react/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=0.10.0"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "recharts",
+      "version": "3.11.3",
+      "bom-ref": "pulse-web@0.0.0|recharts@3.11.3",
+      "author": "recharts group",
+      "description": "React charts",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/recharts@3.11.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/recharts/recharts.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/recharts/recharts",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/recharts/recharts/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/recharts/-/recharts-3.11.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=18"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/recharts"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-compose-refs",
+      "group": "@radix-ui",
+      "version": "1.1.7",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-compose-refs@1.1.7",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/compose-refs",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-compose-refs"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-context",
+      "group": "@radix-ui",
+      "version": "1.3.2",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-context@1.3.2",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/context",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-context"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-dismissable-layer",
+      "group": "@radix-ui",
+      "version": "1.2.4",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-dismissable-layer@1.2.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/dismissable-layer",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-dismissable-layer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-focus-guards",
+      "group": "@radix-ui",
+      "version": "1.2.2",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-focus-guards@1.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-focus-guards@1.2.2",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/focus-guards",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-focus-guards"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-focus-scope",
+      "group": "@radix-ui",
+      "version": "1.3.4",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-focus-scope@1.3.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/focus-scope",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-focus-scope/-/react-focus-scope-1.3.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-focus-scope"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-id",
+      "group": "@radix-ui",
+      "version": "1.1.6",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-id@1.1.6",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/id",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-id"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-portal",
+      "group": "@radix-ui",
+      "version": "1.2.3",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-portal@1.2.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/portal",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-portal/-/react-portal-1.2.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-portal"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-presence",
+      "group": "@radix-ui",
+      "version": "1.1.13",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-presence@1.1.13",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/presence",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-presence"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-primitive",
+      "group": "@radix-ui",
+      "version": "2.2.3",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-primitive@2.2.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/primitive",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-primitive"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-slot",
+      "group": "@radix-ui",
+      "version": "1.5.3",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-slot@1.5.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/slot",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-slot"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-use-controllable-state",
+      "group": "@radix-ui",
+      "version": "1.3.3",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-use-controllable-state@1.3.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/use-controllable-state",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-use-controllable-state"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-use-layout-effect",
+      "group": "@radix-ui",
+      "version": "1.1.6",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-use-layout-effect@1.1.6",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/use-layout-effect",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-use-layout-effect"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "utils",
+      "group": "@radix-ui",
+      "version": "0.0.5",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/utils@0.0.5",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/core/utils",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/utils/-/utils-0.0.5.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/utils"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-dom",
+      "group": "@types",
+      "version": "19.3.0",
+      "bom-ref": "pulse-web@0.0.0|@types/react-dom@19.3.0",
+      "description": "TypeScript definitions for react-dom",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/react-dom@19.3.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/react-dom",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/react-dom"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react",
+      "group": "@types",
+      "version": "19.3.4",
+      "bom-ref": "pulse-web@0.0.0|@types/react@19.3.4",
+      "description": "TypeScript definitions for react",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/react@19.3.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/react",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/react/-/react-19.3.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/react"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-remove-scroll",
+      "version": "2.7.2",
+      "bom-ref": "pulse-web@0.0.0|react-remove-scroll@2.7.2",
+      "author": "Anton Korzunov",
+      "description": "Disables scroll outside of `children` node.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react-remove-scroll@2.7.2",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/theKashey/react-remove-scroll.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/theKashey/react-remove-scroll#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/theKashey/react-remove-scroll/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/react-remove-scroll/-/react-remove-scroll-2.7.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=10"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react-remove-scroll"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-menu",
+      "group": "@radix-ui",
+      "version": "2.2.4",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-menu@2.2.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-menu@2.2.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/menu",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-menu/-/react-menu-2.2.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-menu"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-popper",
+      "group": "@radix-ui",
+      "version": "1.4.3",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-popper@1.4.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-popper@1.4.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/popper",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-popper/-/react-popper-1.4.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-popper"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-visually-hidden",
+      "group": "@radix-ui",
+      "version": "1.2.16",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-visually-hidden@1.2.16",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-visually-hidden@1.2.16",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/visually-hidden",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-visually-hidden/-/react-visually-hidden-1.2.16.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-visually-hidden"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "icons",
+      "group": "@tabler",
+      "version": "3.59.0",
+      "bom-ref": "pulse-web@0.0.0|@tabler/icons@3.59.0",
+      "author": "codecalm",
+      "description": "A set of free MIT-licensed high-quality SVG icons for you to use in your web projects.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40tabler/icons@3.59.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/tabler/tabler-icons.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://tabler.io/icons",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/tabler/tabler-icons/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@tabler/icons/-/icons-3.59.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@tabler/icons"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "scheduler",
+      "version": "0.28.0",
+      "bom-ref": "pulse-web@0.0.0|scheduler@0.28.0",
+      "description": "Cooperative scheduler for the browser environment.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/scheduler@0.28.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/react/react.git#packages/scheduler",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://react.dev/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/react/react/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/scheduler"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "route-pattern",
+      "group": "@remix-run",
+      "version": "0.22.1",
+      "bom-ref": "pulse-web@0.0.0|@remix-run/route-pattern@0.22.1",
+      "description": "Match and generate URLs with strong typing",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40remix-run/route-pattern@0.22.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/remix-run/remix.git#packages/route-pattern",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/remix-run/remix/tree/main/packages/route-pattern#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/remix-run/remix/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@remix-run/route-pattern/-/route-pattern-0.22.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@remix-run/route-pattern"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "cookie-es",
+      "version": "3.1.1",
+      "bom-ref": "pulse-web@0.0.0|cookie-es@3.1.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/cookie-es@3.1.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/unjs/cookie-es.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/unjs/cookie-es#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/unjs/cookie-es/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/cookie-es/-/cookie-es-3.1.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/cookie-es"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "toolkit",
+      "group": "@reduxjs",
+      "version": "2.16.0",
+      "bom-ref": "pulse-web@0.0.0|@reduxjs/toolkit@2.16.0",
+      "author": "Mark Erikson",
+      "description": "The official, opinionated, batteries-included toolset for efficient Redux development",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40reduxjs/toolkit@2.16.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/reduxjs/redux-toolkit.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://redux-toolkit.js.org",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/reduxjs/redux-toolkit/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@reduxjs/toolkit/-/toolkit-2.16.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@reduxjs/toolkit"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "decimal.js-light",
+      "version": "2.5.1",
+      "bom-ref": "pulse-web@0.0.0|decimal.js-light@2.5.1",
+      "author": "Michael Mclaughlin",
+      "description": "An arbitrary-precision Decimal type for JavaScript.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/decimal.js-light@2.5.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/MikeMcl/decimal.js-light.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/MikeMcl/decimal.js-light#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/MikeMcl/decimal.js-light/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/decimal.js-light/-/decimal.js-light-2.5.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/decimal.js-light"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "es-toolkit",
+      "version": "1.54.0",
+      "bom-ref": "pulse-web@0.0.0|es-toolkit@1.54.0",
+      "description": "A state-of-the-art, high-performance JavaScript utility library with a small bundle size and strong type annotations.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/es-toolkit@1.54.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/toss/es-toolkit.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://es-toolkit.dev",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/toss/es-toolkit/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.54.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/es-toolkit"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "eventemitter3",
+      "version": "5.0.4",
+      "bom-ref": "pulse-web@0.0.0|eventemitter3@5.0.4",
+      "author": "Arnout Kazemier",
+      "description": "EventEmitter3 focuses on performance while maintaining a Node.js AND browser compatible interface.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/eventemitter3@5.0.4",
+      "externalReferences": [
+        {
+          "url": "git://github.com/primus/eventemitter3.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/primus/eventemitter3#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/primus/eventemitter3/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/eventemitter3/-/eventemitter3-5.0.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/eventemitter3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "immer",
+      "version": "11.2.14",
+      "bom-ref": "pulse-web@0.0.0|immer@11.2.14",
+      "author": "Michel Weststrate",
+      "description": "Create your next immutable state by mutating the current one",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/immer@11.2.14",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/immerjs/immer.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/immerjs/immer#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/immerjs/immer/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/immer/-/immer-11.2.14.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/immer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-is",
+      "version": "19.3.1",
+      "bom-ref": "pulse-web@0.0.0|react-is@19.3.1",
+      "description": "Brand checking of React Elements.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react-is@19.3.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/react/react.git#packages/react-is",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://react.dev/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/react/react/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/react-is/-/react-is-19.3.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react-is"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-redux",
+      "version": "9.3.1",
+      "bom-ref": "pulse-web@0.0.0|react-redux@9.3.1",
+      "author": "Dan Abramov",
+      "description": "Official React bindings for Redux",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react-redux@9.3.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/reduxjs/react-redux.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/reduxjs/react-redux",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/reduxjs/react-redux/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/react-redux/-/react-redux-9.3.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react-redux"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "reselect",
+      "version": "5.2.0",
+      "bom-ref": "pulse-web@0.0.0|reselect@5.2.0",
+      "description": "Selectors for Redux.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/reselect@5.2.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/reduxjs/reselect.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/reduxjs/reselect#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/reduxjs/reselect/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/reselect/-/reselect-5.2.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/reselect"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tiny-invariant",
+      "version": "1.3.3",
+      "bom-ref": "pulse-web@0.0.0|tiny-invariant@1.3.3",
+      "author": "Alex Reardon",
+      "description": "A tiny invariant function",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/tiny-invariant@1.3.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/alexreardon/tiny-invariant.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/alexreardon/tiny-invariant#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/alexreardon/tiny-invariant/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/tiny-invariant/-/tiny-invariant-1.3.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/tiny-invariant"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "use-sync-external-store",
+      "version": "1.7.0",
+      "bom-ref": "pulse-web@0.0.0|use-sync-external-store@1.7.0",
+      "description": "Backwards compatible shim for React's useSyncExternalStore. Works with any React that supports hooks.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/use-sync-external-store@1.7.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/react/react.git#packages/use-sync-external-store",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/react/react#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/react/react/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/use-sync-external-store/-/use-sync-external-store-1.7.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/use-sync-external-store"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "victory-vendor",
+      "version": "38.2.0",
+      "bom-ref": "pulse-web@0.0.0|victory-vendor@38.2.0",
+      "author": "Formidable",
+      "description": "Vendored dependencies for Victory",
+      "licenses": [
+        {
+          "expression": "MIT AND ISC AND BSD-3-Clause",
+          "acknowledgement": "declared"
+        }
+      ],
+      "purl": "pkg:npm/victory-vendor@38.2.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/FormidableLabs/victory.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://commerce.nearform.com/open-source/victory",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/FormidableLabs/victory/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/victory-vendor/-/victory-vendor-38.2.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/victory-vendor"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-use-callback-ref",
+      "group": "@radix-ui",
+      "version": "1.1.7",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-use-callback-ref@1.1.7",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/use-callback-ref",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.7.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-use-callback-ref"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-use-effect-event",
+      "group": "@radix-ui",
+      "version": "0.0.7",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-effect-event@0.0.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-use-effect-event@0.0.7",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/use-effect-event",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-use-effect-event"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "csstype",
+      "version": "3.2.4",
+      "bom-ref": "pulse-web@0.0.0|csstype@3.2.4",
+      "author": "Fredrik Nicol",
+      "description": "Strict TypeScript and Flow types for style based on MDN data",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/csstype@3.2.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/frenic/csstype.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/frenic/csstype#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/frenic/csstype/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/csstype"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-remove-scroll-bar",
+      "version": "2.3.9",
+      "bom-ref": "pulse-web@0.0.0|react-remove-scroll-bar@2.3.9",
+      "author": "Anton Korzunov",
+      "description": "Removes body scroll without content _shake_",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react-remove-scroll-bar@2.3.9",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/theKashey/react-remove-scroll-bar.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/theKashey/react-remove-scroll-bar#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/theKashey/react-remove-scroll-bar/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/react-remove-scroll-bar/-/react-remove-scroll-bar-2.3.9.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=10"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react-remove-scroll-bar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-style-singleton",
+      "version": "2.2.3",
+      "bom-ref": "pulse-web@0.0.0|react-style-singleton@2.2.3",
+      "author": "Anton Korzunov",
+      "description": "Just create a single stylesheet...",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/react-style-singleton@2.2.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/theKashey/react-style-singleton.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/theKashey/react-style-singleton#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/theKashey/react-style-singleton/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/react-style-singleton/-/react-style-singleton-2.2.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=10"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/react-style-singleton"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "tslib",
+      "version": "2.9.1",
+      "bom-ref": "pulse-web@0.0.0|tslib@2.9.1",
+      "author": "Microsoft Corp.",
+      "description": "Runtime library for TypeScript helper functions",
+      "licenses": [
+        {
+          "license": {
+            "id": "0BSD",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/tslib@2.9.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/Microsoft/tslib.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://www.typescriptlang.org/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/Microsoft/TypeScript/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/tslib"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "use-callback-ref",
+      "version": "1.3.3",
+      "bom-ref": "pulse-web@0.0.0|use-callback-ref@1.3.3",
+      "author": "theKashey",
+      "description": "The same useRef, but with callback",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/use-callback-ref@1.3.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/theKashey/use-callback-ref.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/theKashey/use-callback-ref#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/theKashey/use-callback-ref/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/use-callback-ref/-/use-callback-ref-1.3.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=10"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/use-callback-ref"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "use-sidecar",
+      "version": "1.1.3",
+      "bom-ref": "pulse-web@0.0.0|use-sidecar@1.1.3",
+      "author": "theKashey",
+      "description": "Sidecar code splitting utils",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/use-sidecar@1.1.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/theKashey/use-sidecar.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/theKashey/use-sidecar",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/theKashey/use-sidecar/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/use-sidecar/-/use-sidecar-1.1.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=10"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/use-sidecar"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-collection",
+      "group": "@radix-ui",
+      "version": "1.2.3",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-collection@1.2.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-collection@1.2.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/collection",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-collection"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-direction",
+      "group": "@radix-ui",
+      "version": "1.2.2",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-direction@1.2.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-direction@1.2.2",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/direction",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-direction"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-roving-focus",
+      "group": "@radix-ui",
+      "version": "1.2.4",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-roving-focus@1.2.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-roving-focus@1.2.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/roving-focus",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-roving-focus"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-dom",
+      "group": "@floating-ui",
+      "version": "2.1.9",
+      "bom-ref": "pulse-web@0.0.0|@floating-ui/react-dom@2.1.9",
+      "author": "atomiks",
+      "description": "Floating UI for React DOM",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40floating-ui/react-dom@2.1.9",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/floating-ui/floating-ui.git#packages/react-dom",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://floating-ui.com/docs/react-dom",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/floating-ui/floating-ui",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@floating-ui/react-dom/-/react-dom-2.1.9.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@floating-ui/react-dom"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-arrow",
+      "group": "@radix-ui",
+      "version": "1.1.20",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-arrow@1.1.20",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-arrow@1.1.20",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/arrow",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-arrow/-/react-arrow-1.1.20.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-arrow"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-use-size",
+      "group": "@radix-ui",
+      "version": "1.1.7",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-size@1.1.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-use-size@1.1.7",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/use-size",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-size/-/react-use-size-1.1.7.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-use-size"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "spec",
+      "group": "@standard-schema",
+      "version": "1.1.0",
+      "bom-ref": "pulse-web@0.0.0|@standard-schema/spec@1.1.0",
+      "author": "Colin McDonnell",
+      "description": "A family of specs for interoperable TypeScript",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40standard-schema/spec@1.1.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/standard-schema/standard-schema.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://standardschema.dev",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/standard-schema/standard-schema/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@standard-schema/spec"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "utils",
+      "group": "@standard-schema",
+      "version": "0.3.0",
+      "bom-ref": "pulse-web@0.0.0|@standard-schema/utils@0.3.0",
+      "author": "Fabian Hiller",
+      "description": "The official runtime utils for Standard Schema",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40standard-schema/utils@0.3.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/standard-schema/standard-schema.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/standard-schema/standard-schema#readme",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/standard-schema/standard-schema/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@standard-schema/utils/-/utils-0.3.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@standard-schema/utils"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "redux-thunk",
+      "version": "3.1.0",
+      "bom-ref": "pulse-web@0.0.0|redux-thunk@3.1.0",
+      "author": "Dan Abramov",
+      "description": "Thunk middleware for Redux.",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/redux-thunk@3.1.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/reduxjs/redux-thunk.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/reduxjs/redux-thunk",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/reduxjs/redux-thunk/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/redux-thunk/-/redux-thunk-3.1.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/redux-thunk"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "redux",
+      "version": "5.0.1",
+      "bom-ref": "pulse-web@0.0.0|redux@5.0.1",
+      "description": "Predictable state container for JavaScript apps",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/redux@5.0.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/reduxjs/redux.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "http://redux.js.org",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/reduxjs/redux/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/redux/-/redux-5.0.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/redux"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "use-sync-external-store",
+      "group": "@types",
+      "version": "0.0.6",
+      "bom-ref": "pulse-web@0.0.0|@types/use-sync-external-store@0.0.6",
+      "description": "TypeScript definitions for use-sync-external-store",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/use-sync-external-store@0.0.6",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/use-sync-external-store",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/use-sync-external-store",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/use-sync-external-store/-/use-sync-external-store-0.0.6.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/use-sync-external-store"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-array",
+      "group": "@types",
+      "version": "3.2.2",
+      "bom-ref": "pulse-web@0.0.0|@types/d3-array@3.2.2",
+      "description": "TypeScript definitions for d3-array",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-array@3.2.2",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-array",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-array",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/d3-array/-/d3-array-3.2.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-array"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-ease",
+      "group": "@types",
+      "version": "3.0.2",
+      "bom-ref": "pulse-web@0.0.0|@types/d3-ease@3.0.2",
+      "description": "TypeScript definitions for d3-ease",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-ease@3.0.2",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-ease",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-ease",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/d3-ease/-/d3-ease-3.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-ease"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-interpolate",
+      "group": "@types",
+      "version": "3.0.4",
+      "bom-ref": "pulse-web@0.0.0|@types/d3-interpolate@3.0.4",
+      "description": "TypeScript definitions for d3-interpolate",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-interpolate@3.0.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-interpolate",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-interpolate",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/d3-interpolate/-/d3-interpolate-3.0.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-interpolate"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-scale",
+      "group": "@types",
+      "version": "4.0.9",
+      "bom-ref": "pulse-web@0.0.0|@types/d3-scale@4.0.9",
+      "description": "TypeScript definitions for d3-scale",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-scale@4.0.9",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-scale",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-scale",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/d3-scale/-/d3-scale-4.0.9.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-scale"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-shape",
+      "group": "@types",
+      "version": "3.2.0",
+      "bom-ref": "pulse-web@0.0.0|@types/d3-shape@3.2.0",
+      "description": "TypeScript definitions for d3-shape",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-shape@3.2.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-shape",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-shape",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/d3-shape/-/d3-shape-3.2.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-shape"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-time",
+      "group": "@types",
+      "version": "3.0.4",
+      "bom-ref": "pulse-web@0.0.0|@types/d3-time@3.0.4",
+      "description": "TypeScript definitions for d3-time",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-time@3.0.4",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-time",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-time",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/d3-time/-/d3-time-3.0.4.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-time"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-timer",
+      "group": "@types",
+      "version": "3.0.2",
+      "bom-ref": "pulse-web@0.0.0|@types/d3-timer@3.0.2",
+      "description": "TypeScript definitions for d3-timer",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-timer@3.0.2",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-timer",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-timer",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/d3-timer/-/d3-timer-3.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-timer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-array",
+      "version": "3.2.5",
+      "bom-ref": "pulse-web@0.0.0|d3-array@3.2.5",
+      "author": "Mike Bostock",
+      "description": "Array manipulation, ordering, searching, summarizing, etc.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-array@3.2.5",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-array.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-array/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-array/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-array/-/d3-array-3.2.5.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-array"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-ease",
+      "version": "3.0.2",
+      "bom-ref": "pulse-web@0.0.0|d3-ease@3.0.2",
+      "author": "Mike Bostock",
+      "description": "Easing functions for smooth animation.",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-ease@3.0.2",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-ease.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-ease/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-ease/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-ease/-/d3-ease-3.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-ease"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-interpolate",
+      "version": "3.0.2",
+      "bom-ref": "pulse-web@0.0.0|d3-interpolate@3.0.2",
+      "author": "Mike Bostock",
+      "description": "Interpolate numbers, colors, strings, arrays, objects, whatever!",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-interpolate@3.0.2",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-interpolate.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-interpolate/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-interpolate/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-interpolate/-/d3-interpolate-3.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-interpolate"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-scale",
+      "version": "4.0.3",
+      "bom-ref": "pulse-web@0.0.0|d3-scale@4.0.3",
+      "author": "Mike Bostock",
+      "description": "Encodings that map abstract data to visual representation.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-scale@4.0.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-scale.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-scale/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-scale/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-scale/-/d3-scale-4.0.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-scale"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-shape",
+      "version": "3.2.1",
+      "bom-ref": "pulse-web@0.0.0|d3-shape@3.2.1",
+      "author": "Mike Bostock",
+      "description": "Graphical primitives for visualization, such as lines and areas.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-shape@3.2.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-shape.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-shape/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-shape/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-shape/-/d3-shape-3.2.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-shape"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-time",
+      "version": "3.1.1",
+      "bom-ref": "pulse-web@0.0.0|d3-time@3.1.1",
+      "author": "Mike Bostock",
+      "description": "A calculator for humanity’s peculiar conventions of time.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-time@3.1.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-time.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-time/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-time/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-time/-/d3-time-3.1.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-time"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-timer",
+      "version": "3.0.2",
+      "bom-ref": "pulse-web@0.0.0|d3-timer@3.0.2",
+      "author": "Mike Bostock",
+      "description": "An efficient queue capable of managing thousands of concurrent animations.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-timer@3.0.2",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-timer.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-timer/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-timer/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-timer/-/d3-timer-3.0.2.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-timer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "get-nonce",
+      "version": "1.0.1",
+      "bom-ref": "pulse-web@0.0.0|get-nonce@1.0.1",
+      "author": "Anton Korzunov",
+      "description": "returns nonce",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/get-nonce@1.0.1",
+      "externalReferences": [
+        {
+          "url": "git+ssh://git@github.com/theKashey/get-nonce.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/theKashey/get-nonce",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/theKashey/get-nonce/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/get-nonce/-/get-nonce-1.0.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=6"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/get-nonce"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "detect-node-es",
+      "version": "1.1.0",
+      "bom-ref": "pulse-web@0.0.0|detect-node-es@1.1.0",
+      "author": "Ilya Kantor",
+      "description": "Detect Node.JS (as opposite to browser environment). ESM modification",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/detect-node-es@1.1.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/thekashey/detect-node.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/thekashey/detect-node",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/thekashey/detect-node/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/detect-node-es/-/detect-node-es-1.1.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/detect-node-es"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "react-use-is-hydrated",
+      "group": "@radix-ui",
+      "version": "0.1.5",
+      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-is-hydrated@0.1.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40radix-ui/react-use-is-hydrated@0.1.5",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/radix-ui/primitives.git#packages/react/use-is-hydrated",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://radix-ui.com/primitives",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/radix-ui/primitives/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.5.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@radix-ui/react-use-is-hydrated"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "dom",
+      "group": "@floating-ui",
+      "version": "1.8.0",
+      "bom-ref": "pulse-web@0.0.0|@floating-ui/dom@1.8.0",
+      "author": "atomiks",
+      "description": "Floating UI for the web",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40floating-ui/dom@1.8.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/floating-ui/floating-ui.git#packages/dom",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://floating-ui.com",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/floating-ui/floating-ui",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@floating-ui/dom/-/dom-1.8.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@floating-ui/dom"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-color",
+      "group": "@types",
+      "version": "3.1.3",
+      "bom-ref": "pulse-web@0.0.0|@types/d3-color@3.1.3",
+      "description": "TypeScript definitions for d3-color",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-color@3.1.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-color",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-color",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/d3-color/-/d3-color-3.1.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-color"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-path",
+      "group": "@types",
+      "version": "3.1.1",
+      "bom-ref": "pulse-web@0.0.0|@types/d3-path@3.1.1",
+      "description": "TypeScript definitions for d3-path",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/d3-path@3.1.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/DefinitelyTyped/DefinitelyTyped.git#types/d3-path",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-path",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/DefinitelyTyped/DefinitelyTyped/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@types/d3-path/-/d3-path-3.1.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@types/d3-path"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "internmap",
+      "version": "2.0.3",
+      "bom-ref": "pulse-web@0.0.0|internmap@2.0.3",
+      "author": "Mike Bostock",
+      "description": "Map and Set with automatic key interning",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/internmap@2.0.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/mbostock/internmap.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://github.com/mbostock/internmap/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/mbostock/internmap/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/internmap/-/internmap-2.0.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/internmap"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-color",
+      "version": "3.1.1",
+      "bom-ref": "pulse-web@0.0.0|d3-color@3.1.1",
+      "author": "Mike Bostock",
+      "description": "Color spaces! RGB, HSL, Cubehelix, Lab and HCL (Lch).",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-color@3.1.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-color.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-color/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-color/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-color/-/d3-color-3.1.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-color"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-format",
+      "version": "3.1.3",
+      "bom-ref": "pulse-web@0.0.0|d3-format@3.1.3",
+      "author": "Mike Bostock",
+      "description": "Format numbers for human consumption.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-format@3.1.3",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-format.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-format/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-format/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-format/-/d3-format-3.1.3.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-format"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-time-format",
+      "version": "4.1.1",
+      "bom-ref": "pulse-web@0.0.0|d3-time-format@4.1.1",
+      "author": "Mike Bostock",
+      "description": "A JavaScript time formatter and parser inspired by strftime and strptime.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-time-format@4.1.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-time-format.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-time-format/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-time-format/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-time-format/-/d3-time-format-4.1.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-time-format"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "d3-path",
+      "version": "3.1.1",
+      "bom-ref": "pulse-web@0.0.0|d3-path@3.1.1",
+      "author": "Mike Bostock",
+      "description": "Serialize Canvas path commands to SVG.",
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/d3-path@3.1.1",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/d3/d3-path.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://d3js.org/d3-path/",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/d3/d3-path/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/d3-path/-/d3-path-3.1.1.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=12"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/d3-path"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "core",
+      "group": "@floating-ui",
+      "version": "1.8.0",
+      "bom-ref": "pulse-web@0.0.0|@floating-ui/core@1.8.0",
+      "author": "atomiks",
+      "description": "Positioning library for floating elements: tooltips, popovers, dropdowns, and more",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40floating-ui/core@1.8.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/floating-ui/floating-ui.git#packages/core",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://floating-ui.com",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/floating-ui/floating-ui",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@floating-ui/core/-/core-1.8.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@floating-ui/core"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "utils",
+      "group": "@floating-ui",
+      "version": "0.2.12",
+      "bom-ref": "pulse-web@0.0.0|@floating-ui/utils@0.2.12",
+      "author": "atomiks",
+      "description": "Utilities for Floating UI",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40floating-ui/utils@0.2.12",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/floating-ui/floating-ui.git#packages/utils",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\" and \"repository.directory\""
+        },
+        {
+          "url": "https://floating-ui.com",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/floating-ui/floating-ui",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.12.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@floating-ui/utils"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pulse-web@0.0.0",
+      "dependsOn": [
+        "pulse-web@0.0.0|@fontsource/ibm-plex-sans-condensed@5.3.1",
+        "pulse-web@0.0.0|@fontsource/jetbrains-mono@5.3.1",
+        "pulse-web@0.0.0|@radix-ui/react-dialog@1.3.4",
+        "pulse-web@0.0.0|@radix-ui/react-dropdown-menu@2.2.4",
+        "pulse-web@0.0.0|@radix-ui/react-popover@1.3.4",
+        "pulse-web@0.0.0|@radix-ui/react-tooltip@1.4.4",
+        "pulse-web@0.0.0|@tabler/icons-react@3.59.0",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react-router@8.5.4",
+        "pulse-web@0.0.0|react@19.3.1",
+        "pulse-web@0.0.0|recharts@3.11.3"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@fontsource/ibm-plex-sans-condensed@5.3.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@fontsource/jetbrains-mono@5.3.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-dialog@1.3.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+        "pulse-web@0.0.0|@radix-ui/react-focus-guards@1.2.2",
+        "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
+        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react-remove-scroll@2.7.2",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-dropdown-menu@2.2.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/react-menu@2.2.4",
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-popover@1.3.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+        "pulse-web@0.0.0|@radix-ui/react-focus-guards@1.2.2",
+        "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
+        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/react-popper@1.4.3",
+        "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react-remove-scroll@2.7.2",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-tooltip@1.4.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+        "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
+        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/react-popper@1.4.3",
+        "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/react-visually-hidden@1.2.16",
+        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@tabler/icons-react@3.59.0",
+      "dependsOn": [
+        "pulse-web@0.0.0|@tabler/icons@3.59.0",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|react-dom@19.3.1",
+      "dependsOn": [
+        "pulse-web@0.0.0|react@19.3.1",
+        "pulse-web@0.0.0|scheduler@0.28.0"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|react-router@8.5.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|@remix-run/route-pattern@0.22.1",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|cookie-es@3.1.1",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|react@19.3.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|recharts@3.11.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|@reduxjs/toolkit@2.16.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|decimal.js-light@2.5.1",
+        "pulse-web@0.0.0|es-toolkit@1.54.0",
+        "pulse-web@0.0.0|eventemitter3@5.0.4",
+        "pulse-web@0.0.0|immer@11.2.14",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react-is@19.3.1",
+        "pulse-web@0.0.0|react-redux@9.3.1",
+        "pulse-web@0.0.0|react@19.3.1",
+        "pulse-web@0.0.0|reselect@5.2.0",
+        "pulse-web@0.0.0|tiny-invariant@1.3.3",
+        "pulse-web@0.0.0|use-sync-external-store@1.7.0",
+        "pulse-web@0.0.0|victory-vendor@38.2.0"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-use-effect-event@0.0.7",
+        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-focus-guards@1.2.2",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-use-effect-event@0.0.7",
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/react-dom@19.3.0",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/react@19.3.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|csstype@3.2.4"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|react-remove-scroll@2.7.2",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-remove-scroll-bar@2.3.9",
+        "pulse-web@0.0.0|react-style-singleton@2.2.3",
+        "pulse-web@0.0.0|react@19.3.1",
+        "pulse-web@0.0.0|tslib@2.9.1",
+        "pulse-web@0.0.0|use-callback-ref@1.3.3",
+        "pulse-web@0.0.0|use-sidecar@1.1.3"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-menu@2.2.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-collection@1.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@0.0.0|@radix-ui/react-direction@1.2.2",
+        "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+        "pulse-web@0.0.0|@radix-ui/react-focus-guards@1.2.2",
+        "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
+        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/react-popper@1.4.3",
+        "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-roving-focus@1.2.4",
+        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react-remove-scroll@2.7.2",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-popper@1.4.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|@floating-ui/react-dom@2.1.9",
+        "pulse-web@0.0.0|@radix-ui/react-arrow@1.1.20",
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/react-use-size@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-visually-hidden@1.2.16",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@tabler/icons@3.59.0"
+    },
+    {
+      "ref": "pulse-web@0.0.0|scheduler@0.28.0"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@remix-run/route-pattern@0.22.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|cookie-es@3.1.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@reduxjs/toolkit@2.16.0",
+      "dependsOn": [
+        "pulse-web@0.0.0|@standard-schema/spec@1.1.0",
+        "pulse-web@0.0.0|@standard-schema/utils@0.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|immer@11.2.14",
+        "pulse-web@0.0.0|react-redux@9.3.1",
+        "pulse-web@0.0.0|react@19.3.1",
+        "pulse-web@0.0.0|redux-thunk@3.1.0",
+        "pulse-web@0.0.0|redux@5.0.1",
+        "pulse-web@0.0.0|reselect@5.2.0"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|decimal.js-light@2.5.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|es-toolkit@1.54.0"
+    },
+    {
+      "ref": "pulse-web@0.0.0|eventemitter3@5.0.4"
+    },
+    {
+      "ref": "pulse-web@0.0.0|immer@11.2.14"
+    },
+    {
+      "ref": "pulse-web@0.0.0|react-is@19.3.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|react-redux@9.3.1",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|@types/use-sync-external-store@0.0.6",
+        "pulse-web@0.0.0|react@19.3.1",
+        "pulse-web@0.0.0|redux@5.0.1",
+        "pulse-web@0.0.0|use-sync-external-store@1.7.0"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|reselect@5.2.0"
+    },
+    {
+      "ref": "pulse-web@0.0.0|tiny-invariant@1.3.3"
+    },
+    {
+      "ref": "pulse-web@0.0.0|use-sync-external-store@1.7.0",
+      "dependsOn": [
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|victory-vendor@38.2.0",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/d3-array@3.2.2",
+        "pulse-web@0.0.0|@types/d3-ease@3.0.2",
+        "pulse-web@0.0.0|@types/d3-interpolate@3.0.4",
+        "pulse-web@0.0.0|@types/d3-scale@4.0.9",
+        "pulse-web@0.0.0|@types/d3-shape@3.2.0",
+        "pulse-web@0.0.0|@types/d3-time@3.0.4",
+        "pulse-web@0.0.0|@types/d3-timer@3.0.2",
+        "pulse-web@0.0.0|d3-array@3.2.5",
+        "pulse-web@0.0.0|d3-ease@3.0.2",
+        "pulse-web@0.0.0|d3-interpolate@3.0.2",
+        "pulse-web@0.0.0|d3-scale@4.0.3",
+        "pulse-web@0.0.0|d3-shape@3.2.1",
+        "pulse-web@0.0.0|d3-time@3.1.1",
+        "pulse-web@0.0.0|d3-timer@3.0.2"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-use-effect-event@0.0.7",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|csstype@3.2.4"
+    },
+    {
+      "ref": "pulse-web@0.0.0|react-remove-scroll-bar@2.3.9",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-style-singleton@2.2.3",
+        "pulse-web@0.0.0|react@19.3.1",
+        "pulse-web@0.0.0|tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|react-style-singleton@2.2.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|get-nonce@1.0.1",
+        "pulse-web@0.0.0|react@19.3.1",
+        "pulse-web@0.0.0|tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|tslib@2.9.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|use-callback-ref@1.3.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1",
+        "pulse-web@0.0.0|tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|use-sidecar@1.1.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|detect-node-es@1.1.0",
+        "pulse-web@0.0.0|react@19.3.1",
+        "pulse-web@0.0.0|tslib@2.9.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-collection@1.2.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-direction@1.2.2",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-roving-focus@1.2.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-collection@1.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@0.0.0|@radix-ui/react-direction@1.2.2",
+        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+        "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+        "pulse-web@0.0.0|@radix-ui/react-use-is-hydrated@0.1.5",
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@floating-ui/react-dom@2.1.9",
+      "dependsOn": [
+        "pulse-web@0.0.0|@floating-ui/dom@1.8.0",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-arrow@1.1.20",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@0.0.0|@types/react-dom@19.3.0",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react-dom@19.3.1",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-use-size@1.1.7",
+      "dependsOn": [
+        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@standard-schema/spec@1.1.0"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@standard-schema/utils@0.3.0"
+    },
+    {
+      "ref": "pulse-web@0.0.0|redux-thunk@3.1.0",
+      "dependsOn": [
+        "pulse-web@0.0.0|redux@5.0.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|redux@5.0.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/use-sync-external-store@0.0.6"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/d3-array@3.2.2"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/d3-ease@3.0.2"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/d3-interpolate@3.0.4",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/d3-color@3.1.3"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/d3-scale@4.0.9",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/d3-time@3.0.4"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/d3-shape@3.2.0",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/d3-path@3.1.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/d3-time@3.0.4"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/d3-timer@3.0.2"
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-array@3.2.5",
+      "dependsOn": [
+        "pulse-web@0.0.0|internmap@2.0.3"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-ease@3.0.2"
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-interpolate@3.0.2",
+      "dependsOn": [
+        "pulse-web@0.0.0|d3-color@3.1.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-scale@4.0.3",
+      "dependsOn": [
+        "pulse-web@0.0.0|d3-array@3.2.5",
+        "pulse-web@0.0.0|d3-format@3.1.3",
+        "pulse-web@0.0.0|d3-interpolate@3.0.2",
+        "pulse-web@0.0.0|d3-time-format@4.1.1",
+        "pulse-web@0.0.0|d3-time@3.1.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-shape@3.2.1",
+      "dependsOn": [
+        "pulse-web@0.0.0|d3-path@3.1.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-time@3.1.1",
+      "dependsOn": [
+        "pulse-web@0.0.0|d3-array@3.2.5"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-timer@3.0.2"
+    },
+    {
+      "ref": "pulse-web@0.0.0|get-nonce@1.0.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|detect-node-es@1.1.0"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@radix-ui/react-use-is-hydrated@0.1.5",
+      "dependsOn": [
+        "pulse-web@0.0.0|@types/react@19.3.4",
+        "pulse-web@0.0.0|react@19.3.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@floating-ui/dom@1.8.0",
+      "dependsOn": [
+        "pulse-web@0.0.0|@floating-ui/core@1.8.0",
+        "pulse-web@0.0.0|@floating-ui/utils@0.2.12"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/d3-color@3.1.3"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@types/d3-path@3.1.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|internmap@2.0.3"
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-color@3.1.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-format@3.1.3"
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-time-format@4.1.1",
+      "dependsOn": [
+        "pulse-web@0.0.0|d3-time@3.1.1"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|d3-path@3.1.1"
+    },
+    {
+      "ref": "pulse-web@0.0.0|@floating-ui/core@1.8.0",
+      "dependsOn": [
+        "pulse-web@0.0.0|@floating-ui/utils@0.2.12"
+      ]
+    },
+    {
+      "ref": "pulse-web@0.0.0|@floating-ui/utils@0.2.12"
+    }
+  ]
+}
