@@ -5,7 +5,8 @@ cover it), **verified** (exercised end to end against a running build).
 
 ## Current milestone
 
-M0 — repository foundation.
+M5 — web design system. M0–M4 (foundation, storage, ingest, HTTP API,
+live stream and synthetic demo) are complete on the server side.
 
 ## Environment
 
@@ -23,7 +24,23 @@ Recorded on 2026-12-15 on the development machine.
 
 ## What works
 
-- Repository hygiene, licence, Go module, web scaffold, build scripts, CI.
+- Repository hygiene, licence, Go module, web scaffold, build scripts, CI
+  (Go on Ubuntu and Windows, race detector on Linux, govulncheck, web lint,
+  typecheck, tests and `npm audit`; CodeQL).
+- SQLite storage with migrations (backup before migrating), idempotent batch
+  ingest, minute/hour rollups, tiered retention and a storage quota gate.
+- `pulse-server serve`: owner setup and login (Argon2id, CSRF, rate-limited),
+  agent registration and token rotation, device, metrics, CSV export and
+  settings APIs; Host allowlist, Origin checks and strict security headers.
+- Live event stream (SSE) with replay and resync.
+- `pulse-server demo`: a deterministic SYNTHETIC fleet with seeded history
+  and live traffic through the real ingest path. Seeding takes about 6 s on
+  the machine above (`go test -bench SeedDefault ./internal/demo`).
+
+## Not yet built
+
+- Dashboard UI (M5–M6), alert evaluation (M7), the agent (M8), service-check
+  probing and its API (M9).
 
 ## What remains
 
