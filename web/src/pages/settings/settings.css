@@ -7,6 +7,10 @@
   gap: var(--s-2);
 }
 
+.settings-section > .seg {
+  justify-self: start;
+}
+
 .lede {
   max-width: 68ch;
   color: var(--muted);

@@ -6,6 +6,9 @@
 
 .gauge {
   display: grid;
+  /* Gauges share a row height; without this a gauge with no detail line
+   * spreads the spare height and its caption sits lower than its neighbours. */
+  align-content: start;
   justify-items: center;
   gap: var(--s-1);
   margin: 0;
