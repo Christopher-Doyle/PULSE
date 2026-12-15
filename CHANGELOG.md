@@ -6,6 +6,8 @@ All notable changes to PULSE are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
 First release.
 
 ### Added
@@ -56,3 +58,6 @@ First release.
   allow it, and follow redirects only to allowlisted URLs.
 - Live streams end when their session ends and are capped per client
   address.
+
+[Unreleased]: https://github.com/Christopher-Doyle/PULSE/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Christopher-Doyle/PULSE/releases/tag/v1.0.0
