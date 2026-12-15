@@ -138,7 +138,15 @@ export class LiveStore {
       const ov = await this.opts.fetchOverview();
       const devices: Record<string, DeviceView> = {};
       for (const d of ov.devices) devices[d.id] = d;
+      const spark: LiveState["spark"] = {};
+      for (const [id, perMetric] of Object.entries(ov.sparklines ?? {})) {
+        spark[id] = {};
+        for (const [metric, pts] of Object.entries(perMetric)) {
+          spark[id][metric] = pts.map(([t, v]) => ({ t, v }));
+        }
+      }
       this.set({
+        spark,
         loaded: true,
         error: null,
         devices,

@@ -44,14 +44,16 @@ export function unitLabel(unit: string): string {
   return unit === "percent" ? "%" : unit === "bytes" ? "B" : unit === "count" ? "" : unit;
 }
 
+const NNBSP = "\u202f"; // narrow no-break space between number and unit
+
 /** Compact age such as "4 s", "2 m", "3 h", "5 d". */
 export function formatAge(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return "never";
   const s = Math.max(0, seconds);
-  if (s < 60) return `${Math.floor(s)} s`;
-  if (s < 3600) return `${Math.floor(s / 60)} m`;
-  if (s < 86400) return `${Math.floor(s / 3600)} h`;
-  return `${Math.floor(s / 86400)} d`;
+  if (s < 60) return `${Math.floor(s)}${NNBSP}s`;
+  if (s < 3600) return `${Math.floor(s / 60)}${NNBSP}m`;
+  if (s < 86400) return `${Math.floor(s / 3600)}${NNBSP}h`;
+  return `${Math.floor(s / 86400)}${NNBSP}d`;
 }
 
 /** Seconds between an RFC 3339 time and now. */

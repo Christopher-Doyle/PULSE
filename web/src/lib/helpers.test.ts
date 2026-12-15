@@ -3,6 +3,7 @@ import { tracePath } from "./ecg";
 import { formatAge, formatBytes, formatDuration, formatValue } from "./format";
 import { matches } from "./match";
 import { matrixDots } from "./matrix";
+import { sparkPath } from "./sparkline";
 
 describe("format", () => {
   it("formats values with their units kept separate", () => {
@@ -18,9 +19,9 @@ describe("format", () => {
   });
   it("formats ages and durations", () => {
     expect(formatAge(null)).toBe("never");
-    expect(formatAge(4.9)).toBe("4 s");
-    expect(formatAge(125)).toBe("2 m");
-    expect(formatAge(7200)).toBe("2 h");
+    expect(formatAge(4.9)).toBe("4\u202fs");
+    expect(formatAge(125)).toBe("2\u202fm");
+    expect(formatAge(7200)).toBe("2\u202fh");
     expect(formatDuration(60)).toBe("1 m");
     expect(formatDuration(90)).toBe("1 m 30 s");
     expect(formatDuration(300)).toBe("5 m");
@@ -61,5 +62,32 @@ describe("tracePath", () => {
     expect(spikes(one)).toBe(1);
     expect(spikes(merged)).toBe(1);
     expect(spikes(two)).toBe(2);
+  });
+});
+
+describe("sparkPath", () => {
+  const opts = { from: 0, to: 100, min: 0, max: 100, width: 100, height: 10, maxGapMs: 15 };
+  it("breaks the line across gaps instead of bridging them", () => {
+    const d = sparkPath(
+      [
+        { t: 0, v: 0 },
+        { t: 10, v: 50 },
+        { t: 60, v: 100 },
+        { t: 70, v: 100 },
+      ],
+      opts,
+    );
+    expect(d).toBe("M0.0 10.0L10.0 5.0M60.0 0.0L70.0 0.0");
+  });
+  it("clamps values to the scale and skips points outside the window", () => {
+    expect(
+      sparkPath(
+        [
+          { t: 50, v: 250 },
+          { t: 200, v: 1 },
+        ],
+        opts,
+      ),
+    ).toBe("M50.0 0.0");
   });
 });

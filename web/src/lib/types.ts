@@ -53,6 +53,8 @@ export interface Overview {
   devices: DeviceView[];
   active_alerts: AlertView[];
   stream_cursor: string;
+  /** device -> metric -> [unix ms, value] for the last 10 minutes. */
+  sparklines?: Record<string, Record<string, [number, number][]>>;
   synthetic: boolean;
   generated_at: string;
 }

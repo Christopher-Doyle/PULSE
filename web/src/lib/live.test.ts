@@ -188,3 +188,23 @@ describe("LiveStore lifecycle", () => {
     expect(h.sources).toHaveLength(1);
   });
 });
+
+describe("LiveStore sparklines", () => {
+  it("seeds sparklines from the snapshot and appends live samples", async () => {
+    const h = setup({
+      ...overview,
+      sparklines: { a: { "cpu.utilisation": [[Date.parse("2026-12-22T12:00:00Z"), 11]] } },
+    });
+    await h.store.start();
+    expect(h.store.getState().spark["a"]?.["cpu.utilisation"]).toEqual([
+      { t: Date.parse("2026-12-22T12:00:00Z"), v: 11 },
+    ]);
+    h.sources[0]!.emit("samples", {
+      device_id: "a",
+      synthetic: true,
+      samples: [{ metric: "cpu.utilisation", t: "2026-12-22T12:00:10Z", v: 12 }],
+    });
+    h.runFrame();
+    expect(h.store.getState().spark["a"]?.["cpu.utilisation"]).toHaveLength(2);
+  });
+});
