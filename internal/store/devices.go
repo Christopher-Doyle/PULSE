@@ -51,6 +51,10 @@ func scanDevice(row interface{ Scan(...any) error }) (Device, error) {
 // CreateDevice inserts a device.
 func (s *Store) CreateDevice(ctx context.Context, d Device) error {
 	now := ms(s.now())
+	created := now
+	if !d.CreatedAt.IsZero() { // the synthetic demo backdates its fleet
+		created = ms(d.CreatedAt)
+	}
 	if d.SampleIntervalSec == 0 {
 		d.SampleIntervalSec = 5
 	}
@@ -58,7 +62,7 @@ func (s *Store) CreateDevice(ctx context.Context, d Device) error {
 		d.Status = "starting"
 	}
 	_, err := s.w.ExecContext(ctx, `INSERT INTO device (`+deviceCols+`) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?)`,
-		d.ID, d.Label, d.TokenHash, d.Platform, now, now, d.Status, d.SampleIntervalSec, boolInt(d.Synthetic))
+		d.ID, d.Label, d.TokenHash, d.Platform, created, now, d.Status, d.SampleIntervalSec, boolInt(d.Synthetic))
 	return err
 }
 

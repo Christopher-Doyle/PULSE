@@ -129,6 +129,10 @@ func TestSeedFleetIsRepeatableAndLeavesRealDevicesAlone(t *testing.T) {
 		if d.ID != real.ID && (!d.Synthetic || d.LastSeen == nil) {
 			t.Fatalf("synthetic device %+v", d)
 		}
+		// Synthetic devices are registered when their history begins.
+		if want := now.Add(-small.Hours).Truncate(time.Hour); d.ID != real.ID && !d.CreatedAt.Equal(want) {
+			t.Fatalf("%s created %v, want %v", d.Label, d.CreatedAt, want)
+		}
 	}
 	// Hour buckets cover the requested span.
 	pts, err := st.QueryRollup(ctx, Fleet[0].ID, metrics.CPUUtilisation, store.BucketHour, now.Add(-48*time.Hour), now, 100)

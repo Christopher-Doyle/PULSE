@@ -90,6 +90,9 @@ func SeedFleet(ctx context.Context, st *store.Store, now time.Time, h History) (
 	for _, d := range Fleet {
 		if err := st.CreateDevice(ctx, store.Device{
 			ID: d.ID, Label: d.Label, Platform: d.Platform, Synthetic: true, SampleIntervalSec: int(Step / time.Second),
+			// Registered when its seeded history begins, so uptime and the
+			// registration date agree with the charts.
+			CreatedAt: end.Add(-h.Hours).Truncate(time.Hour),
 			// The token is discarded: synthetic devices cannot authenticate.
 			TokenHash: ids.HashToken(ids.NewToken(ids.AgentTokenPrefix)),
 		}); err != nil {

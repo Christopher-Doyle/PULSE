@@ -178,3 +178,17 @@ func TestUptimeMinutesCountsRollupsAfterRawIsPurged(t *testing.T) {
 		t.Fatalf("uptime minutes = %d, %v; want 4", n, err)
 	}
 }
+
+func TestCreateDeviceKeepsAGivenCreationTime(t *testing.T) {
+	ctx := context.Background()
+	now := t0
+	s := newTestStore(t, &now)
+	d := Device{ID: ids.NewUUID(), Label: "old", TokenHash: ids.HashToken(ids.NewToken(ids.AgentTokenPrefix)), CreatedAt: t0.Add(-72 * time.Hour)}
+	if err := s.CreateDevice(ctx, d); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.GetDevice(ctx, d.ID)
+	if err != nil || !got.CreatedAt.Equal(d.CreatedAt) {
+		t.Fatalf("created_at = %v, %v; want %v", got.CreatedAt, err, d.CreatedAt)
+	}
+}
