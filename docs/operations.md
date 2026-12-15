@@ -112,6 +112,7 @@ default. The reset is recorded in the audit log.
 | `this computer's clock is ahead of the server's` | Samples more than 2 minutes ahead are refused and dropped. Fix the clock (enable time sync) on whichever machine is wrong. |
 | `delivery failed; samples stay buffered` | The server is unreachable. The agent retries with back-off and keeps up to 5,000 samples (about 40 minutes at the defaults). Past that the oldest samples are dropped, and the dashboard shows the count. |
 | A service check shows `not_allowlisted` | The URL is configured on the dashboard but missing from the agent's allowlist file. Add it, one URL per line. The agent picks up the change without a restart; `pulse-agent status` shows the file's path. |
+| A service check shows `blocked` | The URL resolved to an address the agent will not dial. For a service on this machine or the local network, turn on **Local network** for the check and write its allowlist line as `local <url>`; both are needed. Link-local, metadata, reserved and documentation addresses are never probed. |
 | A service check shows `blocked` | The URL resolves to an address the prober refuses: loopback or private without "local" ticked, or link-local and cloud metadata always. |
 | Device shows degraded | The agent reports a backlog, dropped samples or send errors. The device page shows its report. |
 

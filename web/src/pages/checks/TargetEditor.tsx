@@ -181,8 +181,9 @@ export function TargetEditor({ target, onClose, onSaved }: Props) {
               Local network
             </label>
             <span id="te-local-hint" className="hint">
-              Allows loopback and private addresses such as 127.0.0.1 or 192.168.x.x. Link-local and
-              cloud metadata addresses are never probed.
+              Allows loopback and private addresses such as 127.0.0.1 or 192.168.x.x, if the
+              agent&rsquo;s allowlist also lists the URL as <code>local &lt;url&gt;</code>.
+              Link-local and cloud metadata addresses are never probed.
             </span>
             <label className="check">
               <input

@@ -42,11 +42,23 @@ A check is probed only if **both** are true:
    `PULSE_AGENT_ALLOWLIST` choose another file). The file is re-read when it
    changes.
 
+```text
+# allowlist.txt
+https://status.example.com/health
+local http://127.0.0.1:8080/ready
+```
+
 So a misconfigured or compromised server cannot point the agent at arbitrary
 addresses. In addition, the agent checks the address it actually connects to,
-after DNS resolution: loopback and private addresses are probed only for checks
-marked "Local network", and link-local addresses (including cloud metadata
-services), multicast and unspecified addresses never are. No proxy is used,
+after DNS resolution. A loopback or private address (127.0.0.0/8, ::1, RFC 1918,
+100.64.0.0/10, fc00::/7, fec0::/10) is probed only when the check is marked
+"Local network" on the dashboard **and** its allowlist line starts with `local`,
+so neither the server nor the agent's file alone opens the local network.
+Link-local addresses (including the 169.254.169.254 cloud metadata service),
+other known metadata addresses, multicast, unspecified, reserved, documentation
+and benchmarking ranges are never probed. IPv6 forms that carry an IPv4
+address are judged by that address (NAT64 64:ff9b::/96, 6to4 2002::/16), and
+Teredo, IPv4-compatible and local-use NAT64 addresses are refused. No proxy is used,
 redirects are followed only to other allowlisted URLs, and no cookies,
 credentials or custom headers are sent.
 

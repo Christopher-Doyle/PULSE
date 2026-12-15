@@ -84,7 +84,7 @@ export function explainFailure(p: CheckPoint, deviceLabel: string): string {
     case "tls":
       return "The TLS handshake failed, for example an untrusted or expired certificate.";
     case "blocked":
-      return "The address is not allowed. Loopback and private addresses need “Local network” turned on; link-local and metadata addresses are never probed.";
+      return "The address is not allowed. Loopback and private addresses need “Local network” turned on here and the allowlist line written as “local <url>”; link-local and metadata addresses are never probed.";
     case "redirect_blocked":
       return "It redirected to a URL that is not on the agent's allowlist.";
     case "not_allowlisted":

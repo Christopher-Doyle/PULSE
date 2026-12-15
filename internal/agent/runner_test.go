@@ -429,13 +429,18 @@ func TestRetriesHappenWhileTheBacklogKeepsGrowing(t *testing.T) {
 }
 
 type fakeProber struct {
-	mu   sync.Mutex
-	urls []string
+	mu    sync.Mutex
+	urls  []string
+	local map[string]bool // URL → AllowLocal of its latest probe
 }
 
 func (f *fakeProber) Probe(_ context.Context, t health.Target) health.Result {
 	f.mu.Lock()
 	f.urls = append(f.urls, t.URL)
+	if f.local == nil {
+		f.local = map[string]bool{}
+	}
+	f.local[t.URL] = t.AllowLocal
 	f.mu.Unlock()
 	code, lat := 200, 12*time.Millisecond
 	return health.Result{Success: true, StatusCode: &code, Latency: &lat}
@@ -537,6 +542,34 @@ func TestShutdownFlushSurvivesRefusedCheckResults(t *testing.T) {
 	}
 }
 
+// A target may reach a loopback or private address only when the owner
+// allowed it on the server and this machine's allowlist marks it local.
+func TestLocalAddressesNeedBothTheServerAndTheAllowlist(t *testing.T) {
+	dir := t.TempDir()
+	list := filepath.Join(dir, "allowlist.txt")
+	if err := os.WriteFile(list, []byte("local http://127.0.0.1:9000/a\nhttp://127.0.0.1:9000/b\nlocal http://127.0.0.1:9000/c\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sender := &fakeSender{targets: []api.ProbeTarget{
+		{ID: "a", URL: "http://127.0.0.1:9000/a", TimeoutMS: 500, AllowLocal: true},  // both: local
+		{ID: "b", URL: "http://127.0.0.1:9000/b", TimeoutMS: 500, AllowLocal: true},  // server only
+		{ID: "c", URL: "http://127.0.0.1:9000/c", TimeoutMS: 500, AllowLocal: false}, // agent only
+	}}
+	prober := &fakeProber{}
+	o := fastOptions()
+	o.Prober, o.Allowlist, o.ProbeEvery = prober, NewAllowlist(list), 15*time.Millisecond
+	runFor(t, NewRunner(sender, &fakeSampler{perTick: 1}, o), 150*time.Millisecond)
+	prober.mu.Lock()
+	defer prober.mu.Unlock()
+	want := map[string]bool{"http://127.0.0.1:9000/a": true, "http://127.0.0.1:9000/b": false, "http://127.0.0.1:9000/c": false}
+	for u, w := range want {
+		got, probed := prober.local[u]
+		if !probed || got != w {
+			t.Errorf("%s: probed %v, allow local %v; want %v", u, probed, got, w)
+		}
+	}
+}
+
 func TestAllowlistFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "allowlist.txt")
 	a := NewAllowlist(path)
@@ -559,13 +592,19 @@ func TestAllowlistFile(t *testing.T) {
 	if a.Allowed("http://localhost:8080/other") {
 		t.Error("only exact URLs are allowed")
 	}
+	if a.AllowsLocal("http://localhost:8080/health") {
+		t.Error("a line without the local marker allows local addresses")
+	}
 	// Edits are picked up without a restart.
 	time.Sleep(20 * time.Millisecond)
-	if err := os.WriteFile(path, []byte("http://localhost:8080/other\n"), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte("local   HTTP://LocalHost:8080/other\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := a.Refresh(); err != nil || a.Len() != 1 || !a.Allowed("http://localhost:8080/other") || a.Allowed("https://example.com/") {
 		t.Fatalf("after edit: len %d", a.Len())
+	}
+	if !a.AllowsLocal("http://LOCALHOST:8080/other") {
+		t.Error("the local marker was not honoured")
 	}
 	if p := AllowlistPath(filepath.Join("x", "agent.json")); p != filepath.Join("x", "allowlist.txt") {
 		t.Fatalf("default path = %s", p)

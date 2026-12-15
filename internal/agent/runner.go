@@ -519,7 +519,10 @@ func (r *Runner) probeLoop(ctx context.Context) {
 				sem <- struct{}{}
 				defer func() { <-sem }()
 				at := r.o.Now().UTC().Truncate(time.Millisecond)
-				res := r.o.Prober.Probe(ctx, health.Target{URL: tg.URL, Timeout: time.Duration(tg.TimeoutMS) * time.Millisecond, AllowLocal: tg.AllowLocal})
+				// Local addresses need the owner's setting and the local
+				// marker in this machine's allowlist.
+				local := tg.AllowLocal && r.o.Allowlist.AllowsLocal(tg.URL)
+				res := r.o.Prober.Probe(ctx, health.Target{URL: tg.URL, Timeout: time.Duration(tg.TimeoutMS) * time.Millisecond, AllowLocal: local})
 				out := api.HealthCheckResult{TargetID: tg.ID, ObservedAt: at, Success: res.Success, StatusCode: res.StatusCode, Error: res.Error}
 				if res.Latency != nil {
 					ms := res.Latency.Milliseconds()

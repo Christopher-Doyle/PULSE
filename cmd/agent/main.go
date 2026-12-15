@@ -41,7 +41,9 @@ The registration token can also be given in PULSE_REGISTRATION_TOKEN.
 
 Service checks: the agent probes a URL configured on the dashboard only if
 the same URL is also listed, one per line, in allowlist.txt next to the
-credentials file (or --allowlist, or %s).
+credentials file (or --allowlist, or %s). To let a check reach a
+loopback or private address, write the line as "local <url>" and turn on
+Local network for the check on the dashboard.
 `
 
 func main() {

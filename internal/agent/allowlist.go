@@ -34,12 +34,14 @@ func AllowlistPath(credentialsPath string) string {
 //
 // Format: one URL per line; blank lines and lines starting with # are
 // ignored. URLs are compared in normalised form (lower-case scheme and
-// host, default ports dropped).
+// host, default ports dropped). A line of the form "local <url>" also lets
+// that URL resolve to a loopback or private address; the server must allow
+// it too, so neither side alone can point the agent at the local network.
 type Allowlist struct {
 	path string
 
 	mu      sync.Mutex
-	urls    map[string]bool
+	urls    map[string]bool // normalised URL → may resolve to a local address
 	modTime time.Time
 	size    int64
 	loaded  bool
@@ -79,12 +81,16 @@ func (a *Allowlist) Refresh() (problems []string, err error) {
 		if text == "" || strings.HasPrefix(text, "#") {
 			continue
 		}
+		local := false
+		if rest, ok := strings.CutPrefix(text, "local "); ok {
+			local, text = true, strings.TrimSpace(rest)
+		}
 		n, err := health.Normalize(text)
 		if err != nil {
 			problems = append(problems, fmt.Sprintf("line %d: %s %s", line, text, err))
 			continue
 		}
-		urls[n] = true
+		urls[n] = urls[n] || local
 	}
 	a.urls, a.modTime, a.size, a.loaded = urls, st.ModTime(), st.Size(), true
 	return problems, sc.Err()
@@ -94,7 +100,19 @@ func (a *Allowlist) Refresh() (problems []string, err error) {
 func (a *Allowlist) Allowed(normalized string) bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return a.urls[normalized]
+	_, ok := a.urls[normalized]
+	return ok
+}
+
+// AllowsLocal reports whether a URL is listed with the local marker.
+func (a *Allowlist) AllowsLocal(raw string) bool {
+	n, err := health.Normalize(raw)
+	if err != nil {
+		return false
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.urls[n]
 }
 
 // Len returns the number of listed URLs.

@@ -38,6 +38,27 @@ func TestAddressAllowed(t *testing.T) {
 		{"224.0.0.1", false, false},
 		{"ff02::1", false, false},
 		{"255.255.255.255", false, false},
+		// IPv6 spellings of IPv4 addresses are judged by the IPv4 address.
+		{"64:ff9b::8.8.8.8", true, true},
+		{"64:ff9b::127.0.0.1", false, true},
+		{"64:ff9b::a9fe:a9fe", false, false}, // NAT64 of 169.254.169.254
+		{"2002:a9fe:a9fe::1", false, false},  // 6to4 of 169.254.169.254
+		{"2002:0a00:0001::1", false, true},   // 6to4 of 10.0.0.1
+		{"2002:0808:0808::1", true, true},    // 6to4 of 8.8.8.8
+		{"64:ff9b:1::a00:1", false, false},   // local-use NAT64
+		{"::a9fe:a9fe", false, false},        // IPv4-compatible
+		{"::127.0.0.1", false, false},
+		{"2001:0:4136:e378::1", false, false}, // Teredo
+		{"fec0::1", false, true},              // site-local
+		// Metadata, reserved, documentation and benchmarking space.
+		{"100.100.100.200", false, false}, // Alibaba Cloud metadata
+		{"192.0.0.192", false, false},
+		{"192.0.2.10", false, false},
+		{"198.18.0.1", false, false},
+		{"198.51.100.7", false, false},
+		{"203.0.113.9", false, false},
+		{"240.0.0.1", false, false},
+		{"2001:db8::1", false, false},
 	}
 	for _, c := range cases {
 		a := netip.MustParseAddr(c.addr)

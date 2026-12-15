@@ -111,25 +111,90 @@ func Normalize(raw string) (string, error) {
 
 var (
 	cgnat     = netip.MustParsePrefix("100.64.0.0/10")
-	thisNet   = netip.MustParsePrefix("0.0.0.0/8")
-	metadata6 = netip.MustParseAddr("fd00:ec2::254")
+	siteLocal = netip.MustParsePrefix("fec0::/10") // deprecated, still routed on some networks
+
+	// Never dialled, whatever allowLocal says.
+	blocked = prefixes(
+		"0.0.0.0/8",       // "this network"
+		"192.0.0.0/24",    // IETF protocol assignments
+		"192.0.2.0/24",    // documentation
+		"198.18.0.0/15",   // benchmarking
+		"198.51.100.0/24", // documentation
+		"203.0.113.0/24",  // documentation
+		"240.0.0.0/4",     // reserved, and broadcast
+		"::/96",           // IPv4-compatible (deprecated)
+		"64:ff9b:1::/48",  // local-use NAT64: may reach anything behind the translator
+		"2001::/32",       // Teredo: the IPv4 endpoint is obfuscated
+		"2001:db8::/32",   // documentation
+	)
+	metadata = []netip.Addr{
+		netip.MustParseAddr("fd00:ec2::254"),   // AWS (IPv6)
+		netip.MustParseAddr("100.100.100.200"), // Alibaba Cloud
+	}
+
+	// IPv6 forms that carry an IPv4 address, which decides instead.
+	nat64   = netip.MustParsePrefix("64:ff9b::/96")
+	sixToV4 = netip.MustParsePrefix("2002::/16")
 )
 
+func prefixes(ss ...string) []netip.Prefix {
+	out := make([]netip.Prefix, len(ss))
+	for i, s := range ss {
+		out[i] = netip.MustParsePrefix(s)
+	}
+	return out
+}
+
 // AddressAllowed decides whether a resolved address may be dialled.
-// allowLocal opens loopback, private (RFC 1918 and fc00::/7) and shared
-// (100.64.0.0/10) space; nothing opens link-local, metadata, unspecified,
-// multicast or broadcast addresses.
+// allowLocal opens loopback, private (RFC 1918, fc00::/7, fec0::/10) and
+// shared (100.64.0.0/10) space; nothing opens link-local, cloud metadata,
+// unspecified, multicast, reserved, documentation or benchmarking
+// addresses. NAT64 and 6to4 addresses are judged by the IPv4 address they
+// embed, and Teredo and IPv4-compatible addresses are refused, so an IPv6
+// spelling cannot reach an address its IPv4 form could not.
 func AddressAllowed(a netip.Addr, allowLocal bool) bool {
 	a = a.Unmap()
+	if v4, ok := embeddedV4(a); ok {
+		return AddressAllowed(v4, allowLocal)
+	}
 	switch {
 	case !a.IsValid(), a.IsUnspecified(), a.IsMulticast(), a.IsLinkLocalUnicast(),
-		a.IsLinkLocalMulticast(), a.IsInterfaceLocalMulticast(), thisNet.Contains(a),
-		a == netip.AddrFrom4([4]byte{255, 255, 255, 255}), a == metadata6:
+		a.IsLinkLocalMulticast(), a.IsInterfaceLocalMulticast():
 		return false
-	case a.IsLoopback(), a.IsPrivate(), cgnat.Contains(a):
+	}
+	for _, m := range metadata {
+		if a == m {
+			return false
+		}
+	}
+	if a.IsLoopback() { // before the blocked prefixes: ::1 is inside ::/96
+		return allowLocal
+	}
+	for _, p := range blocked {
+		if p.Contains(a) {
+			return false
+		}
+	}
+	if a.IsPrivate() || cgnat.Contains(a) || siteLocal.Contains(a) {
 		return allowLocal
 	}
 	return a.IsGlobalUnicast()
+}
+
+// embeddedV4 returns the IPv4 address inside a well-known-prefix NAT64
+// (64:ff9b::a.b.c.d) or 6to4 (2002:aabb:ccdd::/48) address.
+func embeddedV4(a netip.Addr) (netip.Addr, bool) {
+	if !a.Is6() {
+		return netip.Addr{}, false
+	}
+	b := a.As16()
+	switch {
+	case nat64.Contains(a):
+		return netip.AddrFrom4([4]byte{b[12], b[13], b[14], b[15]}), true
+	case sixToV4.Contains(a):
+		return netip.AddrFrom4([4]byte{b[2], b[3], b[4], b[5]}), true
+	}
+	return netip.Addr{}, false
 }
 
 // Target is one probe request.
