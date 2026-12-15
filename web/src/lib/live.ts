@@ -79,7 +79,12 @@ export interface LiveOptions {
   openStream?: (url: string) => EventSourceLike;
   now?: () => number;
   schedule?: (fn: () => void) => void;
+  /** Runs fn after ms; used to retry a stream the browser gave up on. */
+  delay?: (fn: () => void, ms: number) => void;
 }
+
+/** Retry delays once the browser has closed the stream for good. */
+export const RETRY_MS = [2_000, 5_000, 10_000, 30_000];
 
 const EVENT_TYPES = ["samples", "device.status", "alert.transition", "health.check", "resync"];
 
@@ -97,6 +102,7 @@ export class LiveStore {
   private es: EventSourceLike | null = null;
   private stopped = false;
   private generation = 0;
+  private retries = 0;
   private readonly opts: Required<LiveOptions>;
 
   constructor(opts: LiveOptions = {}) {
@@ -107,6 +113,7 @@ export class LiveStore {
         ((url) => new EventSource(url, { withCredentials: true }) as unknown as EventSourceLike),
       now: opts.now ?? Date.now,
       schedule: opts.schedule ?? ((fn) => requestAnimationFrame(() => fn())),
+      delay: opts.delay ?? ((fn, ms) => void setTimeout(fn, ms)),
     };
   }
 
@@ -143,7 +150,11 @@ export class LiveStore {
     this.stopped = false;
     const cursor = await this.loadSnapshot();
     // A stop() or a newer start() while the snapshot loaded wins.
-    if (this.stopped || gen !== this.generation || cursor === null) return;
+    if (this.stopped || gen !== this.generation) return;
+    if (cursor === null) {
+      if (this.retries > 0) this.retryLater(gen);
+      return;
+    }
     this.es?.close();
     this.connect(cursor);
   }
@@ -188,15 +199,35 @@ export class LiveStore {
     const url = "/api/v1/live" + (cursor ? "?last_event_id=" + encodeURIComponent(cursor) : "");
     const es = this.opts.openStream(url);
     this.es = es;
-    es.onopen = () => this.set({ stream: "live", disconnectedAt: null });
+    const gen = this.generation;
+    es.onopen = () => {
+      this.retries = 0;
+      this.set({ stream: "live", disconnectedAt: null });
+    };
     es.onerror = () => {
       if (this.state.stream === "live" || this.state.stream === "connecting") {
         this.set({ stream: "reconnecting", disconnectedAt: this.opts.now() });
+      }
+      // On network errors the browser keeps retrying by itself. On an HTTP
+      // error (a 503, or a 401 once the session has expired) it closes the
+      // stream for good, so start again from a fresh snapshot.
+      if (es.readyState === 2 && this.es === es) {
+        es.close();
+        this.es = null;
+        this.retryLater(gen);
       }
     };
     for (const type of EVENT_TYPES) {
       es.addEventListener(type, (ev) => this.enqueue(ev));
     }
+  }
+
+  private retryLater(gen: number): void {
+    const ms = RETRY_MS[Math.min(this.retries, RETRY_MS.length - 1)] ?? 30_000;
+    this.retries++;
+    this.opts.delay(() => {
+      if (!this.stopped && gen === this.generation) void this.start();
+    }, ms);
   }
 
   /** Re-evaluate stream staleness; called by a once-a-second ticker. */

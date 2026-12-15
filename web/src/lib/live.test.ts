@@ -50,6 +50,7 @@ function setup(overview: Overview) {
   let now = Date.parse("2026-12-22T12:00:06Z");
   const sources: FakeSource[] = [];
   const pending: (() => void)[] = [];
+  const delayed: { fn: () => void; ms: number }[] = [];
   const fetchOverview = vi.fn(async () => overview);
   const store = new LiveStore({
     fetchOverview,
@@ -60,6 +61,7 @@ function setup(overview: Overview) {
     },
     now: () => now,
     schedule: (fn) => pending.push(fn),
+    delay: (fn, ms) => delayed.push({ fn, ms }),
   });
   const runFrame = () => pending.splice(0).forEach((fn) => fn());
   return {
@@ -67,6 +69,7 @@ function setup(overview: Overview) {
     sources,
     fetchOverview,
     runFrame,
+    delayed,
     advance: (ms: number) => (now += ms),
     get now() {
       return now;
@@ -164,6 +167,45 @@ describe("LiveStore", () => {
     });
     await store.start();
     expect(store.getState().error).toBe("The server answered 500.");
+  });
+});
+
+describe("LiveStore recovery", () => {
+  it("starts again when the browser closes the stream for good", async () => {
+    const t = setup(overview);
+    await t.store.start();
+    const first = t.sources[0]!;
+    first.onopen?.(new Event("open"));
+    // A network error: the browser retries by itself.
+    first.onerror?.(new Event("error"));
+    expect(t.delayed).toHaveLength(0);
+    // An HTTP error closes it; the store waits, then reloads and reconnects.
+    first.readyState = 2;
+    first.onerror?.(new Event("error"));
+    expect(t.store.getState().stream).toBe("reconnecting");
+    expect(t.delayed.map((d) => d.ms)).toEqual([2_000]);
+    t.delayed.shift()!.fn();
+    await vi.waitFor(() => expect(t.sources).toHaveLength(2));
+    expect(t.fetchOverview).toHaveBeenCalledTimes(2);
+    t.sources[1]!.onopen?.(new Event("open"));
+    expect(t.store.getState().stream).toBe("live");
+  });
+
+  it("keeps retrying with growing delays while the server is down", async () => {
+    const t = setup(overview);
+    await t.store.start();
+    t.sources[0]!.readyState = 2;
+    t.sources[0]!.onerror?.(new Event("error"));
+    t.fetchOverview.mockRejectedValue(new Error("down"));
+    for (const expected of [2_000, 5_000, 10_000, 30_000, 30_000]) {
+      const next = t.delayed.shift()!;
+      expect(next.ms).toBe(expected);
+      next.fn();
+      await vi.waitFor(() => expect(t.delayed).toHaveLength(1));
+    }
+    t.store.stop();
+    t.delayed.shift()!.fn();
+    expect(t.sources).toHaveLength(1);
   });
 });
 
