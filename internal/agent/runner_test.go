@@ -423,6 +423,41 @@ func TestResultsForADeletedTargetDoNotCostSamples(t *testing.T) {
 	}
 }
 
+// The same refusal during the final flush on shutdown must not leave the
+// samples behind. With a long flush interval only full batches go out while
+// running, so the shutdown flush carries the rest together with results for
+// the deleted target.
+func TestShutdownFlushSurvivesRefusedCheckResults(t *testing.T) {
+	sampler := &fakeSampler{perTick: 3}
+	sender := &fakeSender{targets: []api.ProbeTarget{{ID: "gone", Name: "old", URL: "http://192.0.2.10/", TimeoutMS: 500}}}
+	sender.fail = func(_ int, b api.IngestBatch) error {
+		if len(b.HealthChecks) > 0 {
+			return &HTTPError{Status: 422, Fields: []api.FieldError{{Field: "health_checks[0].target_id", Message: "is not a target assigned to this device"}}}
+		}
+		return nil
+	}
+	o := fastOptions()
+	o.FlushEvery = time.Hour
+	o.Prober, o.Allowlist, o.ProbeEvery = &fakeProber{}, NewAllowlist(filepath.Join(t.TempDir(), "none.txt")), 15*time.Millisecond
+	r := NewRunner(sender, sampler, o)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { _ = r.Run(ctx); close(done) }()
+	// One full batch delivered (so the server is known to be reachable),
+	// then some more samples and check results buffered.
+	waitFor(t, "a full batch", func() bool { _, b := sender.delivered(); return len(b) > 0 })
+	waitFor(t, "a partial backlog", func() bool { return r.Stats().Buffered >= 30 && r.checks.Len() > 0 })
+	cancel()
+	<-done
+	seqs, _ := sender.delivered()
+	produced := sampler.produced()
+	for seq := int64(1); seq <= produced; seq++ {
+		if seqs[seq] != 1 {
+			t.Fatalf("sample %d delivered %d times (of %d produced)", seq, seqs[seq], produced)
+		}
+	}
+}
+
 func TestAllowlistFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "allowlist.txt")
 	a := NewAllowlist(path)

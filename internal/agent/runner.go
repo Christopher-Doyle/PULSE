@@ -224,7 +224,9 @@ func (r *Runner) Run(ctx context.Context) error {
 		final, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
 		for (r.buf.Len() > 0 || r.checks.Len() > 0) && final.Err() == nil {
-			if done, _ := r.deliver(final, newBatch()); !done {
+			// Not done without an error: the server dropped this batch's
+			// service-check results only, and the samples go again at once.
+			if done, err := r.deliver(final, newBatch()); !done && err != nil {
 				break
 			}
 		}
