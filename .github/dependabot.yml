@@ -8,6 +8,10 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+    ignore:
+      # typescript-eslint does not support TypeScript 7 yet (see ADR 0001).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     groups:
       web-dev-tooling:
         dependency-type: development
