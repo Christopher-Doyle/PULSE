@@ -23,6 +23,7 @@ import (
 	"github.com/Christopher-Doyle/PULSE/internal/server"
 	"github.com/Christopher-Doyle/PULSE/internal/settings"
 	"github.com/Christopher-Doyle/PULSE/internal/store"
+	"github.com/Christopher-Doyle/PULSE/internal/stream"
 	"github.com/Christopher-Doyle/PULSE/internal/version"
 )
 
@@ -36,9 +37,10 @@ type Components struct {
 	Settings *settings.Service
 	Ingest   *ingest.Service
 	Auth     *auth.Manager
+	Hub      *stream.Hub
+	Tracker  *stream.Tracker
 
 	// Set by Prepare when present.
-	Live   server.Live
 	Alerts server.Alerts
 	Extra  func(mux *http.ServeMux, wrap func(httpx.Handler) http.Handler)
 	// Background goroutines started after the listener is up; they must
@@ -111,9 +113,13 @@ func Open(ctx context.Context, opts Options) (*Components, error) {
 	if err := ing.LoadDefinitions(ctx); err != nil {
 		return fail(err)
 	}
+	hub := stream.New(stream.Options{Now: now, Log: log})
+	tracker := stream.NewTracker(hub, st, now, log, 0)
+	ing.AddObserver(tracker)
 	return &Components{
 		Config: cfg, Log: log, Now: now, Store: st, Settings: set, Ingest: ing,
 		Auth: auth.NewManager(st, cfg.TLSEnabled(), now),
+		Hub:  hub, Tracker: tracker,
 	}, nil
 }
 
@@ -139,7 +145,7 @@ func Run(ctx context.Context, opts Options) error {
 	}
 	srv := server.New(server.Deps{
 		Store: c.Store, Settings: c.Settings, Ingest: c.Ingest, Auth: c.Auth,
-		Live: c.Live, Alerts: c.Alerts, Extra: c.Extra, Static: opts.Static,
+		Live: c.Hub, Alerts: c.Alerts, Extra: c.Extra, Static: opts.Static,
 		Logger: c.Log, Now: c.Now, Hosts: hosts,
 		Origins: server.AllowedOrigins(hosts, cfg.TLSEnabled(), extraOrigins),
 		TLS:     cfg.TLSEnabled(), Demo: cfg.DemoMode,
@@ -178,7 +184,7 @@ func Run(ctx context.Context, opts Options) error {
 	bgCtx, stopBG := context.WithCancel(ctx)
 	defer stopBG()
 	var bg sync.WaitGroup
-	for _, task := range append([]func(context.Context){worker.Run}, c.Background...) {
+	for _, task := range append([]func(context.Context){worker.Run, c.Tracker.Run}, c.Background...) {
 		bg.Go(func() { task(bgCtx) })
 	}
 

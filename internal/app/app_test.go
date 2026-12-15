@@ -84,6 +84,16 @@ func TestRunServesAndShutsDown(t *testing.T) {
 		t.Fatalf("ready = %v", body)
 	}
 
+	// The live stream is mounted and needs a session.
+	resp, err := http.Get(base + "/api/v1/live")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("live without session = %d", resp.StatusCode)
+	}
+
 	cancel()
 	select {
 	case err := <-errc:
