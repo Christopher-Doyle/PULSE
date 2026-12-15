@@ -5,11 +5,13 @@ import (
 	"errors"
 	"log/slog"
 	"math/rand/v2"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/Christopher-Doyle/PULSE/internal/api"
 	"github.com/Christopher-Doyle/PULSE/internal/buffer"
+	"github.com/Christopher-Doyle/PULSE/internal/health"
 	"github.com/Christopher-Doyle/PULSE/internal/ids"
 )
 
@@ -23,6 +25,11 @@ type Sender interface {
 // Sampler reads the host once; collector.Collector implements it.
 type Sampler interface {
 	Collect(ctx context.Context, now time.Time) ([]api.Sample, error)
+}
+
+// Prober runs one HTTP health probe; health.Prober implements it.
+type Prober interface {
+	Probe(ctx context.Context, t health.Target) health.Result
 }
 
 // Options tune the runner. Zero values take the specified defaults.
@@ -39,10 +46,18 @@ type Options struct {
 	BufferCapacity int
 	// ConfigEvery is how often the server's settings are re-read.
 	ConfigEvery time.Duration
-	Backoff     Backoff
-	Log         *slog.Logger
-	Now         func() time.Time
-	Rand        func() float64
+	// Prober and Allowlist enable service checks; without them no target
+	// is ever probed.
+	Prober    Prober
+	Allowlist *Allowlist
+	// ProbeEvery is the service-check period.
+	ProbeEvery time.Duration
+	// CheckCapacity bounds queued check results.
+	CheckCapacity int
+	Backoff       Backoff
+	Log           *slog.Logger
+	Now           func() time.Time
+	Rand          func() float64
 }
 
 func (o *Options) defaults() {
@@ -60,6 +75,12 @@ func (o *Options) defaults() {
 	}
 	if o.ConfigEvery <= 0 {
 		o.ConfigEvery = 5 * time.Minute
+	}
+	if o.ProbeEvery <= 0 {
+		o.ProbeEvery = 30 * time.Second
+	}
+	if o.CheckCapacity <= 0 {
+		o.CheckCapacity = 500
 	}
 	if o.Backoff == (Backoff{}) {
 		o.Backoff = DefaultBackoff
@@ -83,6 +104,7 @@ type Runner struct {
 	send   Sender
 	sample Sampler
 	buf    *buffer.Ring[api.Sample]
+	checks *buffer.Ring[api.HealthCheckResult]
 
 	kick     chan struct{}      // the buffer reached a full batch
 	interval chan time.Duration // the server changed the sampling period
@@ -94,13 +116,16 @@ type Runner struct {
 	sendErrors int64
 	rejected   int64
 	state      string
+	targets    []api.ProbeTarget
+	checkSeq   int64
 }
 
 // NewRunner returns a runner; call Run to start it.
 func NewRunner(send Sender, sample Sampler, o Options) *Runner {
 	o.defaults()
 	return &Runner{o: o, send: send, sample: sample, buf: buffer.New[api.Sample](o.BufferCapacity),
-		kick: make(chan struct{}, 1), interval: make(chan time.Duration, 1), state: api.StatusStarting}
+		checks: buffer.New[api.HealthCheckResult](o.CheckCapacity),
+		kick:   make(chan struct{}, 1), interval: make(chan time.Duration, 1), state: api.StatusStarting}
 }
 
 // stateFor is the agent state machine: starting until the first delivery,
@@ -173,6 +198,13 @@ func (r *Runner) Run(ctx context.Context) error {
 		defer wg.Done()
 		r.sendLoop(ctx)
 	}()
+	if r.o.Prober != nil && r.o.Allowlist != nil {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			r.probeLoop(ctx)
+		}()
+	}
 	r.sampleLoop(ctx)
 	wg.Wait()
 
@@ -183,7 +215,7 @@ func (r *Runner) Run(ctx context.Context) error {
 	if reachable && r.buf.Len() > 0 {
 		final, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
-		for r.buf.Len() > 0 && final.Err() == nil {
+		for (r.buf.Len() > 0 || r.checks.Len() > 0) && final.Err() == nil {
 			if done, _ := r.deliver(final, newBatch()); !done {
 				break
 			}
@@ -237,37 +269,64 @@ func (r *Runner) sampleLoop(ctx context.Context) {
 }
 
 type batch struct {
-	id    string
-	start int64
-	n     int
+	id            string
+	start, cstart int64
+	n, cn         int
 }
 
 func newBatch() *batch { return &batch{start: -1} }
 
-// deliver sends the oldest samples (or a heartbeat if there are none). It
-// returns true when the server accepted or definitively refused them, and
-// otherwise the error to retry on. A retried batch keeps its batch ID; the
-// server also deduplicates samples, so a delivery whose response was lost
-// is never stored twice.
+// onlyCheckFields reports whether every field error concerns a health
+// check, for example a result for a target deleted meanwhile.
+func onlyCheckFields(fields []api.FieldError) bool {
+	if len(fields) == 0 {
+		return false
+	}
+	for _, f := range fields {
+		if !strings.HasPrefix(f.Field, "health_checks[") {
+			return false
+		}
+	}
+	return true
+}
+
+// deliver sends the oldest samples and check results (or a heartbeat if
+// there are none). It returns true when the server accepted or
+// definitively refused them, and otherwise the error to retry on; false
+// with a nil error asks for an immediate resend. A retried batch keeps its
+// batch ID; the server also deduplicates, so a delivery whose response was
+// lost is never stored twice.
 func (r *Runner) deliver(ctx context.Context, b *batch) (bool, error) {
 	samples, start := r.buf.Peek(r.o.BatchSize)
-	if start != b.start || len(samples) != b.n {
-		*b = batch{id: ids.NewUUID(), start: start, n: len(samples)}
+	checks, cstart := r.checks.Peek(api.MaxBatchHealthChecks)
+	if start != b.start || len(samples) != b.n || cstart != b.cstart || len(checks) != b.cn {
+		*b = batch{id: ids.NewUUID(), start: start, n: len(samples), cstart: cstart, cn: len(checks)}
 	}
 	sendCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	_, err := r.send.Send(sendCtx, api.IngestBatch{DeviceID: r.o.DeviceID, BatchID: b.id, Agent: r.report(len(samples)), Samples: samples})
+	_, err := r.send.Send(sendCtx, api.IngestBatch{DeviceID: r.o.DeviceID, BatchID: b.id, Agent: r.report(len(samples)),
+		Samples: samples, HealthChecks: checks})
 	if err == nil {
 		r.buf.Commit(start, len(samples))
+		r.checks.Commit(cstart, len(checks))
 		r.outcome(true, 0)
 		return true, nil
 	}
+	var he *HTTPError
+	if Classify(err) == Reject && errors.As(err, &he) && len(checks) > 0 && onlyCheckFields(he.Fields) {
+		// Typically results for a target deleted since they were taken:
+		// drop those, keep the samples and resend at once.
+		r.checks.Commit(cstart, len(checks))
+		r.o.Log.Info("the server refused some service-check results; they were dropped",
+			"results", len(checks), "first_problem", he.Fields[0].Field+" "+he.Fields[0].Message)
+		return false, nil
+	}
 	if Classify(err) == Reject {
+		r.checks.Commit(cstart, len(checks))
 		r.buf.Commit(start, len(samples))
 		r.outcome(true, len(samples))
 		attrs := []any{"samples", len(samples), "err", err}
-		var he *HTTPError
-		if errors.As(err, &he) && len(he.Fields) > 0 {
+		if he != nil && len(he.Fields) > 0 {
 			attrs = append(attrs, "first_problem", he.Fields[0].Field+" "+he.Fields[0].Message)
 		}
 		r.o.Log.Warn("the server refused a batch as invalid; it was dropped", attrs...)
@@ -293,6 +352,9 @@ func (r *Runner) applyConfig(ctx context.Context) {
 				"difference", skew.Round(time.Second))
 		}
 	}
+	r.mu.Lock()
+	r.targets = cfg.Targets
+	r.mu.Unlock()
 	if s := cfg.SampleIntervalSec; s >= 1 && s <= 3600 {
 		select { // keep only the latest value
 		case <-r.interval:
@@ -344,6 +406,9 @@ func (r *Runner) sendLoop(ctx context.Context) {
 		}
 		lastFlush = r.o.Now()
 		done, err := r.deliver(ctx, b)
+		if !done && err == nil {
+			continue // part of the batch was dropped; resend the rest now
+		}
 		if done {
 			if attempt > 0 {
 				r.o.Log.Info("delivery resumed", "after_attempts", attempt, "buffered", r.buf.Len())
@@ -373,6 +438,75 @@ func (r *Runner) sendLoop(ctx context.Context) {
 			r.o.Log.Error("the server rejected this agent's token; samples stay buffered. Register again with: pulse-agent register --replace --server <url> --token <registration token>", "err", err)
 		case attempt == 1 || attempt%10 == 0:
 			r.o.Log.Warn("delivery failed; samples stay buffered", "attempt", attempt, "buffered", r.buf.Len(), "err", err)
+		}
+	}
+}
+
+// probeLoop runs the server's service checks on a fixed period. Only
+// targets on the local allowlist are probed; the others are reported as
+// not_allowlisted so the dashboard can say why they have no data.
+func (r *Runner) probeLoop(ctx context.Context) {
+	t := time.NewTicker(r.o.ProbeEvery)
+	defer t.Stop()
+	last := map[string]string{} // target ID → last outcome, to log changes only
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+		problems, err := r.o.Allowlist.Refresh()
+		if err != nil {
+			r.o.Log.Warn("cannot read the probe allowlist", "path", r.o.Allowlist.Path(), "err", err)
+		}
+		for _, p := range problems {
+			r.o.Log.Warn("ignored an allowlist entry", "path", r.o.Allowlist.Path(), "entry", p)
+		}
+		r.mu.Lock()
+		targets := append([]api.ProbeTarget(nil), r.targets...)
+		r.mu.Unlock()
+		results := make([]api.HealthCheckResult, len(targets))
+		var wg sync.WaitGroup
+		sem := make(chan struct{}, 4) // at most four probes at once
+		for i, tg := range targets {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				sem <- struct{}{}
+				defer func() { <-sem }()
+				at := r.o.Now().UTC().Truncate(time.Millisecond)
+				res := r.o.Prober.Probe(ctx, health.Target{URL: tg.URL, Timeout: time.Duration(tg.TimeoutMS) * time.Millisecond, AllowLocal: tg.AllowLocal})
+				out := api.HealthCheckResult{TargetID: tg.ID, ObservedAt: at, Success: res.Success, StatusCode: res.StatusCode, Error: res.Error}
+				if res.Latency != nil {
+					ms := res.Latency.Milliseconds()
+					out.LatencyMS = &ms
+				}
+				results[i] = out
+			}()
+		}
+		wg.Wait()
+		if ctx.Err() != nil {
+			return
+		}
+		r.mu.Lock()
+		for i := range results {
+			r.checkSeq++
+			results[i].Seq = r.checkSeq
+		}
+		r.mu.Unlock()
+		r.checks.Push(results...)
+		for i, res := range results {
+			outcome := "ok"
+			if !res.Success {
+				outcome = res.Error
+			}
+			if last[res.TargetID] != outcome {
+				r.o.Log.Info("service check", "target", targets[i].Name, "url", targets[i].URL, "result", outcome)
+				if outcome == health.ErrNotAllowlisted {
+					r.o.Log.Info("to probe this target, add its URL to the allowlist", "path", r.o.Allowlist.Path(), "url", targets[i].URL)
+				}
+				last[res.TargetID] = outcome
+			}
 		}
 	}
 }

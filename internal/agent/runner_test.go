@@ -3,12 +3,16 @@ package agent
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/Christopher-Doyle/PULSE/internal/api"
+	"github.com/Christopher-Doyle/PULSE/internal/health"
 )
 
 // fakeSampler returns perTick samples per call with increasing sequence
@@ -44,6 +48,7 @@ type fakeSender struct {
 	fail     func(n int, b api.IngestBatch) error // n counts every attempt
 	attempts int
 	interval int
+	targets  []api.ProbeTarget
 }
 
 func (f *fakeSender) Send(_ context.Context, b api.IngestBatch) (api.IngestResult, error) {
@@ -62,7 +67,7 @@ func (f *fakeSender) Send(_ context.Context, b api.IngestBatch) (api.IngestResul
 func (f *fakeSender) Config(context.Context) (api.AgentConfig, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return api.AgentConfig{SampleIntervalSec: f.interval, ServerTime: time.Now()}, nil
+	return api.AgentConfig{SampleIntervalSec: f.interval, ServerTime: time.Now(), Targets: f.targets}, nil
 }
 
 func (f *fakeSender) delivered() (seqs map[int64]int, batches []api.IngestBatch) {
@@ -339,4 +344,113 @@ func TestRetriesHappenWhileTheBacklogKeepsGrowing(t *testing.T) {
 	waitFor(t, "recovery", func() bool { return r.Stats().State == api.StatusHealthy })
 	cancel()
 	<-done
+}
+
+type fakeProber struct {
+	mu   sync.Mutex
+	urls []string
+}
+
+func (f *fakeProber) Probe(_ context.Context, t health.Target) health.Result {
+	f.mu.Lock()
+	f.urls = append(f.urls, t.URL)
+	f.mu.Unlock()
+	code, lat := 200, 12*time.Millisecond
+	return health.Result{Success: true, StatusCode: &code, Latency: &lat}
+}
+
+func TestServiceChecksRideAlongWithSamples(t *testing.T) {
+	sender := &fakeSender{targets: []api.ProbeTarget{
+		{ID: "t1", Name: "web", URL: "http://192.0.2.10/health", TimeoutMS: 500},
+		{ID: "t2", Name: "api", URL: "http://192.0.2.11/ready", TimeoutMS: 500},
+	}}
+	prober := &fakeProber{}
+	o := fastOptions()
+	o.Prober, o.Allowlist, o.ProbeEvery = prober, NewAllowlist(filepath.Join(t.TempDir(), "none.txt")), 20*time.Millisecond
+	r := NewRunner(sender, &fakeSampler{perTick: 2}, o)
+	runFor(t, r, 250*time.Millisecond)
+	_, batches := sender.delivered()
+	var results []api.HealthCheckResult
+	for _, b := range batches {
+		results = append(results, b.HealthChecks...)
+	}
+	if len(results) < 4 {
+		t.Fatalf("only %d check results delivered", len(results))
+	}
+	seen := map[string]bool{}
+	for i, c := range results {
+		seen[c.TargetID] = true
+		if !c.Success || *c.StatusCode != 200 || *c.LatencyMS != 12 || c.ObservedAt.IsZero() {
+			t.Fatalf("result %+v", c)
+		}
+		if i > 0 && c.Seq <= results[i-1].Seq {
+			t.Fatalf("check sequence not increasing at %d", i)
+		}
+	}
+	if !seen["t1"] || !seen["t2"] {
+		t.Fatalf("targets probed: %v", seen)
+	}
+}
+
+// A target deleted on the dashboard makes the server refuse results for
+// it. Those results are dropped; the samples in the same batch are not.
+func TestResultsForADeletedTargetDoNotCostSamples(t *testing.T) {
+	sampler := &fakeSampler{perTick: 3}
+	sender := &fakeSender{targets: []api.ProbeTarget{{ID: "gone", Name: "old", URL: "http://192.0.2.10/", TimeoutMS: 500}}}
+	sender.fail = func(_ int, b api.IngestBatch) error {
+		if len(b.HealthChecks) > 0 {
+			return &HTTPError{Status: 422, Fields: []api.FieldError{{Field: "health_checks[0].target_id", Message: "is not a target assigned to this device"}}}
+		}
+		return nil
+	}
+	o := fastOptions()
+	o.Prober, o.Allowlist, o.ProbeEvery = &fakeProber{}, NewAllowlist(filepath.Join(t.TempDir(), "none.txt")), 15*time.Millisecond
+	r := NewRunner(sender, sampler, o)
+	runFor(t, r, 300*time.Millisecond)
+	seqs, _ := sender.delivered()
+	produced := sampler.produced()
+	missing := 0
+	for seq := int64(1); seq <= produced; seq++ {
+		if seqs[seq] == 0 {
+			missing++
+		}
+	}
+	if missing > 3*3 || r.Stats().Rejected != 0 {
+		t.Fatalf("%d of %d samples lost, %d rejected", missing, produced, r.Stats().Rejected)
+	}
+}
+
+func TestAllowlistFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "allowlist.txt")
+	a := NewAllowlist(path)
+	if _, err := a.Refresh(); err != nil || a.Len() != 0 {
+		t.Fatalf("missing file: len %d, %v", a.Len(), err)
+	}
+	content := "# services on this machine\n\nHTTP://LocalHost:8080/health\nhttps://example.com:443\nftp://nope\n  http://192.168.1.5/ready?x=1  \n"
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	problems, err := a.Refresh()
+	if err != nil || len(problems) != 1 || !strings.Contains(problems[0], "line 5") {
+		t.Fatalf("problems = %v, %v", problems, err)
+	}
+	for _, u := range []string{"http://localhost:8080/health", "https://example.com/", "http://192.168.1.5/ready?x=1"} {
+		if !a.Allowed(u) {
+			t.Errorf("%s not allowed", u)
+		}
+	}
+	if a.Allowed("http://localhost:8080/other") {
+		t.Error("only exact URLs are allowed")
+	}
+	// Edits are picked up without a restart.
+	time.Sleep(20 * time.Millisecond)
+	if err := os.WriteFile(path, []byte("http://localhost:8080/other\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Refresh(); err != nil || a.Len() != 1 || !a.Allowed("http://localhost:8080/other") || a.Allowed("https://example.com/") {
+		t.Fatalf("after edit: len %d", a.Len())
+	}
+	if p := AllowlistPath(filepath.Join("x", "agent.json")); p != filepath.Join("x", "allowlist.txt") {
+		t.Fatalf("default path = %s", p)
+	}
 }

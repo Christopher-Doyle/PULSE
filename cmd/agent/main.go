@@ -21,6 +21,7 @@ import (
 	"github.com/Christopher-Doyle/PULSE/internal/agent"
 	"github.com/Christopher-Doyle/PULSE/internal/api"
 	"github.com/Christopher-Doyle/PULSE/internal/collector"
+	"github.com/Christopher-Doyle/PULSE/internal/health"
 	"github.com/Christopher-Doyle/PULSE/internal/version"
 )
 
@@ -29,7 +30,7 @@ PULSE server. It needs no administrator rights.
 
 Usage:
   pulse-agent register --server <url> --token <registration token> [--label <name>] [--replace]
-  pulse-agent run [--volume <path>] [--log-level debug|info|warn]
+  pulse-agent run [--volume <path>] [--allowlist <file>] [--log-level debug|info|warn]
   pulse-agent status
   pulse-agent version
 
@@ -37,6 +38,10 @@ Every command accepts --config <file> (default: %s,
 or the %s environment variable).
 
 The registration token can also be given in PULSE_REGISTRATION_TOKEN.
+
+Service checks: the agent probes a URL configured on the dashboard only if
+the same URL is also listed, one per line, in allowlist.txt next to the
+credentials file (or --allowlist, or %s).
 `
 
 func main() {
@@ -81,7 +86,7 @@ func printUsage(w io.Writer) {
 	if err != nil {
 		path = "<user config dir>/pulse/agent.json"
 	}
-	fmt.Fprintf(w, usage, path, agent.ConfigEnv)
+	fmt.Fprintf(w, usage, path, agent.ConfigEnv, agent.AllowlistEnv)
 }
 
 func flags(name string) (*flag.FlagSet, *string) {
@@ -168,6 +173,7 @@ func defaultLabel() string {
 func runAgent(args []string, stderr io.Writer) error {
 	fs, cfg := flags("run")
 	volume := fs.String("volume", collector.DefaultVolume(), "volume whose used space is reported")
+	allowlistFlag := fs.String("allowlist", "", "file of URLs this agent may probe (default: allowlist.txt next to the credentials)")
 	level := fs.String("log-level", "info", "debug, info, warn or error")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -196,9 +202,23 @@ func runAgent(args []string, stderr io.Writer) error {
 	if _, _, err := (collector.System{}).Disk(ctx, *volume); err != nil {
 		return fmt.Errorf("--volume %s cannot be read: %w", *volume, err)
 	}
-	log.Info("pulse-agent starting", "version", version.Get().Version, "credentials", creds, "volume", *volume)
+	allowPath := *allowlistFlag
+	if allowPath == "" {
+		allowPath = agent.AllowlistPath(path)
+	}
+	allow := agent.NewAllowlist(allowPath)
+	problems, err := allow.Refresh()
+	if err != nil {
+		return fmt.Errorf("reading the allowlist %s: %w", allowPath, err)
+	}
+	for _, p := range problems {
+		log.Warn("ignored an allowlist entry", "path", allowPath, "entry", p)
+	}
+	log.Info("pulse-agent starting", "version", version.Get().Version, "credentials", creds, "volume", *volume,
+		"allowlist", allowPath, "allowlisted_urls", allow.Len())
 	r := agent.NewRunner(client, collector.New(collector.System{}, *volume), agent.Options{
 		DeviceID: creds.DeviceID, Version: version.Get().Version, Log: log,
+		Prober: health.NewProber(allow.Allowed), Allowlist: allow,
 	})
 	return r.Run(ctx)
 }
@@ -229,5 +249,16 @@ func status(args []string, stdout io.Writer) error {
 		return fmt.Errorf("the server did not accept this agent: %w", err)
 	}
 	fmt.Fprintf(stdout, "Connection   token accepted; sample interval %d s\n", c.SampleIntervalSec)
+	allow := agent.NewAllowlist(agent.AllowlistPath(path))
+	if _, err := allow.Refresh(); err != nil {
+		return err
+	}
+	probed := 0
+	for _, t := range c.Targets {
+		if n, err := health.Normalize(t.URL); err == nil && allow.Allowed(n) {
+			probed++
+		}
+	}
+	fmt.Fprintf(stdout, "Checks       %d configured on the server, %d of them on the allowlist (%s)\n", len(c.Targets), probed, allow.Path())
 	return nil
 }

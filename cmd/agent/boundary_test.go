@@ -60,7 +60,7 @@ func TestAgentLinksNoInspectionShellOrServerCode(t *testing.T) {
 
 func TestAgentSourceNeverExecutesOrListens(t *testing.T) {
 	banned := []string{`"os/exec"`, "net.Listen", "ListenAndServe", "http.Serve(", "syscall.Exec", "StartProcess", "ListenPacket"}
-	for _, dir := range []string{".", "../../internal/agent", "../../internal/collector", "../../internal/buffer"} {
+	for _, dir := range []string{".", "../../internal/agent", "../../internal/collector", "../../internal/buffer", "../../internal/health"} {
 		files, err := filepath.Glob(filepath.Join(dir, "*.go"))
 		if err != nil || len(files) == 0 {
 			t.Fatalf("no sources in %s: %v", dir, err)
