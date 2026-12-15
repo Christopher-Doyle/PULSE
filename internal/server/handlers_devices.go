@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"math"
 	"net/http"
 	"strings"
 	"time"
@@ -39,7 +40,7 @@ func (s *Server) deviceView(ctx context.Context, d store.Device, now time.Time, 
 		Latest:            map[string]api.LatestValue{},
 	}
 	if age := liveness.HeartbeatAge(d.LastSeen, now); age != nil {
-		sec := age.Seconds()
+		sec := math.Round(age.Seconds()*10) / 10
 		v.HeartbeatAgeSec = &sec
 	}
 	names := make([]string, 0, 7)
