@@ -137,3 +137,47 @@ for (const [name, path] of [
     });
   }
 }
+
+for (const scheme of ["dark", "light"] as const) {
+  test(`the firing alerts link in the status strip stays readable (${scheme})`, async ({
+    page,
+  }) => {
+    // The demo alert fires on a clock, so the firing state is set directly
+    // rather than waited for.
+    await page.addInitScript((t) => localStorage.setItem("pulse.theme", t), scheme);
+    await page.goto("/");
+    const link = page.locator(".strip-link");
+    await expect(link).toBeVisible();
+    await link.evaluate((el) => el.setAttribute("data-alert", "true"));
+    const result = await new AxeBuilder({ page })
+      .include(".strip")
+      .withRules(["color-contrast"])
+      .analyze();
+    expect(result.violations.map((v) => v.nodes.map((n) => n.target.join(" ")))).toEqual([]);
+  });
+}
+
+test("on a phone the status strip keeps to two rows and screens fit the width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of [
+    "/",
+    `/devices/${BUILD_RUNNER}`,
+    "/alerts?view=all",
+    "/checks",
+    "/explorer",
+    "/settings",
+  ]) {
+    await page.goto(path);
+    await expect(page.locator("main h1")).toBeVisible();
+    const strip = await page.locator(".strip").boundingBox();
+    expect(strip?.height, path).toBeLessThanOrEqual(80);
+    const overflow = await page
+      .locator("html")
+      .evaluate((root) => root.scrollWidth - root.clientWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+    const mainOverflow = await page.locator("main").evaluate((m) => m.scrollWidth - m.clientWidth);
+    expect(mainOverflow, path).toBeLessThanOrEqual(0);
+  }
+});

@@ -47,8 +47,8 @@ export function StatusStrip({ onPalette }: { onPalette: () => void }) {
         <EcgTrace beats={beats} now={now} live={stream === "live"} />
       </Link>
 
-      <div className="strip-cell">
-        <span className="label">Fleet</span>
+      <div className="strip-cell strip-fleet">
+        <span className="label strip-fleet-label">Fleet</span>
         {worst ? <DeviceStatusBadge status={worst} size="sm" /> : <span className="muted">—</span>}
         <span className="num" aria-label={`${online} of ${order.length} devices online`}>
           {online}/{order.length}
@@ -56,13 +56,18 @@ export function StatusStrip({ onPalette }: { onPalette: () => void }) {
         <span className="label">online</span>
       </div>
 
-      <Link to="/alerts" className="strip-cell strip-link" data-alert={firing > 0}>
+      <Link to="/alerts" className="strip-cell strip-link strip-firing" data-alert={firing > 0}>
         <IconAlertOctagon size={15} stroke={1.75} aria-hidden="true" />
         <span className="num">{firing}</span>
         <span className="label">Firing</span>
       </Link>
 
-      <div className="strip-cell" data-stream={stream} role="status" aria-live="polite">
+      <div
+        className="strip-cell strip-status"
+        data-stream={stream}
+        role="status"
+        aria-live="polite"
+      >
         {stream === "live" ? (
           <IconPlugConnected size={15} stroke={1.75} aria-hidden="true" />
         ) : stream === "stale" ? (
@@ -92,7 +97,12 @@ export function StatusStrip({ onPalette }: { onPalette: () => void }) {
           </span>
         )}
         {session?.read_only && <span className="label">Read-only demo</span>}
-        <button type="button" className="btn btn-ghost strip-palette" onClick={onPalette}>
+        <button
+          type="button"
+          className="btn btn-ghost strip-palette"
+          onClick={onPalette}
+          aria-keyshortcuts="Control+K"
+        >
           <IconCommand size={15} stroke={1.5} aria-hidden="true" />
           <span>Jump to</span>
           <kbd>Ctrl K</kbd>

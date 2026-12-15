@@ -78,13 +78,15 @@
   background: var(--panel-raised);
 }
 
+/* Text on the danger wash uses the badge ink, which is tuned to keep
+ * 4.5:1 against that wash in both themes. */
 .strip-link[data-alert="true"] {
-  color: var(--danger);
+  color: var(--danger-ink);
   background: var(--danger-wash);
 }
 
 .strip-link[data-alert="true"] .label {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .strip-stream {
@@ -116,7 +118,12 @@
   padding: 0 var(--s-1);
 }
 
+.strip-end > .label {
+  white-space: nowrap;
+}
+
 .synthetic-badge {
+  white-space: nowrap;
   padding: 2px 8px;
   border: 1px dashed var(--accent);
   border-radius: var(--r-chip);
@@ -275,6 +282,11 @@
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
+/* Muted ink falls below 4.5:1 on the light theme's selection wash. */
+.palette-item[aria-selected="true"] .muted {
+  color: color-mix(in oklch, var(--muted), var(--fg) 40%);
+}
+
 .palette-empty {
   padding: var(--s-2);
   color: var(--muted);
@@ -304,6 +316,9 @@
 /* Pages */
 .page {
   display: grid;
+  /* A single track that never grows past the viewport: wide content such
+   * as a table scrolls inside its own container instead. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-2);
   padding: var(--s-2);
 }
@@ -330,20 +345,75 @@
       "rail";
   }
 
+  /* Two rows instead of free wrapping: identity and actions on top, the
+   * three fleet readouts sharing the full width below. The rows size
+   * independently, so a wide cell in one never squeezes the other. */
   .strip {
     flex-wrap: wrap;
   }
 
+  .strip::after {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .strip-brand {
+    min-height: 40px;
+    padding: 0 var(--s-1) 0 12px;
+    border-right: 0;
+  }
+
+  .strip-end {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 var(--s-half);
+  }
+
+  .strip-fleet,
+  .strip-firing,
+  .strip-status {
+    order: 2;
+    min-height: 36px;
+    padding: 0 12px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .strip-status {
+    flex: 1 1 0;
+    min-width: 0;
+    border-right: 0;
+  }
+
+  .strip-status .strip-stream {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* The palette button keeps its text for its accessible name. */
+  .strip-palette span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   .strip-brand .ecg,
-  .strip-palette span,
+  .strip-fleet-label,
   .strip-palette kbd,
   .strip-cell[data-stream] .num {
     display: none;
   }
 
-  .strip-cell {
-    padding: 0 var(--s-1);
-    min-height: 40px;
+  .strip-palette {
+    position: relative;
+    width: 32px;
+    padding: 0;
+    justify-content: center;
   }
 
   .rail {
