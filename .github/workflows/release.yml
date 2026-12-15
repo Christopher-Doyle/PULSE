@@ -1,0 +1,50 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds the archives for every supported
+# target and publishes a GitHub release whose notes are the file
+# docs/release-notes/<tag>.md, which must exist in the tagged commit.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  GO_VERSION: "1.27.5"
+  NODE_VERSION: "24"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Check the release notes exist
+        run: test -s "docs/release-notes/${GITHUB_REF_NAME}.md"
+      - name: Test
+        run: go test -count=1 ./...
+      - name: Build archives
+        run: VERSION="${GITHUB_REF_NAME#v}" COMMIT="$(git rev-parse --short=12 HEAD)" sh scripts/release.sh
+      - name: Verify checksums
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=""
+          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/pulse_* dist/SHA256SUMS \
+            --verify-tag $pre \
+            --title "PULSE $GITHUB_REF_NAME" \
+            --notes-file "docs/release-notes/${GITHUB_REF_NAME}.md"

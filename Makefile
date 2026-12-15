@@ -9,7 +9,7 @@ EXE         := $(if $(filter windows,$(shell $(GO) env GOOS)),.exe,)
 STATICCHECK := honnef.co/go/tools/cmd/staticcheck@v0.8.2
 GOVULNCHECK := golang.org/x/vuln/cmd/govulncheck@v1.11.0
 
-.PHONY: all build web server agent test test-go test-web lint demo benchmark clean
+.PHONY: all build web server agent test test-go test-web lint demo benchmark screenshots release-local clean
 
 all: build
 
@@ -45,6 +45,14 @@ demo: build
 # Load benchmark; override DEVICES, DURATION, SPEED or PORT. See docs/benchmark.md.
 benchmark: build
 	sh scripts/benchmark.sh
+
+# README screenshots of the synthetic demo, into docs/screenshots.
+screenshots: web
+	cd web && README_SHOTS=1 npx playwright test e2e/readme.spec.ts
+
+# Archives for every release target plus SHA256SUMS, into dist/.
+release-local:
+	VERSION=$(VERSION) sh scripts/release.sh
 
 clean:
 	$(GO) clean ./...
