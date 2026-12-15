@@ -1,28 +1,24 @@
-// Package buffer holds the agent's bounded sample queue (PU-N02). When the
-// server is unreachable samples accumulate here; once it is full the oldest
-// are dropped first and counted, so memory stays bounded however long an
-// outage lasts.
+// Package buffer holds the agent's bounded queues (PU-N02): samples, and
+// service-check results. When the server is unreachable items accumulate
+// here; once a queue is full the oldest are dropped first and counted, so
+// memory stays bounded however long an outage lasts.
 package buffer
 
-import (
-	"sync"
-
-	"github.com/Christopher-Doyle/PULSE/internal/api"
-)
+import "sync"
 
 // DefaultCapacity is the specified ring size in samples.
 const DefaultCapacity = 5000
 
-// Ring is a fixed-capacity FIFO of samples, safe for concurrent use.
+// Ring is a fixed-capacity FIFO, safe for concurrent use.
 //
-// Every sample gets an absolute position when pushed. Peek reports the
-// position of the first sample it returns, and Commit removes up to an
-// absolute position. That way a sample dropped by overflow while a batch
-// was in flight is never removed twice, and a newer sample is never removed
+// Every item gets an absolute position when pushed. Peek reports the
+// position of the first item it returns, and Commit removes up to an
+// absolute position. That way an item dropped by overflow while a batch
+// was in flight is never removed twice, and a newer item is never removed
 // in its place.
-type Ring struct {
+type Ring[T any] struct {
 	mu      sync.Mutex
-	items   []api.Sample
+	items   []T
 	head    int   // index of the oldest sample in items
 	size    int   // samples held
 	first   int64 // absolute position of the oldest sample held
@@ -30,23 +26,24 @@ type Ring struct {
 }
 
 // New returns an empty ring. Capacity must be positive.
-func New(capacity int) *Ring {
+func New[T any](capacity int) *Ring[T] {
 	if capacity <= 0 {
 		panic("buffer: capacity must be positive")
 	}
-	return &Ring{items: make([]api.Sample, capacity)}
+	return &Ring[T]{items: make([]T, capacity)}
 }
 
-// Push appends samples, dropping the oldest when full. It returns how many
-// samples were dropped by this call.
-func (r *Ring) Push(samples ...api.Sample) int {
+// Push appends items, dropping the oldest when full. It returns how many
+// items were dropped by this call.
+func (r *Ring[T]) Push(items ...T) int {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	capacity := len(r.items)
 	dropped := 0
-	for _, s := range samples {
+	var zero T
+	for _, s := range items {
 		if r.size == capacity {
-			r.items[r.head] = api.Sample{}
+			r.items[r.head] = zero
 			r.head = (r.head + 1) % capacity
 			r.size--
 			r.first++
@@ -61,13 +58,13 @@ func (r *Ring) Push(samples ...api.Sample) int {
 
 // Peek returns a copy of up to n of the oldest samples and the absolute
 // position of the first one.
-func (r *Ring) Peek(n int) ([]api.Sample, int64) {
+func (r *Ring[T]) Peek(n int) ([]T, int64) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if n > r.size {
 		n = r.size
 	}
-	out := make([]api.Sample, n)
+	out := make([]T, n)
 	for i := range n {
 		out[i] = r.items[(r.head+i)%len(r.items)]
 	}
@@ -75,9 +72,9 @@ func (r *Ring) Peek(n int) ([]api.Sample, int64) {
 }
 
 // Commit removes every sample before absolute position start+n, typically
-// after the batch Peek(n) returned at start was delivered. Samples already
+// after the batch Peek(n) returned at start was delivered. Items already
 // dropped by overflow are not counted twice; later samples are untouched.
-func (r *Ring) Commit(start int64, n int) {
+func (r *Ring[T]) Commit(start int64, n int) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	remove := start + int64(n) - r.first
@@ -87,8 +84,9 @@ func (r *Ring) Commit(start int64, n int) {
 	if remove > int64(r.size) {
 		remove = int64(r.size)
 	}
+	var zero T
 	for range remove {
-		r.items[r.head] = api.Sample{}
+		r.items[r.head] = zero
 		r.head = (r.head + 1) % len(r.items)
 	}
 	r.size -= int(remove)
@@ -96,18 +94,18 @@ func (r *Ring) Commit(start int64, n int) {
 }
 
 // Len returns the number of samples held.
-func (r *Ring) Len() int {
+func (r *Ring[T]) Len() int {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.size
 }
 
 // Dropped returns the total number of samples discarded on overflow.
-func (r *Ring) Dropped() int64 {
+func (r *Ring[T]) Dropped() int64 {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.dropped
 }
 
 // Cap returns the capacity in samples.
-func (r *Ring) Cap() int { return len(r.items) }
+func (r *Ring[T]) Cap() int { return len(r.items) }

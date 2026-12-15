@@ -82,7 +82,7 @@ type Runner struct {
 	o      Options
 	send   Sender
 	sample Sampler
-	buf    *buffer.Ring
+	buf    *buffer.Ring[api.Sample]
 
 	kick     chan struct{}      // the buffer reached a full batch
 	interval chan time.Duration // the server changed the sampling period
@@ -99,7 +99,7 @@ type Runner struct {
 // NewRunner returns a runner; call Run to start it.
 func NewRunner(send Sender, sample Sampler, o Options) *Runner {
 	o.defaults()
-	return &Runner{o: o, send: send, sample: sample, buf: buffer.New(o.BufferCapacity),
+	return &Runner{o: o, send: send, sample: sample, buf: buffer.New[api.Sample](o.BufferCapacity),
 		kick: make(chan struct{}, 1), interval: make(chan time.Duration, 1), state: api.StatusStarting}
 }
 
