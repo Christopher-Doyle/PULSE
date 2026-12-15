@@ -38,14 +38,24 @@ type Options struct {
 	ReadOnlyConns int
 	// Now overrides the clock (tests).
 	Now func() time.Time
+	// Disposable skips fsync (synchronous=OFF). Only for databases that are
+	// rebuilt from scratch on start, such as the synthetic demo database:
+	// a power loss may corrupt such a file.
+	Disposable bool
 }
 
-func dsn(path string, readOnly bool) string {
+func dsn(path string, readOnly, disposable bool) string {
 	q := url.Values{}
 	q.Add("_pragma", "busy_timeout(5000)")
 	q.Add("_pragma", "foreign_keys(1)")
 	q.Add("_pragma", "journal_mode(WAL)")
-	q.Add("_pragma", "synchronous(NORMAL)")
+	if disposable {
+		q.Add("_pragma", "synchronous(OFF)")
+	} else {
+		q.Add("_pragma", "synchronous(NORMAL)")
+	}
+	// 16 MiB page cache per connection (the default is 2 MiB).
+	q.Add("_pragma", "cache_size(-16384)")
 	if readOnly {
 		q.Add("_pragma", "query_only(1)")
 	}
@@ -63,7 +73,7 @@ func Open(path string, opts Options) (*Store, error) {
 			return nil, fmt.Errorf("store: create data dir: %w", err)
 		}
 	}
-	w, err := sql.Open("sqlite", dsn(path, false))
+	w, err := sql.Open("sqlite", dsn(path, false, opts.Disposable))
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +88,7 @@ func Open(path string, opts Options) (*Store, error) {
 	if n <= 0 {
 		n = 4
 	}
-	r, err := sql.Open("sqlite", dsn(path, true))
+	r, err := sql.Open("sqlite", dsn(path, true, opts.Disposable))
 	if err != nil {
 		w.Close()
 		return nil, err
@@ -90,6 +100,18 @@ func Open(path string, opts Options) (*Store, error) {
 		now = time.Now
 	}
 	return &Store{path: path, w: w, r: r, now: now}, nil
+}
+
+// BulkLoad runs fn with WAL auto-checkpointing suspended, then checkpoints
+// once. Large loads (the demo seed) otherwise checkpoint every 1000 pages.
+func (s *Store) BulkLoad(ctx context.Context, fn func() error) error {
+	if _, err := s.w.ExecContext(ctx, `PRAGMA wal_autocheckpoint = 0`); err != nil {
+		return err
+	}
+	ferr := fn()
+	_, rerr := s.w.ExecContext(ctx, `PRAGMA wal_autocheckpoint = 1000`)
+	_, cerr := s.w.ExecContext(ctx, `PRAGMA wal_checkpoint(TRUNCATE)`)
+	return errors.Join(ferr, rerr, cerr)
 }
 
 // Close releases both connection pools.

@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"strings"
 	"time"
 )
 
@@ -102,18 +103,29 @@ func (s *Store) UptimeMinutes(ctx context.Context, deviceID, metric string, from
 
 // InsertRollups writes precomputed buckets directly. The synthetic demo
 // uses it to provide week-long history without generating raw samples.
+// Rows go in multi-row statements, which is several times faster than one
+// statement per row for bulk loads.
 func (s *Store) InsertRollups(ctx context.Context, deviceID, metric string, bucketSize int, pts []Point) error {
+	const perStmt = 400 // 8 parameters each, well under SQLite's limit
 	return s.withTx(ctx, func(tx *sql.Tx) error {
-		st, err := tx.PrepareContext(ctx, `INSERT INTO metric_rollup (device_id, metric, bucket_size, bucket_start, avg, min, max, count)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`)
-		if err != nil {
-			return err
-		}
-		defer st.Close()
-		for _, p := range pts {
-			if _, err := st.ExecContext(ctx, deviceID, metric, bucketSize, ms(p.T), p.Avg, p.Min, p.Max, p.Count); err != nil {
+		args := make([]any, 0, perStmt*8)
+		for len(pts) > 0 {
+			n := min(len(pts), perStmt)
+			var b strings.Builder
+			b.WriteString(`INSERT INTO metric_rollup (device_id, metric, bucket_size, bucket_start, avg, min, max, count) VALUES `)
+			args = args[:0]
+			for i, p := range pts[:n] {
+				if i > 0 {
+					b.WriteByte(',')
+				}
+				b.WriteString("(?, ?, ?, ?, ?, ?, ?, ?)")
+				args = append(args, deviceID, metric, bucketSize, ms(p.T), p.Avg, p.Min, p.Max, p.Count)
+			}
+			b.WriteString(" ON CONFLICT DO NOTHING")
+			if _, err := tx.ExecContext(ctx, b.String(), args...); err != nil {
 				return err
 			}
+			pts = pts[n:]
 		}
 		return nil
 	})
