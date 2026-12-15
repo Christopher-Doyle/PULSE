@@ -114,7 +114,7 @@ func FromLookup(get Lookup, demo bool) (Config, error) {
 	}
 
 	c := Config{
-		Env:                 str("APP_ENV", EnvDevelopment),
+		Env:                 str("APP_ENV", EnvProduction),
 		Host:                str("APP_HOST", "127.0.0.1"),
 		Port:                num("APP_PORT", 4320, 1, 65535),
 		TLSCert:             str("APP_TLS_CERT", ""),

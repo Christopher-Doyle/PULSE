@@ -21,6 +21,7 @@ in the directory it starts in. `.env.example` lists every variable.
 | `RETENTION_DAYS` | `30` | Hour buckets, resolved alerts, audit log. |
 | `DISK_QUOTA_MB` | `1024` | Ingest pauses when the database reaches this size. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
+| `APP_ENV` | `production` | `development` also accepts requests from the Vite dev server's origin (`http://localhost:4321`); use it only while working on the dashboard. `demo` is set by `pulse-server demo`. |
 
 Retention and the quota can also be changed on the dashboard (Settings).
 Values saved there take precedence over the environment.
@@ -34,6 +35,21 @@ Values saved there take precedence over the environment.
 
 Stop with Ctrl+C. The server finishes requests in flight, stops the
 background workers and closes the database.
+
+### First run: the setup code
+
+Until an owner account exists, `serve` writes a one-time setup code to
+`setup-code.txt` in the data directory and logs the file's path (never the
+code). The dashboard asks for it when you create the owner, so reaching the
+dashboard is not enough to claim the server. The file is deleted once the
+owner exists.
+
+```powershell
+Get-Content "$env:LOCALAPPDATA\pulse-data\setup-code.txt"
+```
+
+On Linux and macOS the file is created with mode 0600:
+`cat ~/.local/share/pulse/setup-code.txt`.
 
 - `GET /health` answers 200 while the process is up.
 - `GET /health/ready` answers 200 only when the database is reachable and
@@ -93,11 +109,10 @@ Run this on the server computer:
 .\bin\pulse-server.exe reset-owner --yes
 ```
 
-It deletes the owner account and signs the owner out. Devices, data and
-settings are kept. Open the dashboard on the same computer straight away
-and create the new owner. Until you do, whoever reaches the dashboard first
-can claim it, which is why the dashboard listens on loopback only by
-default. The reset is recorded in the audit log.
+It deletes the owner account, signs the owner out and writes a new setup
+code to `setup-code.txt` in the data directory; it prints the file's path.
+Devices, data and settings are kept. Open the dashboard and create the new
+owner with that code. The reset is recorded in the audit log.
 
 ## Agents
 
@@ -108,7 +123,7 @@ default. The reset is recorded in the audit log.
 
 | Symptom | Cause and fix |
 | --- | --- |
-| `the server rejected this agent's token` | The device was deleted on the dashboard, or registered again elsewhere. Create a registration token in Settings, then run `pulse-agent register --replace --server <url> --token <token>`. `--replace` keeps the device and its history. |
+| `the server rejected this agent's token` | The device's credential was replaced, or the device was deleted. If the device still exists, open it on the dashboard, choose **Re-register agent** and run the command shown (`pulse-agent register --replace ...`); it keeps the device and its history, and only a token created there works for it. If it was deleted, create a token in Settings and register it as a new device. |
 | `this computer's clock is ahead of the server's` | Samples more than 2 minutes ahead are refused and dropped. Fix the clock (enable time sync) on whichever machine is wrong. |
 | `delivery failed; samples stay buffered` | The server is unreachable. The agent retries with back-off and keeps up to 5,000 samples (about 40 minutes at the defaults). Past that the oldest samples are dropped, and the dashboard shows the count. |
 | A service check shows `not_allowlisted` | The URL is configured on the dashboard but missing from the agent's allowlist file. Add it, one URL per line. The agent picks up the change without a restart; `pulse-agent status` shows the file's path. |
@@ -152,5 +167,5 @@ server log line and the audit entry.
 | Port | Use |
 | --- | --- |
 | 4320 | `pulse-server` (default) |
-| 4321 | Vite dev server for the dashboard |
+| 4321 | Vite dev server for the dashboard (start the server with `APP_ENV=development` so it accepts this origin) |
 | 4322 | Playwright end-to-end tests and the load benchmark |

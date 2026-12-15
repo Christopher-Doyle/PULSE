@@ -18,7 +18,7 @@ func TestDefaultsBindLoopback(t *testing.T) {
 	if c.Addr() != "127.0.0.1:4320" {
 		t.Errorf("Addr = %s, want 127.0.0.1:4320", c.Addr())
 	}
-	if c.Env != EnvDevelopment || c.DemoMode {
+	if c.Env != EnvProduction || c.DemoMode {
 		t.Errorf("env=%s demo=%v", c.Env, c.DemoMode)
 	}
 	if c.RetentionRawHours != 24 || c.RetentionMinuteDays != 7 || c.RetentionHourDays != 30 {
