@@ -449,7 +449,9 @@ func TestAlertsOverHTTP(t *testing.T) {
 	h.signIn()
 	reg := h.enrol("workstation")
 	ruleID := ids.NewUUID()
-	in := api.AlertRuleInput{Name: "Busy", Metric: "cpu.utilisation", Op: ">", Threshold: 40, ClearThreshold: 30}
+	zero := 0
+	in := api.AlertRuleInput{Name: "Busy", Metric: "cpu.utilisation", Op: ">", Threshold: 40, ClearThreshold: 30,
+		DurationSec: &zero, ClearDurationSec: &zero, CooldownSec: &zero}
 
 	r := h.do("PUT", "/api/v1/alert-rules/"+ruleID, in, nil)
 	expect(t, r, 201)
@@ -492,10 +494,25 @@ func TestAlertsOverHTTP(t *testing.T) {
 	}
 	expect(t, h.do("GET", "/api/v1/alerts/"+ids.NewUUID(), nil, nil), 404)
 	expect(t, h.do("GET", "/api/v1/alerts?state=bogus", nil, nil), 400)
+	if act := decodeBody[struct{ Alerts []api.AlertView }](t, h.do("GET", "/api/v1/alerts?state=active", nil, nil)); len(act.Alerts) != 1 {
+		t.Fatalf("active = %+v", act)
+	}
+	// Omitted durations take the spec defaults.
+	r = h.do("PUT", "/api/v1/alert-rules/"+ids.NewUUID(), api.AlertRuleInput{Name: "Defaults", Metric: "memory.utilisation",
+		Op: ">", Threshold: 90, ClearThreshold: 80}, nil)
+	expect(t, r, 201)
+	if d := decodeBody[api.AlertRuleView](t, r); d.DurationSec != 60 || d.ClearDurationSec != 30 || d.CooldownSec != 300 {
+		t.Fatalf("defaults = %+v", d)
+	}
 	expect(t, h.do("GET", "/api/v1/alerts?limit=9999", nil, nil), 400)
 
 	r = h.do("GET", "/api/v1/alert-rules", nil, nil)
-	if rules := decodeBody[struct{ Rules []api.AlertRuleView }](t, r); len(rules.Rules) != 1 || rules.Rules[0].OpenAlerts != 1 {
+	rules := decodeBody[struct{ Rules []api.AlertRuleView }](t, r)
+	open := map[string]int{}
+	for _, x := range rules.Rules {
+		open[x.Name] = x.OpenAlerts
+	}
+	if len(rules.Rules) != 2 || open["Busy"] != 1 || open["Defaults"] != 0 {
 		t.Fatalf("rules = %+v", rules)
 	}
 	expect(t, h.do("DELETE", "/api/v1/alert-rules/"+ruleID, nil, nil), 204)

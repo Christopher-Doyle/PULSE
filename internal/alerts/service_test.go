@@ -73,8 +73,8 @@ func (h *harness) restart(t *testing.T) {
 func (h *harness) cpuRule(t *testing.T) api.AlertRuleView {
 	t.Helper()
 	v, created, err := h.svc.PutRule(context.Background(), ids.NewUUID(), api.AlertRuleInput{
-		Name: "Hot CPU", Metric: "cpu.utilisation", Op: ">", Threshold: 90, DurationSec: 60,
-		ClearThreshold: 75, ClearDurationSec: 30, CooldownSec: 300,
+		Name: "Hot CPU", Metric: "cpu.utilisation", Op: ">", Threshold: 90, DurationSec: ip(60),
+		ClearThreshold: 75, ClearDurationSec: ip(30), CooldownSec: ip(300),
 	})
 	if err != nil || !created {
 		t.Fatalf("put rule: %v", err)
@@ -202,7 +202,7 @@ func TestRulesForOtherDevicesAndDisabledRulesAreIgnored(t *testing.T) {
 func TestPutRuleValidationAndConflicts(t *testing.T) {
 	ctx := context.Background()
 	h := newHarness(t)
-	_, _, err := h.svc.PutRule(ctx, ids.NewUUID(), api.AlertRuleInput{Name: "", Metric: "nope", Op: "=", DurationSec: -1})
+	_, _, err := h.svc.PutRule(ctx, ids.NewUUID(), api.AlertRuleInput{Name: "", Metric: "nope", Op: "=", DurationSec: ip(-1)})
 	var he *httpx.Error
 	if !errors.As(err, &he) || he.Status != http.StatusBadRequest {
 		t.Fatalf("err = %v", err)
@@ -252,6 +252,8 @@ func TestAcknowledgeIsMetadataOnly(t *testing.T) {
 		t.Fatal("ack of unknown alert succeeded")
 	}
 }
+
+func ip(v int) *int { return &v }
 
 func equal(a, b []string) bool {
 	if len(a) != len(b) {

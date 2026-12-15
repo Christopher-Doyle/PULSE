@@ -12,6 +12,8 @@ import (
 
 func strp(s string) *string { return &s }
 
+func ip(v int) *int { return &v }
+
 // Rules are the demo's alert rules, with fixed IDs so reseeding replaces them.
 var Rules = []struct {
 	ID string
@@ -22,17 +24,17 @@ var Rules = []struct {
 		// between the fire and clear levels before resolving.
 		ID: "5e1f0000-0000-4000-8000-0000000000b1",
 		In: api.AlertRuleInput{Name: "Build runner saturated", DeviceID: strp(Fleet[2].ID), Metric: "cpu.utilisation",
-			Op: ">", Threshold: 90, DurationSec: 120, ClearThreshold: 75, ClearDurationSec: 30, CooldownSec: 300},
+			Op: ">", Threshold: 90, DurationSec: ip(120), ClearThreshold: 75, ClearDurationSec: ip(30), CooldownSec: ip(300)},
 	},
 	{
 		ID: "5e1f0000-0000-4000-8000-0000000000b2",
 		In: api.AlertRuleInput{Name: "NAS volume nearly full", DeviceID: strp(Fleet[1].ID), Metric: "disk.utilisation",
-			Op: ">", Threshold: 90, DurationSec: 600, ClearThreshold: 85, ClearDurationSec: 60, CooldownSec: 3600},
+			Op: ">", Threshold: 90, DurationSec: ip(600), ClearThreshold: 85, ClearDurationSec: ip(60), CooldownSec: ip(3600)},
 	},
 	{
 		ID: "5e1f0000-0000-4000-8000-0000000000b3",
 		In: api.AlertRuleInput{Name: "Memory pressure", Metric: "memory.utilisation",
-			Op: ">", Threshold: 92, DurationSec: 300, ClearThreshold: 85, ClearDurationSec: 60, CooldownSec: 900},
+			Op: ">", Threshold: 92, DurationSec: ip(300), ClearThreshold: 85, ClearDurationSec: ip(60), CooldownSec: ip(900)},
 	},
 }
 

@@ -147,20 +147,28 @@ type SettingsView struct {
 }
 
 // AlertRuleInput is the body of PUT /api/v1/alert-rules/{id}. Version is 0
-// to create the rule, or the version being replaced.
+// to create the rule, or the version being replaced. Omitted durations take
+// the defaults (60 s, 30 s, 300 s); an explicit 0 means none.
 type AlertRuleInput struct {
 	Name             string  `json:"name"`
 	DeviceID         *string `json:"device_id"`
 	Metric           string  `json:"metric"`
 	Op               string  `json:"op"`
 	Threshold        float64 `json:"threshold"`
-	DurationSec      int     `json:"duration_sec"`
+	DurationSec      *int    `json:"duration_sec"`
 	ClearThreshold   float64 `json:"clear_threshold"`
-	ClearDurationSec int     `json:"clear_duration_sec"`
-	CooldownSec      int     `json:"cooldown_sec"`
+	ClearDurationSec *int    `json:"clear_duration_sec"`
+	CooldownSec      *int    `json:"cooldown_sec"`
 	Enabled          *bool   `json:"enabled"`
 	Version          int     `json:"version"`
 }
+
+// Alert rule defaults (spec PU-F05).
+const (
+	DefaultAlertDurationSec      = 60
+	DefaultAlertClearDurationSec = 30
+	DefaultAlertCooldownSec      = 300
+)
 
 // AlertRuleView is a stored rule with its readable sentence.
 type AlertRuleView struct {

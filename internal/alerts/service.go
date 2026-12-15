@@ -417,23 +417,32 @@ func (s *Service) PutRule(ctx context.Context, id string, in api.AlertRuleInput)
 	unit, known := s.units[in.Metric]
 	s.mu.Unlock()
 	in.Name = strings.TrimSpace(in.Name)
+	orDefault := func(p *int, d int) int {
+		if p == nil {
+			return d
+		}
+		return *p
+	}
+	durationSec := orDefault(in.DurationSec, api.DefaultAlertDurationSec)
+	clearSec := orDefault(in.ClearDurationSec, api.DefaultAlertClearDurationSec)
+	cooldownSec := orDefault(in.CooldownSec, api.DefaultAlertCooldownSec)
 	var fe []api.FieldError
 	bad := func(field, msg string) { fe = append(fe, api.FieldError{Field: field, Message: msg}) }
-	if in.Name == "" || utf8.RuneCountInString(in.Name) > 80 {
-		bad("name", "must be 1 to 80 characters")
+	if in.Name == "" || utf8.RuneCountInString(in.Name) > 64 {
+		bad("name", "must be 1 to 64 characters")
 	}
 	if !known {
 		bad("metric", "must be a defined metric")
 	}
-	rule := Rule{Op: Op(in.Op), Threshold: in.Threshold, Duration: time.Duration(in.DurationSec) * time.Second,
-		ClearThreshold: in.ClearThreshold, ClearDuration: time.Duration(in.ClearDurationSec) * time.Second,
-		Cooldown: time.Duration(in.CooldownSec) * time.Second}
+	rule := Rule{Op: Op(in.Op), Threshold: in.Threshold, Duration: time.Duration(durationSec) * time.Second,
+		ClearThreshold: in.ClearThreshold, ClearDuration: time.Duration(clearSec) * time.Second,
+		Cooldown: time.Duration(cooldownSec) * time.Second}
 	if !rule.Op.Valid() {
 		bad("op", "must be one of >, >=, <, <=")
 	} else if err := rule.Validate(); err != nil {
 		bad("clear_threshold", err.Error())
 	}
-	for field, v := range map[string]int{"duration_sec": in.DurationSec, "clear_duration_sec": in.ClearDurationSec, "cooldown_sec": in.CooldownSec} {
+	for field, v := range map[string]int{"duration_sec": durationSec, "clear_duration_sec": clearSec, "cooldown_sec": cooldownSec} {
 		if v < 0 || v > maxRuleSec {
 			bad(field, fmt.Sprintf("must be between 0 and %d seconds", maxRuleSec))
 		}
@@ -460,8 +469,8 @@ func (s *Service) PutRule(ctx context.Context, id string, in api.AlertRuleInput)
 		enabled = *in.Enabled
 	}
 	row := store.AlertRule{ID: id, Name: in.Name, DeviceID: in.DeviceID, Metric: in.Metric, Op: in.Op,
-		Threshold: in.Threshold, DurationSec: in.DurationSec, ClearThreshold: in.ClearThreshold,
-		ClearDurationSec: in.ClearDurationSec, CooldownSec: in.CooldownSec, Enabled: enabled}
+		Threshold: in.Threshold, DurationSec: durationSec, ClearThreshold: in.ClearThreshold,
+		ClearDurationSec: clearSec, CooldownSec: cooldownSec, Enabled: enabled}
 	saved, err := s.st.PutAlertRule(ctx, row, in.Version, s.now())
 	switch {
 	case errors.Is(err, store.ErrConflict):
