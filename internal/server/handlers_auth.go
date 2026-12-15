@@ -69,7 +69,13 @@ func (s *Server) sessionState(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	if p == nil && s.d.Demo {
-		if p, err = s.d.Auth.StartDemo(r.Context(), w); err != nil {
+		var ra *auth.LoginRetryAfter
+		p, err = s.d.Auth.StartDemo(r.Context(), w, httpx.ClientIP(r))
+		if errors.As(err, &ra) {
+			return &httpx.Error{Status: http.StatusTooManyRequests, Code: api.CodeRateLimited,
+				Message: "too many new demo sessions from this address; wait before trying again", RetryAfter: ratelimit.RetrySeconds(ra.Wait)}
+		}
+		if err != nil {
 			return err
 		}
 	}

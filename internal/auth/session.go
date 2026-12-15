@@ -61,7 +61,10 @@ type Manager struct {
 	// perClient limits sign-in and setup attempts per client address;
 	// global is a looser backstop that bounds password hashing overall.
 	perClient, global *ratelimit.Limiter
-	setupCode         SetupCode
+	// demo limits new demo sessions per client address: each one is a
+	// database row, created for any visitor without a cookie.
+	demo      *ratelimit.Limiter
+	setupCode SetupCode
 	// dummyHash equalises timing when the username is wrong.
 	dummyHash string
 }
@@ -76,6 +79,7 @@ func NewManager(st *store.Store, secureCookie bool, now func() time.Time) *Manag
 	return &Manager{st: st, now: now, secureCookie: secureCookie, idle: 12 * time.Hour, maxAge: 7 * 24 * time.Hour,
 		// Per client address: five attempts, then one every 12 seconds.
 		perClient: ratelimit.New(1.0/12, 5, 1024).WithClock(now),
+		demo:      ratelimit.New(1.0/6, 20, 1024).WithClock(now),
 		// Overall: 30 at once, then one a second.
 		global:    ratelimit.New(1, 30, 1).WithClock(now),
 		dummyHash: dummy}
@@ -184,8 +188,12 @@ func (m *Manager) Login(ctx context.Context, w http.ResponseWriter, client, user
 	return m.start(ctx, w, KindOwner, owner.Username)
 }
 
-// StartDemo issues a read-only demo session.
-func (m *Manager) StartDemo(ctx context.Context, w http.ResponseWriter) (*Principal, error) {
+// StartDemo issues a read-only demo session. client is the caller's
+// address, for rate limiting.
+func (m *Manager) StartDemo(ctx context.Context, w http.ResponseWriter, client string) (*Principal, error) {
+	if ok, wait := m.demo.Allow(client); !ok {
+		return nil, &LoginRetryAfter{Wait: wait}
+	}
 	return m.start(ctx, w, KindDemo, "")
 }
 

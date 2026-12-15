@@ -131,7 +131,7 @@ func TestSessionExpiresAfterIdle(t *testing.T) {
 	now := time.Date(2026, 12, 22, 12, 0, 0, 0, time.UTC)
 	m := newManager(t, &now)
 	w := httptest.NewRecorder()
-	if _, err := m.StartDemo(ctx, w); err != nil {
+	if _, err := m.StartDemo(ctx, w, client); err != nil {
 		t.Fatal(err)
 	}
 	r := httptest.NewRequest(http.MethodGet, "/", nil)
@@ -236,5 +236,30 @@ func TestSessionHasAnAbsoluteLifetime(t *testing.T) {
 	now = now.Add(time.Hour)
 	if p, _ := m.Resolve(ctx, r); p != nil {
 		t.Fatal("session outlived its seven-day maximum")
+	}
+}
+
+// Each demo session is a database row, so one address cannot mint them
+// without limit; others are unaffected.
+func TestDemoSessionsAreLimitedPerAddress(t *testing.T) {
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	m := newManager(t, &now)
+	ctx := context.Background()
+	var limited bool
+	for range 40 {
+		if _, err := m.StartDemo(ctx, httptest.NewRecorder(), client); err != nil {
+			var ra *LoginRetryAfter
+			if !errors.As(err, &ra) || ra.Wait <= 0 {
+				t.Fatalf("err = %v", err)
+			}
+			limited = true
+			break
+		}
+	}
+	if !limited {
+		t.Fatal("40 demo sessions from one address were all accepted")
+	}
+	if _, err := m.StartDemo(ctx, httptest.NewRecorder(), "198.51.100.1"); err != nil {
+		t.Fatalf("another address was refused: %v", err)
 	}
 }

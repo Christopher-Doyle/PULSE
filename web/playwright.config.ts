@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { DEMO_STATE } from "./e2e/global-setup";
 
 // End-to-end tests run against `pulse-server demo` (synthetic data only) on
 // port 4322. Set PULSE_E2E_URL to test a server that is already running.
@@ -7,6 +8,7 @@ const baseURL = external ?? "http://127.0.0.1:4322";
 
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
   outputDir: "./test-results/output",
   fullyParallel: false,
   workers: 1,
@@ -16,6 +18,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "retain-on-failure",
+    storageState: DEMO_STATE,
     colorScheme: "dark",
   },
   projects: [
