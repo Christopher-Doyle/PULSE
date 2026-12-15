@@ -1,0 +1,32 @@
+# Build output
+/bin/
+/dist/
+/web/dist/*
+!/web/dist/.gitkeep
+/web/node_modules/
+/web/coverage/
+/web/test-results/
+/web/playwright-report/
+/web/blob-report/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Local data and secrets
+.env
+.env.*
+!.env.example
+/pulse-data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+agent.json
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
