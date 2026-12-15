@@ -199,6 +199,9 @@
 }
 
 .shell-main {
+  /* The containing block for visually-hidden (absolute) text inside the
+   * page, so it scrolls with the page instead of stretching the document. */
+  position: relative;
   grid-area: main;
   min-width: 0;
   overflow: auto;
