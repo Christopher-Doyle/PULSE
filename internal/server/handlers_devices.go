@@ -232,9 +232,62 @@ func (s *Server) overview(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 	}
+	spark, err := s.sparklines(r.Context(), views, s.d.Now())
+	if err != nil {
+		return err
+	}
 	httpx.WriteJSON(w, http.StatusOK, map[string]any{
-		"devices": views, "active_alerts": active, "stream_cursor": cursor,
+		"devices": views, "active_alerts": active, "stream_cursor": cursor, "sparklines": spark,
 		"synthetic": s.d.Demo, "generated_at": s.d.Now().UTC(),
 	})
 	return nil
+}
+
+// Sparkline shape: the last sparkWindow of each primary metric, averaged
+// into sparkBucket buckets (at most 60 points). Empty buckets are left out
+// so the client draws them as gaps.
+const (
+	sparkWindow = 10 * time.Minute
+	sparkBucket = 10 * time.Second
+	sparkLimit  = 5000
+)
+
+// sparklines returns device -> metric -> [[unix ms, value], ...].
+func (s *Server) sparklines(ctx context.Context, views []api.DeviceView, now time.Time) (map[string]map[string][][2]float64, error) {
+	out := make(map[string]map[string][][2]float64, len(views))
+	from := now.Add(-sparkWindow).Truncate(sparkBucket)
+	for _, v := range views {
+		per := map[string][][2]float64{}
+		for _, m := range metrics.Primary() {
+			pts, err := s.d.Store.QueryRaw(ctx, v.ID, m, from, now, sparkLimit)
+			if errors.Is(err, store.ErrTooManyPoints) {
+				continue
+			}
+			if err != nil {
+				return nil, err
+			}
+			series := [][2]float64{}
+			var bucket time.Time
+			var sum float64
+			var n int
+			flush := func() {
+				if n > 0 {
+					series = append(series, [2]float64{float64(bucket.UnixMilli()), math.Round(sum/float64(n)*100) / 100})
+				}
+			}
+			for _, p := range pts {
+				b := p.T.Truncate(sparkBucket)
+				if !b.Equal(bucket) {
+					flush()
+					bucket, sum, n = b, 0, 0
+				}
+				sum += p.Avg
+				n++
+			}
+			flush()
+			per[m] = series
+		}
+		out[v.ID] = per
+	}
+	return out, nil
 }

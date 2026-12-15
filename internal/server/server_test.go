@@ -300,6 +300,13 @@ func TestIngestOverHTTP(t *testing.T) {
 	if d.Status != api.StatusHealthy || d.Latest[metrics.CPUUtilisation].Value != 44.9 || d.Agent == nil || d.HeartbeatAgeSec == nil {
 		t.Fatalf("device view = %+v", d)
 	}
+	ov := decodeBody[struct {
+		Sparklines map[string]map[string][][2]float64 `json:"sparklines"`
+	}](t, h.do("GET", "/api/v1/overview", nil, nil))
+	if cpu := ov.Sparklines[reg.DeviceID][metrics.CPUUtilisation]; len(cpu) == 0 || cpu[len(cpu)-1][1] != 43.5 { // 42.1 and 44.9 share a 10 s bucket
+		t.Fatalf("sparklines = %+v", ov.Sparklines)
+	}
+
 	// After the liveness window the same device reads offline.
 	*h.now = h.now.Add(31 * time.Second)
 	d = decodeBody[api.DeviceView](t, h.do("GET", "/api/v1/devices/"+reg.DeviceID, nil, nil))
