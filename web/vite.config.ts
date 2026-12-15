@@ -14,7 +14,7 @@ export default defineConfig({
       // tracked placeholder after Vite empties the directory.
       name: "keep-dist-placeholder",
       closeBundle() {
-        writeFileSync(resolve(import.meta.dirname, "dist/.gitkeep"), "");
+        writeFileSync(resolve(import.meta.dirname, "../internal/webui/dist/.gitkeep"), "");
       },
     },
   ],
@@ -28,7 +28,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: "dist",
+    outDir: "../internal/webui/dist",
     emptyOutDir: true,
     sourcemap: false,
     assetsInlineLimit: 0,

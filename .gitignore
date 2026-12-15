@@ -1,8 +1,8 @@
 # Build output
 /bin/
 /dist/
-/web/dist/*
-!/web/dist/.gitkeep
+/internal/webui/dist/*
+!/internal/webui/dist/.gitkeep
 /web/node_modules/
 /web/coverage/
 /web/test-results/

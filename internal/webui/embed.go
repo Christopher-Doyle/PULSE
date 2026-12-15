@@ -1,7 +1,7 @@
-// Package web embeds the built dashboard so a single pulse-server binary can
-// serve both the API and the UI. Run `npm run build` in this directory first;
+// Package webui embeds the built dashboard so a single pulse-server binary can
+// serve both the API and the UI. Run `npm run build` in web/ first;
 // without a build only the placeholder is embedded.
-package web
+package webui
 
 import (
 	"embed"
