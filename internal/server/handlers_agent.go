@@ -50,7 +50,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) error {
 	if err := httpx.DecodeJSON(w, r, 4<<10, &req); err != nil {
 		return err
 	}
-	resp, err := s.d.Ingest.Register(r.Context(), req)
+	resp, err := s.d.Ingest.Register(r.Context(), httpx.ClientIP(r), req)
 	if err != nil {
 		return err
 	}

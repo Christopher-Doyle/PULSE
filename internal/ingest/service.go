@@ -36,7 +36,8 @@ type Service struct {
 	settings  *settings.Service
 	now       func() time.Time
 	devLimit  *ratelimit.Limiter
-	regLimit  *ratelimit.Limiter
+	regLimit  *ratelimit.Limiter // per client address
+	regGlobal *ratelimit.Limiter // backstop across all addresses
 	quotaFull atomic.Bool
 
 	mu        sync.RWMutex
@@ -55,8 +56,9 @@ func NewService(st *store.Store, set *settings.Service, now func() time.Time) *S
 		// agent drains its backlog quickly without starving others).
 		devLimit: ratelimit.New(5, 20, 4096).WithClock(now),
 		// Registration: 10 per minute overall.
-		regLimit: ratelimit.New(10.0/60, 10, 16).WithClock(now),
-		defs:     map[string]metrics.Definition{},
+		regLimit:  ratelimit.New(10.0/60, 10, 1024).WithClock(now),
+		regGlobal: ratelimit.New(1, 30, 1).WithClock(now),
+		defs:      map[string]metrics.Definition{},
 	}
 }
 
@@ -209,8 +211,13 @@ var errRegistration = &httpx.Error{Status: http.StatusUnauthorized, Code: api.Co
 	Message: "the registration token is invalid, expired or already used"}
 
 // Register enrols an agent. The agent token is returned once.
-func (s *Service) Register(ctx context.Context, req api.RegisterRequest) (api.RegisterResponse, error) {
-	if ok, wait := s.regLimit.Allow("register"); !ok {
+// client is the caller's address, for rate limiting.
+func (s *Service) Register(ctx context.Context, client string, req api.RegisterRequest) (api.RegisterResponse, error) {
+	ok, wait := s.regLimit.Allow(client)
+	if ok {
+		ok, wait = s.regGlobal.Allow("all")
+	}
+	if !ok {
 		return api.RegisterResponse{}, &httpx.Error{Status: http.StatusTooManyRequests, Code: api.CodeRateLimited,
 			Message: "too many registration attempts", RetryAfter: ratelimit.RetrySeconds(wait)}
 	}

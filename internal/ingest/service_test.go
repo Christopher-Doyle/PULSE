@@ -59,7 +59,7 @@ func (e *env) registerDevice(t *testing.T) (store.Device, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp, err := e.svc.Register(ctx, api.RegisterRequest{RegistrationToken: tok, Label: "workstation", Platform: "windows", AgentVersion: "1.0.0"})
+	resp, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok, Label: "workstation", Platform: "windows", AgentVersion: "1.0.0"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,16 +137,16 @@ func TestRegistrationTokenSingleUseAndRotation(t *testing.T) {
 	ctx := context.Background()
 	e := newEnv(t)
 	tok, _, _ := e.svc.NewRegistrationToken(ctx)
-	first, err := e.svc.Register(ctx, api.RegisterRequest{RegistrationToken: tok, Label: "a"})
+	first, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok, Label: "a"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := e.svc.Register(ctx, api.RegisterRequest{RegistrationToken: tok, Label: "b"}); httpStatus(err) != http.StatusUnauthorized {
+	if _, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok, Label: "b"}); httpStatus(err) != http.StatusUnauthorized {
 		t.Fatalf("reuse = %v", err)
 	}
 	// Rotation: a fresh owner-issued token re-keys the existing device.
 	tok2, _, _ := e.svc.NewRegistrationToken(ctx)
-	rot, err := e.svc.Register(ctx, api.RegisterRequest{RegistrationToken: tok2, Label: "a", ReplaceDeviceID: first.DeviceID})
+	rot, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok2, Label: "a", ReplaceDeviceID: first.DeviceID})
 	if err != nil || rot.DeviceID != first.DeviceID || rot.AgentToken == first.AgentToken {
 		t.Fatalf("rotate = %+v, %v", rot, err)
 	}
@@ -159,14 +159,14 @@ func TestRegistrationTokenSingleUseAndRotation(t *testing.T) {
 	// Expired token.
 	tok3, _, _ := e.svc.NewRegistrationToken(ctx)
 	*e.now = e.now.Add(RegistrationTTL + time.Second)
-	if _, err := e.svc.Register(ctx, api.RegisterRequest{RegistrationToken: tok3, Label: "c"}); httpStatus(err) != 401 {
+	if _, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok3, Label: "c"}); httpStatus(err) != 401 {
 		t.Fatalf("expired = %v", err)
 	}
 }
 
 func TestRegisterValidatesFields(t *testing.T) {
 	e := newEnv(t)
-	_, err := e.svc.Register(context.Background(), api.RegisterRequest{RegistrationToken: "x", Label: "  "})
+	_, err := e.svc.Register(context.Background(), "192.0.2.1", api.RegisterRequest{RegistrationToken: "x", Label: "  "})
 	if httpStatus(err) != 400 {
 		t.Fatalf("err = %v", err)
 	}
@@ -208,5 +208,25 @@ func TestAgentConfigListsEnabledTargetsOnly(t *testing.T) {
 	cfg, err := e.svc.AgentConfig(ctx, dev)
 	if err != nil || len(cfg.Targets) != 1 || cfg.SampleIntervalSec != 5 {
 		t.Fatalf("cfg = %+v, %v", cfg, err)
+	}
+}
+
+// One address exhausting its registration attempts must not block
+// enrolment from another (forwarded-for headers are never consulted).
+func TestRegistrationLimitIsPerClientAddress(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	for range 10 {
+		_, _ = e.svc.Register(ctx, "203.0.113.7", api.RegisterRequest{RegistrationToken: "guess", Label: "x"})
+	}
+	if _, err := e.svc.Register(ctx, "203.0.113.7", api.RegisterRequest{RegistrationToken: "guess", Label: "x"}); httpStatus(err) != 429 {
+		t.Fatalf("11th attempt from one address = %v, want 429", err)
+	}
+	tok, _, err := e.svc.NewRegistrationToken(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok, Label: "workstation"}); err != nil {
+		t.Fatalf("registration from another address = %v", err)
 	}
 }
