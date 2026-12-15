@@ -91,13 +91,19 @@ func (s *Store) QueryRollup(ctx context.Context, deviceID, metric string, bucket
 	return out, rows.Err()
 }
 
-// UptimeMinutes counts distinct minutes in [from, to) with at least one
-// stored sample of metric for the device.
+// UptimeMinutes counts distinct minutes in [from, to) with data for metric
+// on the device: a raw sample or a minute bucket. Minute buckets keep the
+// count right when raw retention is shorter than the window; raw samples
+// cover the minutes not yet rolled up.
 func (s *Store) UptimeMinutes(ctx context.Context, deviceID, metric string, from, to time.Time) (int, error) {
 	var n int
-	err := s.r.QueryRowContext(ctx, `SELECT count(DISTINCT observed_at / 60000) FROM metric_sample
-		WHERE device_id = ? AND metric = ? AND observed_at >= ? AND observed_at < ?`,
-		deviceID, metric, ms(from), ms(to)).Scan(&n)
+	err := s.r.QueryRowContext(ctx, `SELECT count(*) FROM (
+		SELECT observed_at / 60000 FROM metric_sample
+			WHERE device_id = ? AND metric = ? AND observed_at >= ? AND observed_at < ?
+		UNION
+		SELECT bucket_start / 60000 FROM metric_rollup
+			WHERE device_id = ? AND metric = ? AND bucket_size = 60 AND bucket_start >= ? AND bucket_start < ?)`,
+		deviceID, metric, ms(from), ms(to), deviceID, metric, ms(from), ms(to)).Scan(&n)
 	return n, err
 }
 

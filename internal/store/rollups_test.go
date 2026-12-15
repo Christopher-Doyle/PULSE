@@ -154,3 +154,27 @@ func TestUptimeMinutes(t *testing.T) {
 		t.Fatalf("uptime minutes = %d, %v; want 2", n, err)
 	}
 }
+
+// Uptime must survive raw retention shorter than its 24 h window: minutes
+// whose raw samples were purged still count through their minute buckets.
+func TestUptimeMinutesCountsRollupsAfterRawIsPurged(t *testing.T) {
+	ctx := context.Background()
+	s := newTestStore(t, nil)
+	d := mustDevice(t, s, "rolled")
+	var pts []Point
+	for i := range 3 {
+		pts = append(pts, Point{T: t0.Add(time.Duration(i) * time.Minute), Avg: 1, Min: 1, Max: 1, Count: 12})
+	}
+	if err := s.InsertRollups(ctx, d.ID, metrics.MemoryUtilisation, 60, pts); err != nil {
+		t.Fatal(err)
+	}
+	// One minute is in both tiers; another only has raw samples so far.
+	insert(t, s, d.ID, []SampleRow{
+		{Metric: metrics.MemoryUtilisation, ObservedAt: t0.Add(2*time.Minute + 5*time.Second), Seq: 1, Value: 1},
+		{Metric: metrics.MemoryUtilisation, ObservedAt: t0.Add(3*time.Minute + 5*time.Second), Seq: 2, Value: 1},
+	})
+	n, err := s.UptimeMinutes(ctx, d.ID, metrics.MemoryUtilisation, t0, t0.Add(10*time.Minute))
+	if err != nil || n != 4 {
+		t.Fatalf("uptime minutes = %d, %v; want 4", n, err)
+	}
+}
