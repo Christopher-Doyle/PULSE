@@ -292,3 +292,37 @@ kbd {
   vertical-align: -1px;
   border-radius: 2px;
 }
+
+/* Segmented control */
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-control);
+  overflow: hidden;
+}
+
+.seg button {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-right: 1px solid var(--hairline);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.seg button:last-child {
+  border-right: 0;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  color: var(--fg);
+}
+
+.seg button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}

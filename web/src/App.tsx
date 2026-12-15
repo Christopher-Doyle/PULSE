@@ -15,6 +15,9 @@ import { SettingsPage } from "./pages/settings/SettingsPage";
 const DevicePage = lazy(() =>
   import("./pages/device/DevicePage").then((m) => ({ default: m.DevicePage })),
 );
+const ExplorerPage = lazy(() =>
+  import("./pages/explorer/ExplorerPage").then((m) => ({ default: m.ExplorerPage })),
+);
 
 function PageLoading() {
   return (
@@ -32,6 +35,7 @@ function Screens() {
         <Routes>
           <Route path="/" element={<FleetPage />} />
           <Route path="/devices/:id" element={<DevicePage />} />
+          <Route path="/explorer" element={<ExplorerPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

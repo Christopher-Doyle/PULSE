@@ -1,0 +1,57 @@
+.explorer-query {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s-2);
+  padding: var(--s-2);
+}
+
+.explorer-query select {
+  min-width: 200px;
+}
+
+.metric-desc {
+  max-width: 80ch;
+  font-size: var(--text-sm);
+}
+
+.explorer .history-plot {
+  height: 340px;
+}
+
+.explorer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.explorer-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3, 24px);
+  margin: 0;
+}
+
+.explorer-stats dd {
+  margin: 4px 0 0;
+  font-size: var(--text-md);
+}
+
+.warning {
+  color: var(--warning);
+}
+
+@media (max-width: 720px) {
+  .explorer .history-plot {
+    height: 240px;
+  }
+  .explorer-query select {
+    min-width: 0;
+    width: 100%;
+  }
+  .explorer-query .field {
+    flex-basis: 100%;
+  }
+}
