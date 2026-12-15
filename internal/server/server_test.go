@@ -1,0 +1,428 @@
+package server
+
+import (
+	"bytes"
+	"context"
+	"encoding/csv"
+	"encoding/json"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"github.com/Christopher-Doyle/PULSE/internal/api"
+	"github.com/Christopher-Doyle/PULSE/internal/auth"
+	"github.com/Christopher-Doyle/PULSE/internal/ingest"
+	"github.com/Christopher-Doyle/PULSE/internal/metrics"
+	"github.com/Christopher-Doyle/PULSE/internal/settings"
+	"github.com/Christopher-Doyle/PULSE/internal/store"
+	"github.com/Christopher-Doyle/PULSE/internal/testutil"
+)
+
+// Fixture clock (fixtures/README.md).
+var testNow = time.Date(2026, 12, 22, 12, 0, 30, 0, time.UTC)
+
+type harness struct {
+	t      *testing.T
+	srv    *httptest.Server
+	st     *store.Store
+	now    *time.Time
+	cookie *http.Cookie
+	csrf   string
+	host   string
+}
+
+func newHarness(t *testing.T, demo bool) *harness {
+	t.Helper()
+	now := testNow
+	clock := func() time.Time { return now }
+	st, err := store.Open(filepath.Join(testutil.TempDir(t), "s.db"), store.Options{Now: clock})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { st.Close() })
+	ctx := context.Background()
+	if _, err := st.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	set := settings.New(st, settings.Values{RetentionRawHours: 24, RetentionMinuteDays: 7, RetentionHourDays: 30, DiskQuotaMB: 64, DefaultSampleIntervalSec: 5})
+	ing := ingest.NewService(st, set, clock)
+	if err := ing.LoadDefinitions(ctx); err != nil {
+		t.Fatal(err)
+	}
+	h := &harness{t: t, st: st, now: &now}
+	ts := httptest.NewUnstartedServer(nil)
+	ts.Start()
+	t.Cleanup(ts.Close)
+	h.host = strings.TrimPrefix(ts.URL, "http://")
+	hosts := map[string]bool{h.host: true}
+	static := fstest.MapFS{
+		"index.html":       {Data: []byte("<!doctype html><div id=root></div>")},
+		"assets/app-1.js":  {Data: []byte("console.log(1)")},
+		"assets/style.css": {Data: []byte("body{}")},
+	}
+	s := New(Deps{Store: st, Settings: set, Ingest: ing, Auth: auth.NewManager(st, false, clock), Static: static,
+		Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
+		Now:    clock, Hosts: hosts, Origins: AllowedOrigins(hosts, false, nil), Demo: demo})
+	ts.Config.Handler = s.Handler()
+	h.srv = ts
+	return h
+}
+
+func (h *harness) do(method, path string, body any, hdr map[string]string) *http.Response {
+	h.t.Helper()
+	var rd io.Reader
+	switch b := body.(type) {
+	case nil:
+	case string:
+		rd = strings.NewReader(b)
+	case []byte:
+		rd = bytes.NewReader(b)
+	default:
+		raw, _ := json.Marshal(b)
+		rd = bytes.NewReader(raw)
+	}
+	req, _ := http.NewRequest(method, h.srv.URL+path, rd)
+	if rd != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	if h.cookie != nil {
+		req.AddCookie(h.cookie)
+	}
+	if h.csrf != "" && method != http.MethodGet {
+		req.Header.Set(auth.CSRFHeader, h.csrf)
+	}
+	for k, v := range hdr {
+		if k == "Host" {
+			req.Host = v
+			continue
+		}
+		req.Header.Set(k, v)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	h.t.Cleanup(func() { resp.Body.Close() })
+	return resp
+}
+
+func decodeBody[T any](t *testing.T, r *http.Response) T {
+	t.Helper()
+	var v T
+	if err := json.NewDecoder(r.Body).Decode(&v); err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
+func expect(t *testing.T, r *http.Response, code int) {
+	t.Helper()
+	if r.StatusCode != code {
+		b, _ := io.ReadAll(r.Body)
+		t.Fatalf("%s %s = %d, want %d: %s", r.Request.Method, r.Request.URL.Path, r.StatusCode, code, b)
+	}
+}
+
+// signIn runs first-run setup and keeps the session cookie and CSRF token.
+func (h *harness) signIn() {
+	h.t.Helper()
+	r := h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "owner", Password: "a long passphrase"}, nil)
+	expect(h.t, r, 201)
+	st := decodeBody[api.SessionState](h.t, r)
+	for _, c := range r.Cookies() {
+		if c.Name == auth.CookieName {
+			h.cookie = c
+		}
+	}
+	h.csrf = st.CSRFToken
+}
+
+// enrol creates a registration token as the owner and registers an agent.
+func (h *harness) enrol(label string) api.RegisterResponse {
+	h.t.Helper()
+	r := h.do("POST", "/api/v1/registration-tokens", nil, nil)
+	expect(h.t, r, 201)
+	tok := decodeBody[api.RegistrationTokenView](h.t, r)
+	r = h.do("POST", "/api/v1/devices/register", api.RegisterRequest{RegistrationToken: tok.Token, Label: label, Platform: "linux"}, nil)
+	expect(h.t, r, 201)
+	return decodeBody[api.RegisterResponse](h.t, r)
+}
+
+func fixture(t *testing.T, name, deviceID string) []byte {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("..", "..", "fixtures", "batches", name+".json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b api.IngestBatch
+	if err := json.Unmarshal(raw, &b); err != nil {
+		t.Fatal(err)
+	}
+	b.DeviceID = deviceID
+	out, _ := json.Marshal(b)
+	return out
+}
+
+func TestHealthEndpoints(t *testing.T) {
+	h := newHarness(t, false)
+	expect(t, h.do("GET", "/health", nil, nil), 200)
+	r := h.do("GET", "/health/ready", nil, nil)
+	expect(t, r, 200)
+	body := decodeBody[map[string]any](t, r)
+	if body["status"] != "ready" || body["version"] == nil || body["commit"] == nil {
+		t.Fatalf("ready = %v", body)
+	}
+}
+
+func TestHostHeaderNotAllowlistedRejected(t *testing.T) {
+	h := newHarness(t, false)
+	expect(t, h.do("GET", "/health", nil, map[string]string{"Host": "evil.example:4320"}), 400)
+	expect(t, h.do("GET", "/api/v1/auth/session", nil, map[string]string{"Host": "rebind.attacker.test"}), 400)
+}
+
+func TestCrossOriginMutationRejected(t *testing.T) {
+	h := newHarness(t, false)
+	r := h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "owner", Password: "a long passphrase"},
+		map[string]string{"Origin": "https://evil.example"})
+	expect(t, r, 403)
+	r = h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "owner", Password: "a long passphrase"},
+		map[string]string{"Sec-Fetch-Site": "cross-site"})
+	expect(t, r, 403)
+	// Same-origin is fine.
+	r = h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "owner", Password: "a long passphrase"},
+		map[string]string{"Origin": "http://" + h.host})
+	expect(t, r, 201)
+	if r.Header.Get("Access-Control-Allow-Origin") != "" {
+		t.Fatal("no CORS headers may be sent")
+	}
+}
+
+func TestSecurityHeaders(t *testing.T) {
+	h := newHarness(t, false)
+	r := h.do("GET", "/", nil, nil)
+	expect(t, r, 200)
+	for k, want := range map[string]string{
+		"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
+	} {
+		if r.Header.Get(k) != want {
+			t.Errorf("%s = %q", k, r.Header.Get(k))
+		}
+	}
+	if !strings.Contains(r.Header.Get("Content-Security-Policy"), "frame-ancestors 'none'") {
+		t.Errorf("CSP = %q", r.Header.Get("Content-Security-Policy"))
+	}
+	if r.Header.Get("X-Correlation-ID") == "" {
+		t.Error("missing correlation ID")
+	}
+}
+
+func TestAuthFlowAndCSRF(t *testing.T) {
+	h := newHarness(t, false)
+	st := decodeBody[api.SessionState](t, h.do("GET", "/api/v1/auth/session", nil, nil))
+	if st.State != auth.StateSetupRequired {
+		t.Fatalf("state = %+v", st)
+	}
+	expect(t, h.do("GET", "/api/v1/devices", nil, nil), 401)
+	h.signIn()
+	expect(t, h.do("GET", "/api/v1/devices", nil, nil), 200)
+	// Second setup is a conflict.
+	expect(t, h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "x", Password: "another long one"}, nil), 409)
+	// Mutation without CSRF token is refused.
+	csrf := h.csrf
+	h.csrf = ""
+	expect(t, h.do("POST", "/api/v1/registration-tokens", nil, nil), 403)
+	h.csrf = "wrong"
+	expect(t, h.do("POST", "/api/v1/registration-tokens", nil, nil), 403)
+	h.csrf = csrf
+	expect(t, h.do("POST", "/api/v1/registration-tokens", nil, nil), 201)
+	// Logout, then login with wrong and right passwords.
+	expect(t, h.do("POST", "/api/v1/auth/logout", nil, nil), 204)
+	h.cookie, h.csrf = nil, ""
+	expect(t, h.do("GET", "/api/v1/devices", nil, nil), 401)
+	expect(t, h.do("POST", "/api/v1/auth/login", api.Credentials{Username: "owner", Password: "not the passphrase"}, nil), 401)
+	expect(t, h.do("POST", "/api/v1/auth/login", api.Credentials{Username: "owner", Password: "a long passphrase"}, nil), 200)
+}
+
+func TestSetupValidatesCredentials(t *testing.T) {
+	h := newHarness(t, false)
+	r := h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "Ádmin", Password: "short"}, nil)
+	expect(t, r, 400)
+	e := decodeBody[api.ErrorResponse](t, r)
+	if len(e.Error.Fields) != 2 || e.Error.CorrelationID == "" {
+		t.Fatalf("error = %+v", e)
+	}
+	// Unknown field (mass assignment) rejected.
+	expect(t, h.do("POST", "/api/v1/auth/setup", `{"username":"owner","password":"a long passphrase","role":"admin"}`, nil), 400)
+}
+
+func TestIngestOverHTTP(t *testing.T) {
+	h := newHarness(t, false)
+	h.signIn()
+	reg := h.enrol("workstation")
+	bearer := map[string]string{"Authorization": "Bearer " + reg.AgentToken}
+
+	r := h.do("POST", "/api/v1/ingest", fixture(t, "valid", reg.DeviceID), bearer)
+	expect(t, r, 202)
+	if res := decodeBody[api.IngestResult](t, r); res.Accepted != 6 {
+		t.Fatalf("accepted = %+v", res)
+	}
+	r = h.do("POST", "/api/v1/ingest", fixture(t, "duplicate", reg.DeviceID), bearer)
+	expect(t, r, 202)
+	if res := decodeBody[api.IngestResult](t, r); res.Accepted != 0 || res.Duplicates != 6 {
+		t.Fatalf("duplicate = %+v", res)
+	}
+	expect(t, h.do("POST", "/api/v1/ingest", fixture(t, "future_dated", reg.DeviceID), bearer), 422)
+	expect(t, h.do("POST", "/api/v1/ingest", fixture(t, "oversized", reg.DeviceID), bearer), 413)
+	expect(t, h.do("POST", "/api/v1/ingest", fixture(t, "bad_metric_name", reg.DeviceID), bearer), 422)
+	expect(t, h.do("POST", "/api/v1/ingest", fixture(t, "valid", reg.DeviceID), map[string]string{"Authorization": "Bearer pulse_at_invalid"}), 401)
+	expect(t, h.do("POST", "/api/v1/ingest", fixture(t, "valid", reg.DeviceID), nil), 401)
+	huge := append([]byte(`{"device_id":"`+reg.DeviceID+`","samples":[`), bytes.Repeat([]byte(" "), api.MaxIngestBodyBytes)...)
+	expect(t, h.do("POST", "/api/v1/ingest", huge, bearer), 413)
+
+	r = h.do("GET", "/api/v1/agent/config", nil, bearer)
+	expect(t, r, 200)
+	if cfg := decodeBody[api.AgentConfig](t, r); cfg.DeviceID != reg.DeviceID || cfg.SampleIntervalSec != 5 {
+		t.Fatalf("config = %+v", cfg)
+	}
+
+	devs := decodeBody[struct{ Devices []api.DeviceView }](t, h.do("GET", "/api/v1/devices", nil, nil))
+	if len(devs.Devices) != 1 {
+		t.Fatalf("devices = %+v", devs)
+	}
+	d := devs.Devices[0]
+	if d.Status != api.StatusHealthy || d.Latest[metrics.CPUUtilisation].Value != 44.9 || d.Agent == nil || d.HeartbeatAgeSec == nil {
+		t.Fatalf("device view = %+v", d)
+	}
+	// After the liveness window the same device reads offline.
+	*h.now = h.now.Add(31 * time.Second)
+	d = decodeBody[api.DeviceView](t, h.do("GET", "/api/v1/devices/"+reg.DeviceID, nil, nil))
+	if d.Status != api.StatusOffline {
+		t.Fatalf("status after silence = %s", d.Status)
+	}
+}
+
+func TestQueryAndExport(t *testing.T) {
+	h := newHarness(t, false)
+	h.signIn()
+	reg := h.enrol("=cmd|' /C calc'!A0")
+	bearer := map[string]string{"Authorization": "Bearer " + reg.AgentToken}
+	expect(t, h.do("POST", "/api/v1/ingest", fixture(t, "valid", reg.DeviceID), bearer), 202)
+
+	q := "/api/v1/metrics/query?device_id=" + reg.DeviceID + "&metric=cpu.utilisation&resolution=raw&from=2026-12-22T11:00:00Z&to=2026-12-22T12:00:30Z"
+	r := h.do("GET", q, nil, nil)
+	expect(t, r, 200)
+	ser := decodeBody[api.Series](t, r)
+	if len(ser.Points) != 2 || ser.Unit != "percent" {
+		t.Fatalf("series = %+v", ser)
+	}
+	if len(ser.Gaps) != 1 || !ser.Gaps[0].To.Equal(ser.Points[0].T) {
+		t.Fatalf("expected one leading gap before the first sample, got %+v", ser.Gaps)
+	}
+	// The fixture agent started at 11:59:50, so its first 10 s of CPU are a warm-up.
+	if len(ser.Annotations) != 1 || ser.Annotations[0].Kind != "warmup" {
+		t.Fatalf("annotations = %+v", ser.Annotations)
+	}
+
+	for _, bad := range []string{
+		"/api/v1/metrics/query?device_id=x&metric=cpu.utilisation&resolution=raw&from=2026-12-22T11:00:00Z&to=2026-12-22T12:00:00Z",
+		"/api/v1/metrics/query?device_id=" + reg.DeviceID + "&metric=../etc&resolution=raw&from=2026-12-22T11:00:00Z&to=2026-12-22T12:00:00Z",
+		"/api/v1/metrics/query?device_id=" + reg.DeviceID + "&metric=cpu.utilisation&resolution=raw&from=2026-12-20T00:00:00Z&to=2026-12-22T12:00:00Z",
+		"/api/v1/metrics/query?device_id=" + reg.DeviceID + "&metric=cpu.utilisation&resolution=5s&from=2026-12-22T11:00:00Z&to=2026-12-22T12:00:00Z",
+	} {
+		expect(t, h.do("GET", bad, nil, nil), 400)
+	}
+
+	r = h.do("GET", strings.Replace(q, "/query?", "/export?", 1), nil, nil)
+	expect(t, r, 200)
+	if cd := r.Header.Get("Content-Disposition"); cd != `attachment; filename="pulse-cpu-utilisation-raw-20261222T110000Z.csv"` {
+		t.Fatalf("content-disposition = %s", cd)
+	}
+	rows, err := csv.NewReader(r.Body).ReadAll()
+	if err != nil || len(rows) != 3 {
+		t.Fatalf("csv rows = %v, %v", rows, err)
+	}
+	if !strings.HasPrefix(rows[1][1], "'=") {
+		t.Fatalf("formula-like label not neutralised: %q", rows[1][1])
+	}
+	if rows[1][10] != "false" || rows[1][6] != "42.1" {
+		t.Fatalf("row = %v", rows[1])
+	}
+}
+
+func TestDestructiveActionsNeedTypedConfirmation(t *testing.T) {
+	h := newHarness(t, false)
+	h.signIn()
+	reg := h.enrol("lab-box")
+	expect(t, h.do("DELETE", "/api/v1/devices/"+reg.DeviceID, api.DeleteConfirm{ConfirmLabel: "lab"}, nil), 400)
+	expect(t, h.do("POST", "/api/v1/data/purge", api.PurgeConfirm{Confirm: "purge"}, nil), 400)
+	expect(t, h.do("POST", "/api/v1/data/purge", api.PurgeConfirm{Confirm: "PURGE"}, nil), 200)
+	expect(t, h.do("DELETE", "/api/v1/devices/"+reg.DeviceID, api.DeleteConfirm{ConfirmLabel: "lab-box"}, nil), 204)
+	expect(t, h.do("GET", "/api/v1/devices/"+reg.DeviceID, nil, nil), 404)
+	expect(t, h.do("GET", "/api/v1/devices/not-a-uuid", nil, nil), 404)
+}
+
+func TestSettingsRoundTrip(t *testing.T) {
+	h := newHarness(t, false)
+	h.signIn()
+	r := h.do("GET", "/api/v1/settings", nil, nil)
+	expect(t, r, 200)
+	v := decodeBody[api.SettingsView](t, r)
+	if v.RetentionRawHours != 24 || v.ReadOnly {
+		t.Fatalf("settings = %+v", v)
+	}
+	r = h.do("PUT", "/api/v1/settings", map[string]int{"retention_raw_hours": 12}, nil)
+	expect(t, r, 200)
+	if v = decodeBody[api.SettingsView](t, r); v.RetentionRawHours != 12 {
+		t.Fatalf("after put = %+v", v)
+	}
+	r = h.do("PUT", "/api/v1/settings", map[string]int{"retention_hour_days": 2}, nil)
+	expect(t, r, 400)
+}
+
+func TestDemoSessionIsReadOnly(t *testing.T) {
+	h := newHarness(t, true)
+	r := h.do("GET", "/api/v1/auth/session", nil, nil)
+	expect(t, r, 200)
+	st := decodeBody[api.SessionState](t, r)
+	if st.State != auth.StateDemo || !st.ReadOnly {
+		t.Fatalf("demo state = %+v", st)
+	}
+	for _, c := range r.Cookies() {
+		if c.Name == auth.CookieName {
+			h.cookie = c
+		}
+	}
+	h.csrf = st.CSRFToken
+	expect(t, h.do("GET", "/api/v1/devices", nil, nil), 200)
+	r = h.do("POST", "/api/v1/registration-tokens", nil, nil)
+	expect(t, r, 403)
+	if e := decodeBody[api.ErrorResponse](t, r); e.Error.Code != api.CodeReadOnlyDemo {
+		t.Fatalf("code = %s", e.Error.Code)
+	}
+	expect(t, h.do("POST", "/api/v1/auth/login", api.Credentials{Username: "owner", Password: "a long passphrase"}, nil), 403)
+}
+
+func TestStaticServingAndTraversal(t *testing.T) {
+	h := newHarness(t, false)
+	r := h.do("GET", "/devices/abc", nil, nil)
+	expect(t, r, 200)
+	if b, _ := io.ReadAll(r.Body); !strings.Contains(string(b), "root") {
+		t.Fatal("client route did not get the SPA shell")
+	}
+	r = h.do("GET", "/assets/app-1.js", nil, nil)
+	expect(t, r, 200)
+	if !strings.Contains(r.Header.Get("Cache-Control"), "immutable") {
+		t.Fatal("assets should be cached immutably")
+	}
+	expect(t, h.do("GET", "/assets/missing.js", nil, nil), 404)
+	expect(t, h.do("GET", "/assets/../../go.mod", nil, nil), 404)
+	expect(t, h.do("GET", "/api/v1/nope", nil, nil), 404)
+	expect(t, h.do("POST", "/", nil, nil), 405)
+}
