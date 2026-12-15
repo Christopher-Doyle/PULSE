@@ -1,0 +1,372 @@
+package agent
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"math/rand/v2"
+	"sync"
+	"time"
+
+	"github.com/Christopher-Doyle/PULSE/internal/api"
+	"github.com/Christopher-Doyle/PULSE/internal/buffer"
+	"github.com/Christopher-Doyle/PULSE/internal/ids"
+)
+
+// Sender delivers batches and reads the agent's settings; Client
+// implements it.
+type Sender interface {
+	Send(ctx context.Context, b api.IngestBatch) (api.IngestResult, error)
+	Config(ctx context.Context) (api.AgentConfig, error)
+}
+
+// Sampler reads the host once; collector.Collector implements it.
+type Sampler interface {
+	Collect(ctx context.Context, now time.Time) ([]api.Sample, error)
+}
+
+// Options tune the runner. Zero values take the specified defaults.
+type Options struct {
+	DeviceID string
+	Version  string
+	// Interval is the sampling period until the server's setting arrives.
+	Interval time.Duration
+	// BatchSize and FlushEvery: a batch is sent at BatchSize samples or
+	// FlushEvery after the last delivery, whichever comes first.
+	BatchSize  int
+	FlushEvery time.Duration
+	// BufferCapacity bounds the in-memory queue in samples.
+	BufferCapacity int
+	// ConfigEvery is how often the server's settings are re-read.
+	ConfigEvery time.Duration
+	Backoff     Backoff
+	Log         *slog.Logger
+	Now         func() time.Time
+	Rand        func() float64
+}
+
+func (o *Options) defaults() {
+	if o.Interval <= 0 {
+		o.Interval = 5 * time.Second
+	}
+	if o.BatchSize <= 0 || o.BatchSize > api.MaxBatchSamples {
+		o.BatchSize = api.MaxBatchSamples
+	}
+	if o.FlushEvery <= 0 {
+		o.FlushEvery = 10 * time.Second
+	}
+	if o.BufferCapacity <= 0 {
+		o.BufferCapacity = buffer.DefaultCapacity
+	}
+	if o.ConfigEvery <= 0 {
+		o.ConfigEvery = 5 * time.Minute
+	}
+	if o.Backoff == (Backoff{}) {
+		o.Backoff = DefaultBackoff
+	}
+	if o.Log == nil {
+		o.Log = slog.New(slog.DiscardHandler)
+	}
+	if o.Now == nil {
+		o.Now = time.Now
+	}
+	if o.Rand == nil {
+		o.Rand = rand.Float64
+	}
+}
+
+// Runner samples on a fixed cadence and delivers what it buffers. Sampling
+// and delivery run separately, so a slow or absent server never delays a
+// reading; the ring buffer absorbs the difference (PU-N02).
+type Runner struct {
+	o      Options
+	send   Sender
+	sample Sampler
+	buf    *buffer.Ring
+
+	kick     chan struct{}      // the buffer reached a full batch
+	interval chan time.Duration // the server changed the sampling period
+
+	mu         sync.Mutex
+	started    time.Time
+	everOK     bool
+	lastOK     bool
+	sendErrors int64
+	rejected   int64
+	state      string
+}
+
+// NewRunner returns a runner; call Run to start it.
+func NewRunner(send Sender, sample Sampler, o Options) *Runner {
+	o.defaults()
+	return &Runner{o: o, send: send, sample: sample, buf: buffer.New(o.BufferCapacity),
+		kick: make(chan struct{}, 1), interval: make(chan time.Duration, 1), state: api.StatusStarting}
+}
+
+// stateFor is the agent state machine: starting until the first delivery,
+// then healthy, or degraded while deliveries fail or a backlog drains.
+func stateFor(everOK, lastOK bool, backlog, batch int) string {
+	switch {
+	case !everOK:
+		return api.StatusStarting
+	case !lastOK || backlog > batch:
+		return api.StatusDegraded
+	default:
+		return api.StatusHealthy
+	}
+}
+
+// Stats is a snapshot of the runner's counters.
+type Stats struct {
+	State      string
+	Buffered   int
+	Dropped    int64 // lost to buffer overflow
+	Rejected   int64 // refused by the server as invalid
+	SendErrors int64
+}
+
+// Stats returns the current counters.
+func (r *Runner) Stats() Stats {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return Stats{State: r.state, Buffered: r.buf.Len(), Dropped: r.buf.Dropped(), Rejected: r.rejected, SendErrors: r.sendErrors}
+}
+
+func (r *Runner) report() *api.AgentReport {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return &api.AgentReport{Version: r.o.Version, State: r.state, BufferDepth: r.buf.Len(),
+		DroppedSamples: r.buf.Dropped() + r.rejected, SendErrors: r.sendErrors, StartedAt: r.started}
+}
+
+// outcome records a delivery attempt and logs state changes.
+func (r *Runner) outcome(ok bool, rejected int) {
+	r.mu.Lock()
+	if ok {
+		r.everOK, r.lastOK = true, true
+	} else {
+		r.lastOK = false
+		r.sendErrors++
+	}
+	r.rejected += int64(rejected)
+	prev := r.state
+	r.state = stateFor(r.everOK, r.lastOK, r.buf.Len(), r.o.BatchSize)
+	next, buffered, dropped := r.state, r.buf.Len(), r.buf.Dropped()
+	r.mu.Unlock()
+	if next != prev {
+		r.o.Log.Info("agent state changed", "from", prev, "to", next, "buffered", buffered, "dropped", dropped)
+	}
+}
+
+// Run samples and delivers until ctx ends, then tries one last delivery.
+func (r *Runner) Run(ctx context.Context) error {
+	r.mu.Lock()
+	r.started = r.o.Now().UTC()
+	r.mu.Unlock()
+	r.applyConfig(ctx)
+
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		r.sendLoop(ctx)
+	}()
+	r.sampleLoop(ctx)
+	wg.Wait()
+
+	// Best effort on shutdown, only if the server was reachable.
+	r.mu.Lock()
+	reachable := r.lastOK
+	r.mu.Unlock()
+	if reachable && r.buf.Len() > 0 {
+		final, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		for r.buf.Len() > 0 && final.Err() == nil {
+			if done, _ := r.deliver(final, newBatch()); !done {
+				break
+			}
+		}
+	}
+	st := r.Stats()
+	r.o.Log.Info("agent stopped", "buffered_unsent", st.Buffered, "dropped", st.Dropped, "rejected", st.Rejected)
+	return nil
+}
+
+func (r *Runner) sampleLoop(ctx context.Context) {
+	period := r.o.Interval
+	t := time.NewTicker(period)
+	defer t.Stop()
+	var lastErr string
+	collect := func() {
+		samples, err := r.sample.Collect(ctx, r.o.Now())
+		if err != nil && err.Error() != lastErr {
+			r.o.Log.Warn("some readings are unavailable", "err", err)
+		}
+		lastErr = ""
+		if err != nil {
+			lastErr = err.Error()
+		}
+		before := r.buf.Dropped()
+		if dropped := r.buf.Push(samples...); dropped > 0 && before == 0 {
+			r.o.Log.Warn("buffer full: dropping the oldest samples", "capacity", r.buf.Cap())
+		}
+		if r.buf.Len() >= r.o.BatchSize {
+			select {
+			case r.kick <- struct{}{}:
+			default:
+			}
+		}
+	}
+	collect() // the CPU warm-up reading, taken at once
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case d := <-r.interval:
+			if d != period {
+				r.o.Log.Info("sample interval changed by the server", "from", period, "to", d)
+				period = d
+				t.Reset(d)
+			}
+		case <-t.C:
+			collect()
+		}
+	}
+}
+
+type batch struct {
+	id    string
+	start int64
+	n     int
+}
+
+func newBatch() *batch { return &batch{start: -1} }
+
+// deliver sends the oldest samples (or a heartbeat if there are none). It
+// returns true when the server accepted or definitively refused them, and
+// otherwise the error to retry on. A retried batch keeps its batch ID; the
+// server also deduplicates samples, so a delivery whose response was lost
+// is never stored twice.
+func (r *Runner) deliver(ctx context.Context, b *batch) (bool, error) {
+	samples, start := r.buf.Peek(r.o.BatchSize)
+	if start != b.start || len(samples) != b.n {
+		*b = batch{id: ids.NewUUID(), start: start, n: len(samples)}
+	}
+	sendCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	_, err := r.send.Send(sendCtx, api.IngestBatch{DeviceID: r.o.DeviceID, BatchID: b.id, Agent: r.report(), Samples: samples})
+	if err == nil {
+		r.buf.Commit(start, len(samples))
+		r.outcome(true, 0)
+		return true, nil
+	}
+	if Classify(err) == Reject {
+		r.buf.Commit(start, len(samples))
+		r.outcome(true, len(samples))
+		attrs := []any{"samples", len(samples), "err", err}
+		var he *HTTPError
+		if errors.As(err, &he) && len(he.Fields) > 0 {
+			attrs = append(attrs, "first_problem", he.Fields[0].Field+" "+he.Fields[0].Message)
+		}
+		r.o.Log.Warn("the server refused a batch as invalid; it was dropped", attrs...)
+		return true, nil
+	}
+	r.outcome(false, 0)
+	return false, err
+}
+
+// applyConfig reads the server's settings: the sampling period, and the
+// server clock to warn about skew that would get samples refused.
+func (r *Runner) applyConfig(ctx context.Context) {
+	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	cfg, err := r.send.Config(cctx)
+	if err != nil {
+		r.o.Log.Warn("could not read the agent settings; keeping the current sample interval", "err", err)
+		return
+	}
+	if !cfg.ServerTime.IsZero() {
+		if skew := cfg.ServerTime.Sub(r.o.Now()); skew > 30*time.Second || skew < -30*time.Second {
+			r.o.Log.Warn("this computer's clock differs from the server's; samples more than 2 minutes ahead are refused",
+				"difference", skew.Round(time.Second))
+		}
+	}
+	if s := cfg.SampleIntervalSec; s >= 1 && s <= 3600 {
+		select { // keep only the latest value
+		case <-r.interval:
+		default:
+		}
+		r.interval <- time.Duration(s) * time.Second
+	}
+}
+
+func (r *Runner) sendLoop(ctx context.Context) {
+	b := newBatch()
+	lastFlush := r.o.Now()
+	lastConfig := r.o.Now()
+	attempt := 0
+	var lastErr error
+	for {
+		var wait time.Duration
+		switch {
+		case attempt > 0 && Classify(lastErr) == Unauthorized:
+			wait = r.o.Backoff.Max
+		case attempt > 0:
+			var retryAfter time.Duration
+			var he *HTTPError
+			if errors.As(lastErr, &he) {
+				retryAfter = he.RetryAfter
+			}
+			wait = r.o.Backoff.Delay(attempt, retryAfter, r.o.Rand)
+		case r.buf.Len() >= r.o.BatchSize:
+			wait = 0
+		default:
+			wait = lastFlush.Add(r.o.FlushEvery).Sub(r.o.Now())
+		}
+		if wait > 0 {
+			timer := time.NewTimer(wait)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return
+			case <-r.kick:
+				timer.Stop()
+				if attempt > 0 {
+					continue // still backing off; the kick only matters when healthy
+				}
+			case <-timer.C:
+			}
+		}
+		if ctx.Err() != nil {
+			return
+		}
+		// A stale kick can wake the loop early; send only when a batch is
+		// due: a full batch, the flush interval, or a retry.
+		if attempt == 0 && r.buf.Len() < r.o.BatchSize && r.o.Now().Before(lastFlush.Add(r.o.FlushEvery)) {
+			continue
+		}
+		lastFlush = r.o.Now()
+		done, err := r.deliver(ctx, b)
+		if done {
+			if attempt > 0 {
+				r.o.Log.Info("delivery resumed", "after_attempts", attempt, "buffered", r.buf.Len())
+			}
+			attempt, lastErr = 0, nil
+			if r.o.Now().Sub(lastConfig) >= r.o.ConfigEvery {
+				lastConfig = r.o.Now()
+				r.applyConfig(ctx)
+			}
+			continue
+		}
+		attempt++
+		lastErr = err
+		switch {
+		case ctx.Err() != nil:
+			return
+		case Classify(err) == Unauthorized && attempt == 1:
+			r.o.Log.Error("the server rejected this agent's token; samples stay buffered. Register again with: pulse-agent register --replace --server <url> --token <registration token>", "err", err)
+		case attempt == 1 || attempt%10 == 0:
+			r.o.Log.Warn("delivery failed; samples stay buffered", "attempt", attempt, "buffered", r.buf.Len(), "err", err)
+		}
+	}
+}
