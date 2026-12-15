@@ -1,0 +1,960 @@
+openapi: 3.1.0
+info:
+  title: PULSE API
+  version: 1.0.0
+  summary: Local observability server for system metrics, health checks and alerts.
+  description: |
+    All timestamps are RFC 3339 in UTC. All JSON is UTF-8. Errors always use the
+    `Error` shape with a `correlation_id` that also appears in the server log.
+
+    Two credentials exist:
+    - **Agent token** (`Authorization: Bearer <token>`) for `/ingest` and `/agent/config`.
+    - **Owner or demo session** (cookie `pulse_session`) for everything else. Every
+      cookie-authenticated mutation must send `X-CSRF-Token`. Demo sessions are read-only.
+
+    Requests whose `Host` header is not allowlisted are rejected with 400, and a
+    mutation whose `Origin` is not allowed is rejected with 403.
+  license:
+    name: MIT
+servers:
+  - url: http://127.0.0.1:4320
+security:
+  - session: []
+
+tags:
+  - name: health
+  - name: auth
+  - name: agent
+  - name: devices
+  - name: metrics
+  - name: alerts
+  - name: services
+  - name: settings
+  - name: live
+
+paths:
+  /health:
+    get:
+      tags: [health]
+      summary: Process liveness
+      security: []
+      responses:
+        "200":
+          description: The process is running.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version, commit]
+                properties:
+                  status: { type: string, const: ok }
+                  version: { type: string }
+                  commit: { type: string }
+  /health/ready:
+    get:
+      tags: [health]
+      summary: Dependency readiness (database, rollup worker, queue depth)
+      security: []
+      responses:
+        "200": { $ref: "#/components/responses/Ready" }
+        "503": { $ref: "#/components/responses/Ready" }
+
+  /api/v1/auth/session:
+    get:
+      tags: [auth]
+      summary: Current session state (issues a read-only session in demo mode)
+      security: []
+      responses:
+        "200":
+          description: Session state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionState" }
+  /api/v1/auth/setup:
+    post:
+      tags: [auth]
+      summary: Create the owner account (first run only)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "201":
+          description: Owner created and signed in.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionState" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/auth/login:
+    post:
+      tags: [auth]
+      summary: Sign in as the owner
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Credentials" }
+      responses:
+        "200":
+          description: Signed in.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionState" }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /api/v1/auth/logout:
+    post:
+      tags: [auth]
+      summary: Sign out
+      responses:
+        "204": { description: Signed out. }
+
+  /api/v1/ingest:
+    post:
+      tags: [agent]
+      summary: Submit a bounded metric batch
+      description: |
+        Accepts at most 100 samples and 50 health-check results (256 KiB body).
+        `observed_at` must be no more than 2 minutes in the future and within the
+        raw retention horizon. Metric names must be defined and units must match.
+        Samples already stored under (device, metric, observed_at, seq) are counted
+        as duplicates, so retries are safe. A batch with any invalid item is
+        rejected whole.
+      security:
+        - agentToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/IngestBatch" }
+      responses:
+        "202":
+          description: Batch stored.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted, duplicates]
+                properties:
+                  accepted: { type: integer, minimum: 0 }
+                  duplicates: { type: integer, minimum: 0 }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/agent/config:
+    get:
+      tags: [agent]
+      summary: Sampling cadence and probe targets for the calling agent
+      security:
+        - agentToken: []
+      responses:
+        "200":
+          description: Agent configuration.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentConfig" }
+        "401": { $ref: "#/components/responses/Error" }
+  /api/v1/devices/register:
+    post:
+      tags: [agent]
+      summary: Register an agent with a single-use registration token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [registration_token, label]
+              additionalProperties: false
+              properties:
+                registration_token: { type: string }
+                label: { type: string, minLength: 1, maxLength: 64 }
+                platform: { type: string, maxLength: 32 }
+                agent_version: { type: string, maxLength: 32 }
+      responses:
+        "201":
+          description: Device registered. The agent token is shown only once.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [device_id, agent_token]
+                properties:
+                  device_id: { type: string, format: uuid }
+                  agent_token: { type: string }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /api/v1/registration-tokens:
+    get:
+      tags: [devices]
+      summary: List registration tokens (never their values)
+      responses:
+        "200":
+          description: Tokens.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tokens:
+                    type: array
+                    items: { $ref: "#/components/schemas/RegistrationToken" }
+    post:
+      tags: [devices]
+      summary: Create a single-use registration token (valid 15 minutes, shown once)
+      responses:
+        "201":
+          description: Token created.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/RegistrationToken"
+                  - type: object
+                    required: [token]
+                    properties:
+                      token: { type: string }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /api/v1/overview:
+    get:
+      tags: [devices]
+      summary: Canonical dashboard snapshot (devices, active alerts, stream cursor)
+      responses:
+        "200":
+          description: Snapshot.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [devices, active_alerts, stream_cursor, synthetic, generated_at]
+                properties:
+                  devices:
+                    type: array
+                    items: { $ref: "#/components/schemas/Device" }
+                  active_alerts:
+                    type: array
+                    items: { $ref: "#/components/schemas/Alert" }
+                  stream_cursor: { type: string }
+                  synthetic: { type: boolean }
+                  generated_at: { type: string, format: date-time }
+  /api/v1/devices:
+    get:
+      tags: [devices]
+      summary: Device summaries with heartbeat age and latest values
+      responses:
+        "200":
+          description: Devices sorted by label.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  devices:
+                    type: array
+                    items: { $ref: "#/components/schemas/Device" }
+  /api/v1/devices/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    get:
+      tags: [devices]
+      summary: One device
+      responses:
+        "200":
+          description: Device.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Device" }
+        "404": { $ref: "#/components/responses/Error" }
+    patch:
+      tags: [devices]
+      summary: Rename a device or change its sample interval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                label: { type: string, minLength: 1, maxLength: 64 }
+                sample_interval_sec: { type: integer, minimum: 1, maximum: 60 }
+      responses:
+        "200":
+          description: Updated device.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Device" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [devices]
+      summary: Delete a device and all its data (typed confirmation)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm_label]
+              properties:
+                confirm_label:
+                  type: string
+                  description: Must equal the device label exactly.
+      responses:
+        "204": { description: Deleted. }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/v1/metric-definitions:
+    get:
+      tags: [metrics]
+      summary: The metric allowlist
+      responses:
+        "200":
+          description: Definitions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  definitions:
+                    type: array
+                    items: { $ref: "#/components/schemas/MetricDefinition" }
+  /api/v1/metrics/query:
+    get:
+      tags: [metrics]
+      summary: Range- and resolution-constrained time series
+      description: |
+        Maximum range per resolution: raw 24 h, 1m 7 days, 1h 30 days. Missing data is
+        never interpolated: gaps are returned explicitly.
+      parameters:
+        - { name: device_id, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: metric, in: query, required: true, schema: { type: string } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: resolution, in: query, required: true, schema: { type: string, enum: [raw, 1m, 1h] } }
+      responses:
+        "200":
+          description: Series.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Series" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/metrics/export:
+    get:
+      tags: [metrics]
+      summary: Range-limited CSV export
+      parameters:
+        - { name: device_id, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: metric, in: query, required: true, schema: { type: string } }
+        - { name: from, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: to, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: resolution, in: query, required: true, schema: { type: string, enum: [raw, 1m, 1h] } }
+      responses:
+        "200":
+          description: |
+            CSV with header `device_id,device_label,metric,unit,resolution,bucket_start_utc,avg,min,max,count,synthetic`.
+          content:
+            text/csv:
+              schema: { type: string }
+        "400": { $ref: "#/components/responses/Error" }
+
+  /api/v1/alerts:
+    get:
+      tags: [alerts]
+      summary: Alerts filtered by state and device, newest first
+      parameters:
+        - { name: state, in: query, schema: { type: string, enum: [pending, firing, recovering, resolved, active] } }
+        - { name: device_id, in: query, schema: { type: string, format: uuid } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: before, in: query, description: Cursor from next_cursor., schema: { type: string } }
+      responses:
+        "200":
+          description: Alerts.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alerts:
+                    type: array
+                    items: { $ref: "#/components/schemas/Alert" }
+                  next_cursor: { type: [string, "null"] }
+  /api/v1/alerts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    get:
+      tags: [alerts]
+      summary: One alert with its state timeline
+      responses:
+        "200":
+          description: Alert.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Alert" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/alerts/{id}/ack:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    post:
+      tags: [alerts]
+      summary: Acknowledge an alert (UI metadata only; never alters metric data)
+      responses:
+        "200":
+          description: Acknowledged alert (idempotent).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Alert" }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/alert-rules:
+    get:
+      tags: [alerts]
+      summary: All alert rules
+      responses:
+        "200":
+          description: Rules.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rules:
+                    type: array
+                    items: { $ref: "#/components/schemas/AlertRule" }
+  /api/v1/alert-rules/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    put:
+      tags: [alerts]
+      summary: Create or update a rule (client-chosen UUID)
+      description: Send the current `version` when updating; a stale version returns 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AlertRuleInput" }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlertRule" }
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlertRule" }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [alerts]
+      summary: Delete a rule and its alert history
+      responses:
+        "204": { description: Deleted. }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/v1/service-targets:
+    get:
+      tags: [services]
+      summary: Probe targets with latest result and consecutive failures
+      responses:
+        "200":
+          description: Targets.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  targets:
+                    type: array
+                    items: { $ref: "#/components/schemas/ServiceTarget" }
+  /api/v1/service-targets/{id}:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    put:
+      tags: [services]
+      summary: Create or update a probe target
+      description: |
+        Only http and https URLs without credentials. Private, loopback and link-local
+        hosts need `allow_local: true`; cloud metadata addresses are always refused.
+        The agent still probes only URLs that are in its local allowlist file.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id, name, url]
+              additionalProperties: false
+              properties:
+                device_id: { type: string, format: uuid }
+                name: { type: string, minLength: 1, maxLength: 64 }
+                url: { type: string, maxLength: 512 }
+                enabled: { type: boolean, default: true }
+                timeout_ms: { type: integer, minimum: 100, maximum: 10000, default: 3000 }
+                allow_local: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Updated.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ServiceTarget" }
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ServiceTarget" }
+        "400": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [services]
+      summary: Delete a probe target and its history
+      responses:
+        "204": { description: Deleted. }
+        "404": { $ref: "#/components/responses/Error" }
+  /api/v1/service-targets/{id}/checks:
+    parameters:
+      - $ref: "#/components/parameters/ID"
+    get:
+      tags: [services]
+      summary: Recent check results (newest first, at most 500)
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 100 } }
+      responses:
+        "200":
+          description: Checks.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  checks:
+                    type: array
+                    items: { $ref: "#/components/schemas/HealthCheck" }
+
+  /api/v1/settings:
+    get:
+      tags: [settings]
+      summary: Retention, quota, cadence and storage usage with projection
+      responses:
+        "200":
+          description: Settings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Settings" }
+    put:
+      tags: [settings]
+      summary: Update retention, disk quota and default sample cadence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SettingsInput" }
+      responses:
+        "200":
+          description: Updated settings.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Settings" }
+        "400": { $ref: "#/components/responses/Error" }
+  /api/v1/data/purge:
+    post:
+      tags: [settings]
+      summary: Delete all stored metric samples, rollups and health checks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirm]
+              properties:
+                confirm: { type: string, const: PURGE }
+      responses:
+        "200":
+          description: Rows removed.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  samples: { type: integer }
+                  rollups: { type: integer }
+                  health_checks: { type: integer }
+        "400": { $ref: "#/components/responses/Error" }
+
+  /api/v1/live:
+    get:
+      tags: [live]
+      summary: Server-sent event stream
+      description: |
+        Each event's `data` is an `Event`. Reconnect with `Last-Event-ID` (or the
+        `last_event_id` query parameter). If the requested ID is older than the
+        retained history, the first event is `resync` and the client must reload
+        `/api/v1/overview`. At most 32 concurrent streams.
+      parameters:
+        - { name: Last-Event-ID, in: header, schema: { type: string } }
+        - { name: last_event_id, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: text/event-stream
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "503": { $ref: "#/components/responses/Error" }
+
+components:
+  securitySchemes:
+    agentToken:
+      type: http
+      scheme: bearer
+    session:
+      type: apiKey
+      in: cookie
+      name: pulse_session
+  parameters:
+    ID:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Error:
+      description: Error.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Ready:
+      description: Readiness report.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status, version, commit, checks]
+            properties:
+              status: { type: string, enum: [ready, not_ready] }
+              version: { type: string }
+              commit: { type: string }
+              checks:
+                type: object
+                properties:
+                  database: { type: string }
+                  rollup_worker: { type: string }
+                  last_rollup_at: { type: [string, "null"], format: date-time }
+                  stream_clients: { type: integer }
+                  stream_queue_depth: { type: integer }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, correlation_id]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            correlation_id: { type: string }
+            retry_after_sec: { type: integer }
+            fields:
+              type: array
+              items:
+                type: object
+                required: [field, message]
+                properties:
+                  field: { type: string }
+                  message: { type: string }
+    Credentials:
+      type: object
+      required: [username, password]
+      additionalProperties: false
+      properties:
+        username: { type: string, pattern: "^[a-z0-9._-]{1,32}$" }
+        password: { type: string, minLength: 12, maxLength: 128 }
+    SessionState:
+      type: object
+      required: [state]
+      properties:
+        state: { type: string, enum: [setup_required, signed_out, owner, demo] }
+        username: { type: string }
+        csrf_token: { type: string }
+        read_only: { type: boolean }
+    Sample:
+      type: object
+      required: [name, value, unit, observed_at, seq]
+      additionalProperties: false
+      properties:
+        name: { type: string, examples: [cpu.utilisation] }
+        value: { type: number }
+        unit: { type: string, examples: [percent] }
+        observed_at: { type: string, format: date-time }
+        seq: { type: integer, minimum: 0 }
+        labels:
+          type: object
+          maxProperties: 8
+          additionalProperties: { type: string, maxLength: 64 }
+    HealthCheckResult:
+      type: object
+      required: [target_id, observed_at, seq, success]
+      additionalProperties: false
+      properties:
+        target_id: { type: string, format: uuid }
+        observed_at: { type: string, format: date-time }
+        seq: { type: integer, minimum: 0 }
+        success: { type: boolean }
+        status_code: { type: integer }
+        latency_ms: { type: integer }
+        error: { type: string, maxLength: 32 }
+    IngestBatch:
+      type: object
+      required: [device_id, batch_id, samples]
+      additionalProperties: false
+      properties:
+        device_id: { type: string, format: uuid }
+        batch_id: { type: string, format: uuid }
+        agent:
+          type: object
+          additionalProperties: false
+          properties:
+            version: { type: string }
+            state: { type: string, enum: [starting, healthy, degraded] }
+            buffer_depth: { type: integer, minimum: 0 }
+            dropped_samples: { type: integer, minimum: 0 }
+            send_errors: { type: integer, minimum: 0 }
+            started_at: { type: string, format: date-time }
+        samples:
+          type: array
+          maxItems: 100
+          items: { $ref: "#/components/schemas/Sample" }
+        health_checks:
+          type: array
+          maxItems: 50
+          items: { $ref: "#/components/schemas/HealthCheckResult" }
+    AgentConfig:
+      type: object
+      properties:
+        device_id: { type: string, format: uuid }
+        sample_interval_sec: { type: integer }
+        server_time: { type: string, format: date-time }
+        targets:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              url: { type: string }
+              timeout_ms: { type: integer }
+              allow_local: { type: boolean }
+    RegistrationToken:
+      type: object
+      required: [id, created_at, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        used_at: { type: [string, "null"], format: date-time }
+        device_id: { type: [string, "null"], format: uuid }
+    LatestValue:
+      type: object
+      properties:
+        value: { type: number }
+        unit: { type: string }
+        observed_at: { type: string, format: date-time }
+    Device:
+      type: object
+      required: [id, label, status, synthetic]
+      properties:
+        id: { type: string, format: uuid }
+        label: { type: string }
+        platform: { type: string }
+        status: { type: string, enum: [starting, healthy, degraded, offline] }
+        last_seen: { type: [string, "null"], format: date-time }
+        heartbeat_age_sec: { type: [number, "null"] }
+        liveness_window_sec: { type: integer }
+        sample_interval_sec: { type: integer }
+        synthetic: { type: boolean }
+        uptime_24h_pct: { type: [number, "null"] }
+        active_alerts: { type: integer }
+        agent:
+          type: [object, "null"]
+          properties:
+            version: { type: string }
+            state: { type: string }
+            buffer_depth: { type: integer }
+            dropped_samples: { type: integer }
+            send_errors: { type: integer }
+            started_at: { type: [string, "null"], format: date-time }
+        latest:
+          type: object
+          additionalProperties: { $ref: "#/components/schemas/LatestValue" }
+    MetricDefinition:
+      type: object
+      properties:
+        name: { type: string }
+        unit: { type: string }
+        type: { type: string, enum: [gauge, counter] }
+        description: { type: string }
+        min_value: { type: [number, "null"] }
+        max_value: { type: [number, "null"] }
+    Series:
+      type: object
+      required: [device_id, metric, unit, resolution, from, to, bucket_sec, points, gaps, synthetic]
+      properties:
+        device_id: { type: string }
+        metric: { type: string }
+        unit: { type: string }
+        resolution: { type: string, enum: [raw, 1m, 1h] }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        bucket_sec: { type: integer }
+        synthetic: { type: boolean }
+        points:
+          type: array
+          items:
+            type: object
+            required: [t, avg, min, max, count]
+            properties:
+              t: { type: string, format: date-time }
+              avg: { type: number }
+              min: { type: number }
+              max: { type: number }
+              count: { type: integer }
+        gaps:
+          type: array
+          description: Intervals with no data. Never interpolated.
+          items:
+            type: object
+            properties:
+              from: { type: string, format: date-time }
+              to: { type: string, format: date-time }
+        annotations:
+          type: array
+          items:
+            type: object
+            properties:
+              kind: { type: string, enum: [warmup] }
+              from: { type: string, format: date-time }
+              to: { type: string, format: date-time }
+    AlertRuleInput:
+      type: object
+      required: [metric, op, threshold, clear_threshold]
+      additionalProperties: false
+      properties:
+        name: { type: string, maxLength: 64 }
+        device_id: { type: [string, "null"], format: uuid, description: Null applies to every device. }
+        metric: { type: string }
+        op: { type: string, enum: [">", ">=", "<", "<="] }
+        threshold: { type: number }
+        duration_sec: { type: integer, minimum: 0, maximum: 86400, default: 60 }
+        clear_threshold: { type: number }
+        clear_duration_sec: { type: integer, minimum: 0, maximum: 86400, default: 30 }
+        cooldown_sec: { type: integer, minimum: 0, maximum: 86400, default: 300 }
+        enabled: { type: boolean, default: true }
+        version: { type: integer, description: Required when updating. }
+    AlertRule:
+      allOf:
+        - $ref: "#/components/schemas/AlertRuleInput"
+        - type: object
+          required: [id, version, created_at, updated_at, description]
+          properties:
+            id: { type: string, format: uuid }
+            description: { type: string, examples: ["CPU > 90 % for 60 s · clears < 80 % for 30 s · cooldown 5 m"] }
+            created_at: { type: string, format: date-time }
+            updated_at: { type: string, format: date-time }
+    Alert:
+      type: object
+      required: [id, rule_id, device_id, state, started_at, rule]
+      properties:
+        id: { type: string, format: uuid }
+        rule_id: { type: string, format: uuid }
+        device_id: { type: string, format: uuid }
+        device_label: { type: string }
+        state: { type: string, enum: [pending, firing, recovering, resolved] }
+        started_at: { type: string, format: date-time }
+        fired_at: { type: [string, "null"], format: date-time }
+        ended_at: { type: [string, "null"], format: date-time }
+        last_observed_at: { type: string, format: date-time }
+        last_value: { type: [number, "null"] }
+        peak_value: { type: [number, "null"] }
+        acknowledged_at: { type: [string, "null"], format: date-time }
+        acknowledged_by: { type: [string, "null"] }
+        rule: { $ref: "#/components/schemas/AlertRule" }
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              from_state: { type: [string, "null"] }
+              to_state: { type: string }
+              at: { type: string, format: date-time }
+              value: { type: [number, "null"] }
+    ServiceTarget:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        device_id: { type: string, format: uuid }
+        device_label: { type: string }
+        name: { type: string }
+        url: { type: string }
+        enabled: { type: boolean }
+        timeout_ms: { type: integer }
+        allow_local: { type: boolean }
+        consecutive_failures: { type: integer }
+        success_rate_1h: { type: [number, "null"] }
+        latest: { oneOf: [{ $ref: "#/components/schemas/HealthCheck" }, { type: "null" }] }
+    HealthCheck:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        target_id: { type: string, format: uuid }
+        observed_at: { type: string, format: date-time }
+        success: { type: boolean }
+        status_code: { type: [integer, "null"] }
+        latency_ms: { type: [integer, "null"] }
+        error: { type: string }
+    SettingsInput:
+      type: object
+      additionalProperties: false
+      properties:
+        retention_raw_hours: { type: integer, minimum: 1, maximum: 168 }
+        retention_minute_days: { type: integer, minimum: 1, maximum: 90 }
+        retention_hour_days: { type: integer, minimum: 1, maximum: 3650 }
+        disk_quota_mb: { type: integer, minimum: 16 }
+        default_sample_interval_sec: { type: integer, minimum: 1, maximum: 60 }
+    Settings:
+      allOf:
+        - $ref: "#/components/schemas/SettingsInput"
+        - type: object
+          properties:
+            read_only: { type: boolean }
+            storage:
+              type: object
+              properties:
+                database_bytes: { type: integer }
+                raw_samples: { type: integer }
+                rollups: { type: integer }
+                health_checks: { type: integer }
+                projected_bytes: { type: integer, description: Steady-state estimate for current devices and retention. }
+    Event:
+      type: object
+      required: [id, type, occurred_at, resource_id, payload]
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [samples, device.status, alert.transition, health.check, resync] }
+        occurred_at: { type: string, format: date-time }
+        resource_id: { type: string }
+        payload: {}
