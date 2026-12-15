@@ -155,7 +155,7 @@ function Registration({ readOnly }: { readOnly: boolean }) {
             <tbody>
               {tokens.slice(0, 10).map((t) => {
                 const expired = !t.used_at && Date.parse(t.expires_at) <= now;
-                const left = (Date.parse(t.expires_at) - now) / 1000;
+                const left = Math.floor((Date.parse(t.expires_at) - now) / 1000);
                 return (
                   <tr key={t.id}>
                     <td className="num">{formatDateTime(t.created_at)}</td>

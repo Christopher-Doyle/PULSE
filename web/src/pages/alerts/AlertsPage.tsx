@@ -150,7 +150,8 @@ function AlertCard({
     );
   };
   const end = a.ended_at ? Date.parse(a.ended_at) : now;
-  const lasted = (end - Date.parse(a.fired_at ?? a.started_at)) / 1000;
+  // Whole seconds, or millisecond timestamps leave a fraction in the display.
+  const lasted = Math.floor((end - Date.parse(a.fired_at ?? a.started_at)) / 1000);
 
   const toggle = () => {
     const next = !open;
@@ -274,7 +275,9 @@ function RulesPanel({ readOnly }: { readOnly: boolean }) {
       <div className="panel-body">
         {rules?.length === 0 && <p className="muted">No rules yet.</p>}
         {rules && rules.length > 0 && (
-          <div className="table-scroll">
+          // Focusable so the table can be scrolled sideways from the keyboard
+          // when it is wider than a narrow screen.
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Alert rules">
             <table className="table">
               <caption className="sr-only">Alert rules</caption>
               <thead>

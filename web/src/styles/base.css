@@ -377,6 +377,12 @@ kbd {
   width: 110px;
 }
 
+/* Beside an input the unit is a label, not a readout suffix. */
+.input-unit .unit {
+  margin-left: 0;
+  font-size: var(--text-xs);
+}
+
 .hint {
   font-size: var(--text-xs);
   color: var(--muted);
@@ -384,6 +390,14 @@ kbd {
 
 .table-scroll {
   overflow-x: auto;
+}
+
+/* Narrow screens scroll a wide table sideways rather than squeezing every
+ * column into a word per line. */
+@media (max-width: 720px) {
+  .table-scroll > .table {
+    min-width: 560px;
+  }
 }
 
 .check {

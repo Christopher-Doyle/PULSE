@@ -173,3 +173,17 @@ test("saving sends the current version and reports a conflict", async () => {
   });
   expect(await within(dialog).findByText(/changed this rule meanwhile/)).toBeTruthy();
 });
+
+test("an alert's duration is shown in whole seconds", async () => {
+  const resolved: AlertView = {
+    ...firing,
+    state: "resolved",
+    fired_at: "2026-12-22T12:01:00.088Z",
+    ended_at: "2026-12-22T12:04:59.000Z",
+  };
+  setup({}, (_method, path) =>
+    path.startsWith("/api/v1/alerts?") ? respond({ alerts: [resolved] }) : undefined,
+  );
+  const card = (await screen.findByRole("heading", { name: "Hot CPU" })).closest("article")!;
+  expect(within(card as HTMLElement).getByText("3 m 58 s")).toBeTruthy();
+});
