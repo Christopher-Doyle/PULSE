@@ -26,6 +26,30 @@ inside the volume is read; only its total and used size.
 If a counter cannot be read, or reports a total of zero, no sample is sent for
 it. The agent never fills in a value it did not measure.
 
+## Service checks
+
+If service checks are configured for a device, its agent also sends an HTTP
+GET to each of them every 30 seconds and reports whether it succeeded, the
+status code, the time taken and, on failure, a short category such as
+`timeout` or `refused`. The response body is read only to finish the request
+(at most 64 KiB) and is neither kept nor sent.
+
+A check is probed only if **both** are true:
+
+1. it is configured on the dashboard for this device, and
+2. its URL is listed in `allowlist.txt` next to the agent's credentials (one
+   URL per line, `#` for comments; `pulse-agent run --allowlist <file>` or
+   `PULSE_AGENT_ALLOWLIST` choose another file). The file is re-read when it
+   changes.
+
+So a misconfigured or compromised server cannot point the agent at arbitrary
+addresses. In addition, the agent checks the address it actually connects to,
+after DNS resolution: loopback and private addresses are probed only for checks
+marked "Local network", and link-local addresses (including cloud metadata
+services), multicast and unspecified addresses never are. No proxy is used,
+redirects are followed only to other allowlisted URLs, and no cookies,
+credentials or custom headers are sent.
+
 ## What else is sent
 
 - **At registration:** a device label (the computer's host name unless
@@ -60,9 +84,12 @@ it. The agent never fills in a value it did not measure.
   the server address, device ID, label and agent token. On Linux and macOS it
   is created with mode 0600 and the agent refuses to start if others can read
   it. The token is never printed or logged.
+- **Allowlist:** `allowlist.txt` beside it, written by you; the agent only
+  reads it.
 - **Buffer:** while the server is unreachable, samples wait in memory, up to
-  5,000 (the oldest are discarded first and counted). The buffer is not
-  written to disk, so samples not yet delivered are lost if the agent stops.
+  5,000, and check results up to 500 (the oldest are discarded first and
+  counted). The buffer is not written to disk, so results not yet delivered
+  are lost if the agent stops.
 
 ## What the server keeps, and for how long
 
@@ -81,7 +108,9 @@ keep buffering until space is freed.
 ## Deleting data
 
 - **Delete a device** (Device page) removes the device, its samples, buckets,
-  alerts and agent status, and invalidates its token.
+  alerts, service checks with their results, and agent status, and
+  invalidates its token.
+- **Delete a check** (Service checks) removes it and all its results.
 - **Purge** (Settings) removes every sample, bucket and service-check result.
   Devices, alert rules, alert history, check targets and settings are kept.
 - **Unregister an agent** by deleting the device on the dashboard and the

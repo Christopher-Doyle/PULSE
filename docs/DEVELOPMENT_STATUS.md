@@ -5,8 +5,9 @@ cover it), **verified** (exercised end to end against a running build).
 
 ## Current milestone
 
-M9 — service checks. M0–M8 (foundation, storage, ingest, HTTP API, live
-stream, synthetic demo, dashboard, alerts and the agent) are complete.
+M10 — hardening. M0–M9 (foundation, storage, ingest, HTTP API, live
+stream, synthetic demo, dashboard, alerts, the agent and service checks) are
+complete.
 
 ## Environment
 
@@ -48,10 +49,15 @@ Recorded on 2026-12-15 on the development machine.
   without elevated rights, buffers up to 5,000 samples in memory through an
   outage and delivers them in batches of up to 100 every 10 s. Credentials
   are kept in the user's config directory, readable by that account only.
+- Service checks: targets configured on the dashboard are probed by the
+  device's agent every 30 s, only if also listed in its local allowlist, with
+  request-forgery protections checked at dial time. The Service checks screen
+  shows recent results, the last hour's success rate and why a check fails.
 
 ## Not yet built
 
-- Service-check probing, its API and screen (M9).
+- Load, fault and end-to-end browser tests, the benchmark and the security
+  review (M10); release packaging and the remaining documentation (M11).
 - The disk projection's per-sample constants are initial estimates until the
   M10 benchmark calibrates them.
 
