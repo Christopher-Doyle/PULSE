@@ -227,6 +227,7 @@ export class LiveStore {
     const now = this.opts.now();
     let devices = this.state.devices;
     let spark = this.state.spark;
+    let alerts = this.state.alerts;
     let resync = false;
     const cloneDevice = (id: string): DeviceView | undefined => {
       const d = devices[id];
@@ -270,9 +271,22 @@ export class LiveStore {
           d.status = p.to;
           break;
         }
-        case "alert.transition":
-          resync = true; // alert lists are small; refetch to stay exact
+        case "alert.transition": {
+          const a = ev.payload as AlertView;
+          if (alerts === this.state.alerts) alerts = [...alerts];
+          const open = a.state === "firing" || a.state === "recovering";
+          const i = alerts.findIndex((x) => x.id === a.id);
+          if (i >= 0) {
+            if (open) alerts[i] = a;
+            else alerts.splice(i, 1);
+          } else if (open) {
+            alerts.unshift(a);
+          }
+          // Keep the per-device counts on the fleet tiles exact.
+          const d = cloneDevice(a.device_id);
+          if (d) d.active_alerts = alerts.filter((x) => x.device_id === a.device_id).length;
           break;
+        }
         case "resync":
           resync = true;
           break;
@@ -283,6 +297,7 @@ export class LiveStore {
       devices,
       order: devices === this.state.devices ? this.state.order : sortOrder(devices),
       spark,
+      alerts,
       lastEventAt: now,
       beats,
       stream: "live",

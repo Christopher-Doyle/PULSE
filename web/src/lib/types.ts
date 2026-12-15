@@ -133,22 +133,67 @@ export interface SettingsView {
 
 export type AlertState = "pending" | "firing" | "recovering" | "resolved";
 
+/** An alert. Metric, thresholds and sentence are the rule as it was when
+ * the alert fired. */
 export interface AlertView {
   id: string;
   rule_id: string;
+  rule_name: string;
   device_id: string;
   device_label: string;
   metric: string;
+  unit: string;
+  op: string;
+  threshold: number;
+  clear_threshold: number;
+  sentence: string;
   state: AlertState;
-  severity: string;
-  summary: string;
   started_at: string;
-  updated_at: string;
-  resolved_at: string | null;
+  fired_at: string | null;
+  ended_at: string | null;
+  last_observed_at: string;
+  last_value: number | null;
+  peak_value: number | null;
   acknowledged_at: string | null;
   acknowledged_by: string | null;
-  last_value: number | null;
   synthetic: boolean;
+}
+
+export interface AlertEventView {
+  from?: AlertState;
+  to: AlertState;
+  at: string;
+  value: number | null;
+}
+
+export interface AlertDetail extends AlertView {
+  events: AlertEventView[];
+}
+
+export type AlertOp = ">" | ">=" | "<" | "<=";
+
+export interface AlertRuleInput {
+  name: string;
+  device_id: string | null;
+  metric: string;
+  op: AlertOp;
+  threshold: number;
+  duration_sec: number;
+  clear_threshold: number;
+  clear_duration_sec: number;
+  cooldown_sec: number;
+  enabled: boolean;
+  version: number;
+}
+
+export interface AlertRuleView extends Omit<AlertRuleInput, "version"> {
+  id: string;
+  unit: string;
+  version: number;
+  sentence: string;
+  open_alerts: number;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface FieldError {

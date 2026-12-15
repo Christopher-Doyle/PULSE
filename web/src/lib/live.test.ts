@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { displayStatus, LiveStore, STALE_AFTER_SEC, type EventSourceLike } from "./live";
-import type { DeviceView, Overview } from "./types";
+import type { AlertView, DeviceView, Overview } from "./types";
 
 function device(id: string, label: string, over: Partial<DeviceView> = {}): DeviceView {
   return {
@@ -206,5 +206,53 @@ describe("LiveStore sparklines", () => {
     });
     h.runFrame();
     expect(h.store.getState().spark["a"]?.["cpu.utilisation"]).toHaveLength(2);
+  });
+});
+
+describe("LiveStore alerts", () => {
+  const alert = (state: AlertView["state"]): AlertView => ({
+    id: "al1",
+    rule_id: "r1",
+    rule_name: "Hot CPU",
+    device_id: "a",
+    device_label: "alpha",
+    metric: "cpu.utilisation",
+    unit: "percent",
+    op: ">",
+    threshold: 90,
+    clear_threshold: 75,
+    sentence: "cpu.utilisation > 90 % for 1 m, clears < 75 % for 30 s, cooldown 5 m",
+    state,
+    started_at: "2026-12-22T12:00:00Z",
+    fired_at: "2026-12-22T12:01:00Z",
+    ended_at: null,
+    last_observed_at: "2026-12-22T12:01:00Z",
+    last_value: 95,
+    peak_value: 95,
+    acknowledged_at: null,
+    acknowledged_by: null,
+    synthetic: true,
+  });
+
+  it("adds, updates and removes open alerts from transition events", async () => {
+    const h = setup(overview);
+    await h.store.start();
+    const src = h.sources[0]!;
+    const fetches = h.fetchOverview.mock.calls.length;
+    src.emit("alert.transition", alert("firing"));
+    h.runFrame();
+    expect(h.store.getState().alerts.map((a) => a.state)).toEqual(["firing"]);
+    expect(h.store.getState().devices["a"]?.active_alerts).toBe(1);
+
+    src.emit("alert.transition", alert("recovering"));
+    h.runFrame();
+    expect(h.store.getState().alerts.map((a) => a.state)).toEqual(["recovering"]);
+
+    src.emit("alert.transition", alert("resolved"));
+    h.runFrame();
+    expect(h.store.getState().alerts).toEqual([]);
+    expect(h.store.getState().devices["a"]?.active_alerts).toBe(0);
+    // Applied from the event itself, without refetching the snapshot.
+    expect(h.fetchOverview.mock.calls.length).toBe(fetches);
   });
 });

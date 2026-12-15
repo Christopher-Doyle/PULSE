@@ -3,6 +3,10 @@
 // network access anywhere in the dashboard.
 
 import type {
+  AlertDetail,
+  AlertRuleInput,
+  AlertRuleView,
+  AlertView,
   DeviceView,
   ErrorBody,
   MetricDefinition,
@@ -118,6 +122,23 @@ export const api = {
   updateSettings: (patch: Partial<Omit<SettingsView, "read_only" | "storage">>) =>
     request<SettingsView>("PUT", "/api/v1/settings", patch),
   purge: () => request<Record<string, number>>("POST", "/api/v1/data/purge", { confirm: "PURGE" }),
+
+  alerts: (params: { state?: string; device_id?: string; limit?: number } = {}) => {
+    const q: Record<string, string> = {};
+    if (params.state) q.state = params.state;
+    if (params.device_id) q.device_id = params.device_id;
+    if (params.limit) q.limit = String(params.limit);
+    const s = qs(q);
+    return request<{ alerts: AlertView[] }>("GET", "/api/v1/alerts" + (s ? "?" + s : ""));
+  },
+  alert: (id: string) => request<AlertDetail>("GET", `/api/v1/alerts/${encodeURIComponent(id)}`),
+  acknowledgeAlert: (id: string) =>
+    request<AlertView>("POST", `/api/v1/alerts/${encodeURIComponent(id)}/ack`),
+  alertRules: () => request<{ rules: AlertRuleView[] }>("GET", "/api/v1/alert-rules"),
+  putAlertRule: (id: string, rule: AlertRuleInput) =>
+    request<AlertRuleView>("PUT", `/api/v1/alert-rules/${encodeURIComponent(id)}`, rule),
+  deleteAlertRule: (id: string) =>
+    request<undefined>("DELETE", `/api/v1/alert-rules/${encodeURIComponent(id)}`),
 
   registrationTokens: () =>
     request<{ tokens: RegistrationTokenView[] }>("GET", "/api/v1/registration-tokens"),
