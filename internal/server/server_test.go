@@ -5,6 +5,8 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"github.com/Christopher-Doyle/PULSE/internal/alerts"
+	"github.com/Christopher-Doyle/PULSE/internal/ids"
 	"io"
 	"log/slog"
 	"net/http"
@@ -56,6 +58,11 @@ func newHarness(t *testing.T, demo bool) *harness {
 	if err := ing.LoadDefinitions(ctx); err != nil {
 		t.Fatal(err)
 	}
+	al, err := alerts.New(ctx, st, nil, slog.New(slog.NewTextHandler(io.Discard, nil)), clock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ing.AddObserver(al)
 	h := &harness{t: t, st: st, now: &now}
 	ts := httptest.NewUnstartedServer(nil)
 	ts.Start()
@@ -69,7 +76,7 @@ func newHarness(t *testing.T, demo bool) *harness {
 	}
 	s := New(Deps{Store: st, Settings: set, Ingest: ing, Auth: auth.NewManager(st, false, clock), Static: static,
 		Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
-		Now:    clock, Hosts: hosts, Origins: AllowedOrigins(hosts, false, nil), Demo: demo})
+		Now:    clock, Hosts: hosts, Origins: AllowedOrigins(hosts, false, nil), Demo: demo, Alerts: al})
 	ts.Config.Handler = s.Handler()
 	h.srv = ts
 	return h
@@ -408,6 +415,9 @@ func TestDemoSessionIsReadOnly(t *testing.T) {
 	}
 	h.csrf = st.CSRFToken
 	expect(t, h.do("GET", "/api/v1/devices", nil, nil), 200)
+	expect(t, h.do("GET", "/api/v1/alerts", nil, nil), 200)
+	expect(t, h.do("POST", "/api/v1/alerts/"+ids.NewUUID()+"/ack", nil, nil), 403)
+	expect(t, h.do("PUT", "/api/v1/alert-rules/"+ids.NewUUID(), api.AlertRuleInput{Name: "x", Metric: "cpu.utilisation", Op: ">", Threshold: 1, ClearThreshold: 1}, nil), 403)
 	r = h.do("POST", "/api/v1/registration-tokens", nil, nil)
 	expect(t, r, 403)
 	if e := decodeBody[api.ErrorResponse](t, r); e.Error.Code != api.CodeReadOnlyDemo {
@@ -432,4 +442,62 @@ func TestStaticServingAndTraversal(t *testing.T) {
 	expect(t, h.do("GET", "/assets/../../go.mod", nil, nil), 404)
 	expect(t, h.do("GET", "/api/v1/nope", nil, nil), 404)
 	expect(t, h.do("POST", "/", nil, nil), 405)
+}
+
+func TestAlertsOverHTTP(t *testing.T) {
+	h := newHarness(t, false)
+	h.signIn()
+	reg := h.enrol("workstation")
+	ruleID := ids.NewUUID()
+	in := api.AlertRuleInput{Name: "Busy", Metric: "cpu.utilisation", Op: ">", Threshold: 40, ClearThreshold: 30}
+
+	r := h.do("PUT", "/api/v1/alert-rules/"+ruleID, in, nil)
+	expect(t, r, 201)
+	rule := decodeBody[api.AlertRuleView](t, r)
+	if rule.Version != 1 || rule.Sentence != "cpu.utilisation > 40 % for 0 s, clears < 30 % for 0 s, cooldown 0 s" {
+		t.Fatalf("rule = %+v", rule)
+	}
+	expect(t, h.do("PUT", "/api/v1/alert-rules/"+ruleID, in, nil), 409)
+	expect(t, h.do("PUT", "/api/v1/alert-rules/not-a-uuid", in, nil), 404)
+	r = h.do("PUT", "/api/v1/alert-rules/"+ids.NewUUID(), map[string]any{"name": "x", "role": "admin"}, nil)
+	expect(t, r, 400)
+
+	// The fixture's CPU samples (42.1, 44.9) breach the rule immediately.
+	expect(t, h.do("POST", "/api/v1/ingest", fixture(t, "valid", reg.DeviceID),
+		map[string]string{"Authorization": "Bearer " + reg.AgentToken}), 202)
+	r = h.do("GET", "/api/v1/alerts?state=firing,recovering", nil, nil)
+	expect(t, r, 200)
+	list := decodeBody[struct{ Alerts []api.AlertView }](t, r)
+	if len(list.Alerts) != 1 || list.Alerts[0].DeviceLabel != "workstation" || list.Alerts[0].Sentence != rule.Sentence {
+		t.Fatalf("alerts = %+v", list.Alerts)
+	}
+	id := list.Alerts[0].ID
+	ov := decodeBody[struct {
+		Devices      []api.DeviceView `json:"devices"`
+		ActiveAlerts []api.AlertView  `json:"active_alerts"`
+	}](t, h.do("GET", "/api/v1/overview", nil, nil))
+	if len(ov.ActiveAlerts) != 1 || ov.Devices[0].ActiveAlerts != 1 {
+		t.Fatalf("overview = %+v", ov)
+	}
+
+	r = h.do("POST", "/api/v1/alerts/"+id+"/ack", nil, nil)
+	expect(t, r, 200)
+	if v := decodeBody[api.AlertView](t, r); v.AcknowledgedBy == nil || *v.AcknowledgedBy != "owner" {
+		t.Fatalf("ack = %+v", v)
+	}
+	r = h.do("GET", "/api/v1/alerts/"+id, nil, nil)
+	expect(t, r, 200)
+	if d := decodeBody[api.AlertDetail](t, r); len(d.Events) != 2 || d.Events[1].To != "firing" {
+		t.Fatalf("detail = %+v", d)
+	}
+	expect(t, h.do("GET", "/api/v1/alerts/"+ids.NewUUID(), nil, nil), 404)
+	expect(t, h.do("GET", "/api/v1/alerts?state=bogus", nil, nil), 400)
+	expect(t, h.do("GET", "/api/v1/alerts?limit=9999", nil, nil), 400)
+
+	r = h.do("GET", "/api/v1/alert-rules", nil, nil)
+	if rules := decodeBody[struct{ Rules []api.AlertRuleView }](t, r); len(rules.Rules) != 1 || rules.Rules[0].OpenAlerts != 1 {
+		t.Fatalf("rules = %+v", rules)
+	}
+	expect(t, h.do("DELETE", "/api/v1/alert-rules/"+ruleID, nil, nil), 204)
+	expect(t, h.do("DELETE", "/api/v1/alert-rules/"+ruleID, nil, nil), 404)
 }

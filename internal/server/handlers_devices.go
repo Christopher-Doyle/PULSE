@@ -226,7 +226,7 @@ func (s *Server) overview(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	var active any = []any{}
+	active := []api.AlertView{}
 	if s.d.Alerts != nil {
 		if active, err = s.d.Alerts.Active(r.Context()); err != nil {
 			return err

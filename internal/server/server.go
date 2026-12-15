@@ -26,11 +26,17 @@ type Live interface {
 	QueueDepth() int
 }
 
-// Alerts serves alert and rule endpoints (implemented by internal/alerts).
+// Alerts evaluates rules and owns alert state (implemented by
+// internal/alerts). Errors it returns are already HTTP-shaped.
 type Alerts interface {
-	Routes(mux *http.ServeMux, wrap func(httpx.Handler) http.Handler)
 	ActiveCounts(ctx context.Context) (map[string]int, error)
-	Active(ctx context.Context) (any, error)
+	Active(ctx context.Context) ([]api.AlertView, error)
+	List(ctx context.Context, f store.AlertFilter) ([]api.AlertView, error)
+	Get(ctx context.Context, id string) (api.AlertDetail, error)
+	Acknowledge(ctx context.Context, id, by string) (api.AlertView, error)
+	Rules(ctx context.Context) ([]api.AlertRuleView, error)
+	PutRule(ctx context.Context, id string, in api.AlertRuleInput) (api.AlertRuleView, bool, error)
+	DeleteRule(ctx context.Context, id string) error
 }
 
 // Deps are the collaborators a Server needs.
@@ -151,7 +157,12 @@ func (s *Server) routes() {
 		}))
 	}
 	if s.d.Alerts != nil {
-		s.d.Alerts.Routes(m, s.authed)
+		m.Handle("GET /api/v1/alerts", s.authed(s.listAlerts))
+		m.Handle("GET /api/v1/alerts/{id}", s.authed(s.getAlert))
+		m.Handle("POST /api/v1/alerts/{id}/ack", s.authed(s.ackAlert))
+		m.Handle("GET /api/v1/alert-rules", s.authed(s.listAlertRules))
+		m.Handle("PUT /api/v1/alert-rules/{id}", s.authed(s.putAlertRule))
+		m.Handle("DELETE /api/v1/alert-rules/{id}", s.authed(s.deleteAlertRule))
 	}
 	if s.d.Extra != nil {
 		s.d.Extra(m, s.authed)
