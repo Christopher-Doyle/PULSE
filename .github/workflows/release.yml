@@ -44,7 +44,7 @@ jobs:
         run: |
           pre=""
           case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" dist/pulse_* dist/SHA256SUMS \
+          gh release create "$GITHUB_REF_NAME" dist/pulse_* dist/SHA256SUMS docs/sbom/*.cdx.json \
             --verify-tag $pre \
             --title "PULSE $GITHUB_REF_NAME" \
             --notes-file "docs/release-notes/${GITHUB_REF_NAME}.md"
