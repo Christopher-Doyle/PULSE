@@ -3,6 +3,7 @@ package server
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/Christopher-Doyle/PULSE/internal/api"
 	"github.com/Christopher-Doyle/PULSE/internal/auth"
@@ -111,18 +112,30 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) error {
 	if s.d.Demo {
 		return httpx.Errorf(http.StatusForbidden, api.CodeReadOnlyDemo, "the synthetic demo has no owner account")
 	}
-	var c api.Credentials
+	var c api.SetupRequest
 	if err := httpx.DecodeJSON(w, r, maxAuthBody, &c); err != nil {
 		return err
 	}
-	if f := credentialErrors(c); len(f) > 0 {
+	f := credentialErrors(api.Credentials{Username: c.Username, Password: c.Password})
+	if strings.TrimSpace(c.SetupCode) == "" || len(c.SetupCode) > 64 {
+		f = append(f, api.FieldError{Field: "setup_code", Message: "enter the code from " + auth.SetupCodeFile + " in the server's data folder"})
+	}
+	if len(f) > 0 {
 		return httpx.Validation(f...)
 	}
-	p, err := s.d.Auth.Setup(r.Context(), w, c.Username, c.Password)
-	if errors.Is(err, auth.ErrSetupDone) {
+	p, err := s.d.Auth.Setup(r.Context(), w, httpx.ClientIP(r), c.Username, c.Password, c.SetupCode)
+	var ra *auth.LoginRetryAfter
+	switch {
+	case errors.Is(err, auth.ErrSetupDone):
 		return httpx.Errorf(http.StatusConflict, api.CodeConflict, "the owner account already exists; sign in instead")
-	}
-	if err != nil {
+	case errors.As(err, &ra):
+		return &httpx.Error{Status: http.StatusTooManyRequests, Code: api.CodeRateLimited,
+			Message: "too many attempts; wait before trying again", RetryAfter: ratelimit.RetrySeconds(ra.Wait)}
+	case errors.Is(err, auth.ErrSetupCode):
+		s.audit(r, "owner.setup_refused", "", nil)
+		return httpx.Validation(api.FieldError{Field: "setup_code",
+			Message: "does not match the code in " + auth.SetupCodeFile + " in the server's data folder"})
+	case err != nil:
 		return err
 	}
 	s.audit(r, "owner.setup", "", map[string]any{"username": c.Username})
@@ -141,7 +154,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) error {
 	if len(c.Username) > 64 || len(c.Password) > 512 {
 		return httpx.Errorf(http.StatusUnauthorized, api.CodeUnauthenticated, "invalid username or password")
 	}
-	p, err := s.d.Auth.Login(r.Context(), w, c.Username, c.Password)
+	p, err := s.d.Auth.Login(r.Context(), w, httpx.ClientIP(r), c.Username, c.Password)
 	var ra *auth.LoginRetryAfter
 	switch {
 	case errors.As(err, &ra):

@@ -17,6 +17,14 @@ type Credentials struct {
 	Password string `json:"password"`
 }
 
+// SetupRequest creates the owner on first run. SetupCode is the one-time
+// code the server writes to setup-code.txt in its data directory.
+type SetupRequest struct {
+	Username  string `json:"username"`
+	Password  string `json:"password"`
+	SetupCode string `json:"setup_code"`
+}
+
 // LatestValue is a device's newest value of one metric.
 type LatestValue struct {
 	Value      float64   `json:"value"`

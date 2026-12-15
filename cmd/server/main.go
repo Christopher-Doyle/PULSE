@@ -1,6 +1,7 @@
 // Command pulse-server runs the PULSE ingestion server and dashboard.
 //
 //	pulse-server migrate   apply pending database migrations (backs up first)
+//	pulse-server reset-owner --yes   delete the owner account (lost password)
 //	pulse-server serve     run the server against the owner database
 //	pulse-server demo      run with the synthetic demo source and a separate demo database
 //	pulse-server version   print build information
@@ -13,10 +14,12 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
 	"github.com/Christopher-Doyle/PULSE/internal/app"
+	"github.com/Christopher-Doyle/PULSE/internal/auth"
 	"github.com/Christopher-Doyle/PULSE/internal/config"
 	"github.com/Christopher-Doyle/PULSE/internal/demo"
 	"github.com/Christopher-Doyle/PULSE/internal/store"
@@ -91,7 +94,7 @@ func runMigrate(ctx context.Context) error {
 func runResetOwner(ctx context.Context, args []string) error {
 	if len(args) != 1 || args[0] != "--yes" {
 		return errors.New("reset-owner deletes the owner account and signs the owner out; devices, data and settings are kept, " +
-			"and the next visit to the dashboard creates a new owner. Run it again with --yes to confirm")
+			"and a new owner is created on the dashboard with a new setup code. Run it again with --yes to confirm")
 	}
 	cfg, err := config.Load(".env", false)
 	if err != nil {
@@ -110,13 +113,18 @@ func runResetOwner(ctx context.Context, args []string) error {
 		return err
 	}
 	if !had {
-		fmt.Println("there is no owner account; the dashboard already offers setup")
+		fmt.Println("there is no owner account; the dashboard already offers setup (the setup code is in " +
+			filepath.Join(cfg.DataDir, auth.SetupCodeFile) + " once the server has started)")
 		return nil
 	}
 	if err := st.Audit(ctx, store.AuditEvent{Actor: "cli", Action: "owner.reset"}); err != nil {
 		return err
 	}
-	fmt.Println("owner account deleted. Open the dashboard on this computer to create a new one")
+	code := auth.SetupCode{Path: filepath.Join(cfg.DataDir, auth.SetupCodeFile)}
+	if err := code.Renew(); err != nil {
+		return err
+	}
+	fmt.Printf("owner account deleted. Open the dashboard and create a new owner with the setup code in %s\n", code.Path)
 	return nil
 }
 

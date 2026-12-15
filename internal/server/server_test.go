@@ -40,6 +40,18 @@ type harness struct {
 	csrf   string
 	host   string
 	server *Server
+	auth   *auth.Manager
+}
+
+// setupBody is a valid first-run setup request, with the code read from
+// the file, as the owner would.
+func (h *harness) setupBody() api.SetupRequest {
+	h.t.Helper()
+	b, err := os.ReadFile(h.auth.SetupCode().Path)
+	if err != nil {
+		h.t.Fatal(err)
+	}
+	return api.SetupRequest{Username: "owner", Password: "a long passphrase", SetupCode: string(b)}
 }
 
 func newHarness(t *testing.T, demo bool) *harness {
@@ -76,7 +88,12 @@ func newHarness(t *testing.T, demo bool) *harness {
 		"assets/app-1.js":  {Data: []byte("console.log(1)")},
 		"assets/style.css": {Data: []byte("body{}")},
 	}
-	s := New(Deps{Store: st, Settings: set, Ingest: ing, Auth: auth.NewManager(st, false, clock), Static: static,
+	am := auth.NewManager(st, false, clock).WithSetupCode(auth.SetupCode{Path: filepath.Join(testutil.TempDir(t), auth.SetupCodeFile)})
+	if _, err := am.SetupCode().Ensure(); err != nil {
+		t.Fatal(err)
+	}
+	h.auth = am
+	s := New(Deps{Store: st, Settings: set, Ingest: ing, Auth: am, Static: static,
 		Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
 		Now:    clock, Hosts: hosts, Origins: AllowedOrigins(hosts, false, nil), Demo: demo, Alerts: al})
 	ts.Config.Handler = s.Handler()
@@ -143,7 +160,7 @@ func expect(t *testing.T, r *http.Response, code int) {
 // signIn runs first-run setup and keeps the session cookie and CSRF token.
 func (h *harness) signIn() {
 	h.t.Helper()
-	r := h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "owner", Password: "a long passphrase"}, nil)
+	r := h.do("POST", "/api/v1/auth/setup", h.setupBody(), nil)
 	expect(h.t, r, 201)
 	st := decodeBody[api.SessionState](h.t, r)
 	for _, c := range r.Cookies() {
@@ -235,14 +252,14 @@ func TestHostHeaderNotAllowlistedRejected(t *testing.T) {
 
 func TestCrossOriginMutationRejected(t *testing.T) {
 	h := newHarness(t, false)
-	r := h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "owner", Password: "a long passphrase"},
+	r := h.do("POST", "/api/v1/auth/setup", h.setupBody(),
 		map[string]string{"Origin": "https://evil.example"})
 	expect(t, r, 403)
-	r = h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "owner", Password: "a long passphrase"},
+	r = h.do("POST", "/api/v1/auth/setup", h.setupBody(),
 		map[string]string{"Sec-Fetch-Site": "cross-site"})
 	expect(t, r, 403)
 	// Same-origin is fine.
-	r = h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "owner", Password: "a long passphrase"},
+	r = h.do("POST", "/api/v1/auth/setup", h.setupBody(),
 		map[string]string{"Origin": "http://" + h.host})
 	expect(t, r, 201)
 	if r.Header.Get("Access-Control-Allow-Origin") != "" {
@@ -279,7 +296,7 @@ func TestAuthFlowAndCSRF(t *testing.T) {
 	h.signIn()
 	expect(t, h.do("GET", "/api/v1/devices", nil, nil), 200)
 	// Second setup is a conflict.
-	expect(t, h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "x", Password: "another long one"}, nil), 409)
+	expect(t, h.do("POST", "/api/v1/auth/setup", api.SetupRequest{Username: "x", Password: "another long one", SetupCode: "anything"}, nil), 409)
 	// Mutation without CSRF token is refused.
 	csrf := h.csrf
 	h.csrf = ""
@@ -298,14 +315,37 @@ func TestAuthFlowAndCSRF(t *testing.T) {
 
 func TestSetupValidatesCredentials(t *testing.T) {
 	h := newHarness(t, false)
-	r := h.do("POST", "/api/v1/auth/setup", api.Credentials{Username: "Ádmin", Password: "short"}, nil)
+	bad := h.setupBody()
+	bad.Username, bad.Password = "Ádmin", "short"
+	r := h.do("POST", "/api/v1/auth/setup", bad, nil)
 	expect(t, r, 400)
 	e := decodeBody[api.ErrorResponse](t, r)
 	if len(e.Error.Fields) != 2 || e.Error.CorrelationID == "" {
 		t.Fatalf("error = %+v", e)
 	}
 	// Unknown field (mass assignment) rejected.
-	expect(t, h.do("POST", "/api/v1/auth/setup", `{"username":"owner","password":"a long passphrase","role":"admin"}`, nil), 400)
+	expect(t, h.do("POST", "/api/v1/auth/setup", `{"username":"owner","password":"a long passphrase","setup_code":"x","role":"admin"}`, nil), 400)
+}
+
+// Reaching the server is not enough to claim it: setup needs the code the
+// server wrote to its data directory.
+func TestSetupNeedsTheSetupCode(t *testing.T) {
+	h := newHarness(t, false)
+	for _, body := range []any{
+		api.Credentials{Username: "owner", Password: "a long passphrase"},
+		api.SetupRequest{Username: "owner", Password: "a long passphrase", SetupCode: "AAAA-BBBB-CCCC-DDDD-EEEE"},
+	} {
+		r := h.do("POST", "/api/v1/auth/setup", body, nil)
+		expect(t, r, 400)
+		if e := decodeBody[api.ErrorResponse](t, r); len(e.Error.Fields) != 1 || e.Error.Fields[0].Field != "setup_code" {
+			t.Fatalf("error = %+v", e)
+		}
+	}
+	st := decodeBody[api.SessionState](t, h.do("GET", "/api/v1/auth/session", nil, nil))
+	if st.State != auth.StateSetupRequired {
+		t.Fatalf("a refused setup changed the state: %+v", st)
+	}
+	h.signIn()
 }
 
 func TestIngestOverHTTP(t *testing.T) {

@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -124,8 +125,9 @@ func Open(ctx context.Context, opts Options) (*Components, error) {
 	ing.AddObserver(al)
 	return &Components{
 		Config: cfg, Log: log, Now: now, Store: st, Settings: set, Ingest: ing,
-		Auth: auth.NewManager(st, cfg.TLSEnabled(), now),
-		Hub:  hub, Tracker: tracker, Alerts: al,
+		Auth: auth.NewManager(st, cfg.TLSEnabled(), now).
+			WithSetupCode(auth.SetupCode{Path: filepath.Join(cfg.DataDir, auth.SetupCodeFile)}),
+		Hub: hub, Tracker: tracker, Alerts: al,
 	}, nil
 }
 
@@ -161,14 +163,15 @@ func Run(ctx context.Context, opts Options) error {
 		Handler:           srv.Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
-		// WriteTimeout is left unset so the event stream can stay open; every
-		// other handler is bounded by its own request context and the
-		// stream clears and refreshes its own deadline.
+		// Bounds a client that reads a response too slowly. The event
+		// stream moves its own deadline forward on every write.
+		WriteTimeout:   60 * time.Second,
 		IdleTimeout:    120 * time.Second,
 		MaxHeaderBytes: 16 << 10,
-		HTTP2:          &http.HTTP2Config{MaxConcurrentStreams: 100, MaxReadFrameSize: 1 << 16},
-		ErrorLog:       slog.NewLogLogger(c.Log.Handler(), slog.LevelWarn),
-		BaseContext:    func(net.Listener) context.Context { return ctx },
+		HTTP2: &http.HTTP2Config{MaxConcurrentStreams: 100, MaxReadFrameSize: 1 << 16,
+			WriteByteTimeout: 30 * time.Second, SendPingTimeout: 60 * time.Second, PingTimeout: 15 * time.Second},
+		ErrorLog:    slog.NewLogLogger(c.Log.Handler(), slog.LevelWarn),
+		BaseContext: func(net.Listener) context.Context { return ctx },
 	}
 
 	ln := opts.Listener
@@ -192,6 +195,18 @@ func Run(ctx context.Context, opts Options) error {
 	var bg sync.WaitGroup
 	for _, task := range append([]func(context.Context){worker.Run, c.Tracker.Run}, c.Background...) {
 		bg.Go(func() { task(bgCtx) })
+	}
+
+	if !cfg.DemoMode {
+		if need, err := c.Auth.NeedsSetup(ctx); err != nil {
+			return err
+		} else if need {
+			if _, err := c.Auth.SetupCode().Ensure(); err != nil {
+				return err
+			}
+			c.Log.Warn("no owner account yet: open the dashboard and enter the setup code from this file",
+				"file", c.Auth.SetupCode().Path)
+		}
 	}
 
 	v := version.Get()

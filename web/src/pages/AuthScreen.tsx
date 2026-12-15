@@ -44,6 +44,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   const { setSession } = useSession();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [setupCode, setSetupCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | Error | null>(null);
   const copy = COPY[mode];
@@ -55,7 +56,7 @@ export function AuthScreen({ mode }: { mode: Mode }) {
     try {
       const s =
         mode === "setup"
-          ? await api.setup(username, password)
+          ? await api.setup(username, password, setupCode)
           : await api.login(username, password);
       setSession(s);
     } catch (err) {
@@ -68,7 +69,8 @@ export function AuthScreen({ mode }: { mode: Mode }) {
   const apiErr = error instanceof ApiError ? error : null;
   const userErr = apiErr?.fieldError("username");
   const passErr = apiErr?.fieldError("password");
-  const formErr = error && !userErr && !passErr ? error.message : null;
+  const codeErr = apiErr?.fieldError("setup_code");
+  const formErr = error && !userErr && !passErr && !codeErr ? error.message : null;
 
   return (
     <main className="auth">
@@ -76,6 +78,35 @@ export function AuthScreen({ mode }: { mode: Mode }) {
         <Wordmark />
         <h1>{copy.title}</h1>
         <p className="muted">{copy.intro}</p>
+
+        {mode === "setup" && (
+          <div className="field">
+            <label className="label" htmlFor="setup-code">
+              Setup code
+            </label>
+            <input
+              id="setup-code"
+              className="input setup-code"
+              autoComplete="off"
+              spellCheck={false}
+              value={setupCode}
+              onChange={(e) => setSetupCode(e.target.value)}
+              aria-invalid={!!codeErr}
+              aria-describedby={codeErr ? "setup-code-error" : "setup-code-hint"}
+              required
+            />
+            {codeErr ? (
+              <span id="setup-code-error" className="field-error">
+                Setup code {codeErr}
+              </span>
+            ) : (
+              <span id="setup-code-hint" className="muted field-hint">
+                The server wrote it to setup-code.txt in its data folder and logged the file&rsquo;s
+                path when it started.
+              </span>
+            )}
+          </div>
+        )}
 
         <div className="field">
           <label className="label" htmlFor="username">

@@ -36,6 +36,7 @@ var (
 	ErrInvalidCredentials = errors.New("auth: invalid username or password")
 	ErrSetupDone          = errors.New("auth: owner already exists")
 	ErrRateLimited        = errors.New("auth: too many attempts")
+	ErrSetupCode          = errors.New("auth: wrong or missing setup code")
 )
 
 // Principal is the authenticated caller of a dashboard request.
@@ -55,7 +56,12 @@ type Manager struct {
 	now          func() time.Time
 	secureCookie bool
 	idle         time.Duration
-	limiter      *ratelimit.Limiter
+	// maxAge ends a session however active it is.
+	maxAge time.Duration
+	// perClient limits sign-in and setup attempts per client address;
+	// global is a looser backstop that bounds password hashing overall.
+	perClient, global *ratelimit.Limiter
+	setupCode         SetupCode
 	// dummyHash equalises timing when the username is wrong.
 	dummyHash string
 }
@@ -67,9 +73,30 @@ func NewManager(st *store.Store, secureCookie bool, now func() time.Time) *Manag
 		now = time.Now
 	}
 	dummy, _ := HashPassword("dummy-password-for-timing")
-	// Five attempts, then one every 12 seconds.
-	lim := ratelimit.New(1.0/12, 5, 64).WithClock(now)
-	return &Manager{st: st, now: now, secureCookie: secureCookie, idle: 12 * time.Hour, limiter: lim, dummyHash: dummy}
+	return &Manager{st: st, now: now, secureCookie: secureCookie, idle: 12 * time.Hour, maxAge: 7 * 24 * time.Hour,
+		// Per client address: five attempts, then one every 12 seconds.
+		perClient: ratelimit.New(1.0/12, 5, 1024).WithClock(now),
+		// Overall: 30 at once, then one a second.
+		global:    ratelimit.New(1, 30, 1).WithClock(now),
+		dummyHash: dummy}
+}
+
+// WithSetupCode sets where the first-run setup code is kept. Without it,
+// setup is refused.
+func (m *Manager) WithSetupCode(c SetupCode) *Manager { m.setupCode = c; return m }
+
+// SetupCode returns the setup code holder.
+func (m *Manager) SetupCode() SetupCode { return m.setupCode }
+
+// allow applies the attempt limits for one client address.
+func (m *Manager) allow(client string) error {
+	if ok, wait := m.perClient.Allow(client); !ok {
+		return &LoginRetryAfter{Wait: wait}
+	}
+	if ok, wait := m.global.Allow("all"); !ok {
+		return &LoginRetryAfter{Wait: wait}
+	}
+	return nil
 }
 
 // LoginRetryAfter reports how long a rate-limited caller must wait.
@@ -104,12 +131,19 @@ func (m *Manager) start(ctx context.Context, w http.ResponseWriter, kind, userna
 	return p, nil
 }
 
-// Setup creates the owner on first run and signs them in.
-func (m *Manager) Setup(ctx context.Context, w http.ResponseWriter, username, password string) (*Principal, error) {
+// Setup creates the owner on first run and signs them in. It needs the
+// one-time setup code; client is the caller's address, for rate limiting.
+func (m *Manager) Setup(ctx context.Context, w http.ResponseWriter, client, username, password, code string) (*Principal, error) {
 	if _, err := m.st.GetOwner(ctx); err == nil {
 		return nil, ErrSetupDone
 	} else if !errors.Is(err, store.ErrNotFound) {
 		return nil, err
+	}
+	if err := m.allow(client); err != nil {
+		return nil, err
+	}
+	if !m.setupCode.Check(code) {
+		return nil, ErrSetupCode
 	}
 	hash, err := HashPassword(password)
 	if err != nil {
@@ -121,13 +155,18 @@ func (m *Manager) Setup(ctx context.Context, w http.ResponseWriter, username, pa
 		}
 		return nil, err
 	}
+	m.perClient.Reset(client)
+	if err := m.setupCode.Remove(); err != nil {
+		return nil, err
+	}
 	return m.start(ctx, w, KindOwner, username)
 }
 
-// Login verifies credentials and starts an owner session.
-func (m *Manager) Login(ctx context.Context, w http.ResponseWriter, username, password string) (*Principal, error) {
-	if ok, wait := m.limiter.Allow("login"); !ok {
-		return nil, &LoginRetryAfter{Wait: wait}
+// Login verifies credentials and starts an owner session. client is the
+// caller's address (never a forwarded-for header), for rate limiting.
+func (m *Manager) Login(ctx context.Context, w http.ResponseWriter, client, username, password string) (*Principal, error) {
+	if err := m.allow(client); err != nil {
+		return nil, err
 	}
 	owner, err := m.st.GetOwner(ctx)
 	if err != nil && !errors.Is(err, store.ErrNotFound) {
@@ -141,7 +180,7 @@ func (m *Manager) Login(ctx context.Context, w http.ResponseWriter, username, pa
 	if verr != nil || !ok || err != nil || !ids.EqualHash(username, owner.Username) {
 		return nil, ErrInvalidCredentials
 	}
-	m.limiter.Reset("login")
+	m.perClient.Reset(client)
 	return m.start(ctx, w, KindOwner, owner.Username)
 }
 
@@ -164,6 +203,10 @@ func (m *Manager) Resolve(ctx context.Context, r *http.Request) (*Principal, err
 	}
 	if err != nil {
 		return nil, err
+	}
+	if now.Sub(se.CreatedAt) > m.maxAge {
+		_ = m.st.DeleteSession(ctx, h)
+		return nil, nil
 	}
 	p := &Principal{Kind: se.Kind, CSRF: se.CSRFToken, idHash: h}
 	if se.Kind == KindOwner {

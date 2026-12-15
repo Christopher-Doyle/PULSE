@@ -91,7 +91,7 @@ func main() {
 	duration := flag.Duration("duration", 30*time.Minute, "simulated time to replay")
 	speed := flag.Float64("speed", 1, "time compression factor (1 = real time)")
 	watch := flag.String("watch", "", "processes to sample, as name=pid[,name=pid]")
-	dataDir := flag.String("data", "", "server data directory, to report its size")
+	dataDir := flag.String("data", "", "the server's data directory: for the setup code and the database size")
 	out := flag.String("out", "", "write the result as JSON to this file")
 	agentExe := flag.String("agent", "", "also run this pulse-agent binary beside the replay and sample it")
 	flag.Parse()
@@ -121,7 +121,14 @@ func run(ctx context.Context, server string, n int, duration time.Duration, spee
 	if err != nil {
 		return nil, err
 	}
-	owner, err := setupOwner(ctx, server)
+	if dataDir == "" {
+		return nil, errors.New("-data is required: owner setup reads the setup code the server writes there")
+	}
+	code, err := os.ReadFile(filepath.Join(dataDir, "setup-code.txt"))
+	if err != nil {
+		return nil, fmt.Errorf("reading the setup code (the server needs a fresh data directory): %w", err)
+	}
+	owner, err := setupOwner(ctx, server, string(code))
 	if err != nil {
 		return nil, err
 	}
@@ -246,7 +253,7 @@ func (s session) registrationToken(ctx context.Context, server string) (string, 
 
 // setupOwner completes the owner setup on a fresh server with a random
 // password that is never printed.
-func setupOwner(ctx context.Context, server string) (session, error) {
+func setupOwner(ctx context.Context, server, code string) (session, error) {
 	jar, _ := cookiejar.New(nil)
 	hc := &http.Client{Jar: jar, Timeout: 30 * time.Second}
 	pw := make([]byte, 24)
@@ -255,7 +262,7 @@ func setupOwner(ctx context.Context, server string) (session, error) {
 	}
 	var st api.SessionState
 	if err := call(ctx, hc, server, "", http.MethodPost, "/api/v1/auth/setup",
-		api.Credentials{Username: "loadgen", Password: base64.RawURLEncoding.EncodeToString(pw)}, &st); err != nil {
+		api.SetupRequest{Username: "loadgen", Password: base64.RawURLEncoding.EncodeToString(pw), SetupCode: code}, &st); err != nil {
 		return session{}, fmt.Errorf("owner setup (the server needs a fresh data directory): %w", err)
 	}
 	return session{hc: hc, csrf: st.CSRFToken}, nil

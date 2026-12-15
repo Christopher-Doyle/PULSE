@@ -40,3 +40,9 @@
   place-items: center;
   min-height: 100dvh;
 }
+
+.setup-code {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

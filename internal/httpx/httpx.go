@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
@@ -21,6 +22,15 @@ import (
 type ctxKey int
 
 const correlationKey ctxKey = iota
+
+// ClientIP is the address of the connection's peer. Forwarded-for headers
+// are deliberately ignored: any client can set them.
+func ClientIP(r *http.Request) string {
+	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
+		return host
+	}
+	return r.RemoteAddr
+}
 
 // CorrelationHeader carries the request's correlation ID in responses.
 const CorrelationHeader = "X-Correlation-ID"

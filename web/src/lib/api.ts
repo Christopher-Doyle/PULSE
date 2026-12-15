@@ -88,8 +88,12 @@ function qs(params: Record<string, string>): string {
 
 export const api = {
   session: () => request<SessionState>("GET", "/api/v1/auth/session"),
-  setup: (username: string, password: string) =>
-    request<SessionState>("POST", "/api/v1/auth/setup", { username, password }),
+  setup: (username: string, password: string, setupCode: string) =>
+    request<SessionState>("POST", "/api/v1/auth/setup", {
+      username,
+      password,
+      setup_code: setupCode,
+    }),
   login: (username: string, password: string) =>
     request<SessionState>("POST", "/api/v1/auth/login", { username, password }),
   logout: () => request<undefined>("POST", "/api/v1/auth/logout"),
