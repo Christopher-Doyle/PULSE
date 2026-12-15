@@ -27,6 +27,26 @@ for (const vp of VIEWPORTS) {
           path: `test-results/screens/${slug}-${vp.name}-${theme}.png`,
           fullPage: true,
         });
+        // The shell is one viewport tall and scrolls <main> itself, so a
+        // full-page capture stops at the fold. Let the shell grow to show the
+        // rest of a long screen in a second image.
+        const scrolls = await page
+          .locator("main")
+          .evaluate((m) => m.scrollHeight > m.clientHeight + 1);
+        if (scrolls) {
+          // Through the CSSOM: the server's CSP refuses inline <style> tags.
+          type Styled = { style: { setProperty(name: string, value: string): void } };
+          await page
+            .locator(".shell")
+            .evaluate((el: Styled) => el.style.setProperty("height", "auto"));
+          await page
+            .locator("main")
+            .evaluate((el: Styled) => el.style.setProperty("overflow", "visible"));
+          await page.screenshot({
+            path: `test-results/screens/${slug}-${vp.name}-${theme}-full.png`,
+            fullPage: true,
+          });
+        }
       });
     }
   }
