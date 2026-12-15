@@ -27,13 +27,14 @@ export default defineConfig({
     ? undefined
     : {
         // The dashboard must be built first (npm run build) so it is embedded.
-        command: "go run ../cmd/server demo",
+        command: "go run ./cmd/server demo",
+        cwd: "..",
         url: baseURL + "/health/ready",
         timeout: 180_000,
         reuseExistingServer: !process.env.CI,
         env: {
           APP_PORT: "4322",
-          DATA_DIR: "./test-results/e2e-data",
+          DATA_DIR: "./web/test-results/e2e-data",
           LOG_LEVEL: "warn",
         },
       },
