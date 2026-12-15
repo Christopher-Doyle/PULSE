@@ -127,6 +127,11 @@ func TestBatchesAreBoundedAndCarryTheAgentReport(t *testing.T) {
 	if batches[0].Agent.State != api.StatusStarting {
 		t.Fatalf("first reported state = %s; want starting", batches[0].Agent.State)
 	}
+	// In steady state nothing is left behind once a batch is accepted, so
+	// the server must not read a routine flush as buffering.
+	if d := batches[len(batches)-1].Agent.BufferDepth; d != 0 {
+		t.Fatalf("steady-state buffer depth = %d; want 0", d)
+	}
 }
 
 // The acceptance scenario, time-compressed: the server is unreachable for

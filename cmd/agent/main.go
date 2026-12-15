@@ -228,6 +228,6 @@ func status(args []string, stdout io.Writer) error {
 	if err != nil {
 		return fmt.Errorf("the server did not accept this agent: %w", err)
 	}
-	fmt.Fprintf(stdout, "Server check token accepted; sample interval %d s\n", c.SampleIntervalSec)
+	fmt.Fprintf(stdout, "Connection   token accepted; sample interval %d s\n", c.SampleIntervalSec)
 	return nil
 }

@@ -735,8 +735,8 @@ components:
           properties:
             version: { type: string }
             state: { type: string, enum: [starting, healthy, degraded] }
-            buffer_depth: { type: integer, minimum: 0 }
-            dropped_samples: { type: integer, minimum: 0 }
+            buffer_depth: { type: integer, minimum: 0, description: "Samples still queued on the agent once this batch is accepted; above zero the device shows as degraded while it catches up." }
+            dropped_samples: { type: integer, minimum: 0, description: "Samples the agent discarded: oldest dropped when its buffer was full, plus batches the server refused as invalid." }
             send_errors: { type: integer, minimum: 0 }
             started_at: { type: string, format: date-time }
         samples:

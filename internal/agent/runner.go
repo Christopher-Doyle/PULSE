@@ -132,10 +132,12 @@ func (r *Runner) Stats() Stats {
 	return Stats{State: r.state, Buffered: r.buf.Len(), Dropped: r.buf.Dropped(), Rejected: r.rejected, SendErrors: r.sendErrors}
 }
 
-func (r *Runner) report() *api.AgentReport {
+// report describes the agent for a batch carrying sending samples. The
+// buffer depth is what stays queued once this batch is accepted.
+func (r *Runner) report(sending int) *api.AgentReport {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return &api.AgentReport{Version: r.o.Version, State: r.state, BufferDepth: r.buf.Len(),
+	return &api.AgentReport{Version: r.o.Version, State: r.state, BufferDepth: max(0, r.buf.Len()-sending),
 		DroppedSamples: r.buf.Dropped() + r.rejected, SendErrors: r.sendErrors, StartedAt: r.started}
 }
 
@@ -254,7 +256,7 @@ func (r *Runner) deliver(ctx context.Context, b *batch) (bool, error) {
 	}
 	sendCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	_, err := r.send.Send(sendCtx, api.IngestBatch{DeviceID: r.o.DeviceID, BatchID: b.id, Agent: r.report(), Samples: samples})
+	_, err := r.send.Send(sendCtx, api.IngestBatch{DeviceID: r.o.DeviceID, BatchID: b.id, Agent: r.report(len(samples)), Samples: samples})
 	if err == nil {
 		r.buf.Commit(start, len(samples))
 		r.outcome(true, 0)

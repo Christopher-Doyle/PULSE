@@ -47,8 +47,10 @@ type HealthCheckResult struct {
 // AgentReport carries the agent's self-reported state; every accepted batch
 // also counts as a heartbeat.
 type AgentReport struct {
-	Version        string    `json:"version"`
-	State          string    `json:"state"`
+	Version string `json:"version"`
+	State   string `json:"state"`
+	// BufferDepth is the number of samples still queued on the agent once
+	// this batch is accepted; above zero the agent is catching up.
 	BufferDepth    int       `json:"buffer_depth"`
 	DroppedSamples int64     `json:"dropped_samples"`
 	SendErrors     int64     `json:"send_errors"`
