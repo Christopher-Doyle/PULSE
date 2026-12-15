@@ -1,0 +1,190 @@
+import { describe, expect, it, vi } from "vitest";
+import { displayStatus, LiveStore, STALE_AFTER_SEC, type EventSourceLike } from "./live";
+import type { DeviceView, Overview } from "./types";
+
+function device(id: string, label: string, over: Partial<DeviceView> = {}): DeviceView {
+  return {
+    id,
+    label,
+    platform: "linux",
+    status: "healthy",
+    last_seen: "2026-12-22T12:00:00Z",
+    heartbeat_age_sec: 1,
+    liveness_window_sec: 30,
+    sample_interval_sec: 5,
+    synthetic: true,
+    uptime_24h_pct: null,
+    active_alerts: 0,
+    created_at: "2026-12-20T00:00:00Z",
+    agent: null,
+    latest: {
+      "cpu.utilisation": { value: 10, unit: "percent", observed_at: "2026-12-22T12:00:00Z" },
+    },
+    ...over,
+  };
+}
+
+class FakeSource implements EventSourceLike {
+  onopen: ((ev: Event) => void) | null = null;
+  onerror: ((ev: Event) => void) | null = null;
+  readyState = 0;
+  handlers = new Map<string, (ev: MessageEvent) => void>();
+  constructor(public url: string) {}
+  addEventListener(type: string, fn: (ev: MessageEvent) => void) {
+    this.handlers.set(type, fn);
+  }
+  close() {}
+  emit(type: string, payload: unknown, resourceId = "") {
+    const data = JSON.stringify({
+      id: "ep-1",
+      type,
+      occurred_at: "2026-12-22T12:00:05Z",
+      resource_id: resourceId,
+      payload,
+    });
+    this.handlers.get(type)?.({ data } as MessageEvent);
+  }
+}
+
+function setup(overview: Overview) {
+  let now = Date.parse("2026-12-22T12:00:06Z");
+  const sources: FakeSource[] = [];
+  const pending: (() => void)[] = [];
+  const fetchOverview = vi.fn(async () => overview);
+  const store = new LiveStore({
+    fetchOverview,
+    openStream: (url) => {
+      const s = new FakeSource(url);
+      sources.push(s);
+      return s;
+    },
+    now: () => now,
+    schedule: (fn) => pending.push(fn),
+  });
+  const runFrame = () => pending.splice(0).forEach((fn) => fn());
+  return {
+    store,
+    sources,
+    fetchOverview,
+    runFrame,
+    advance: (ms: number) => (now += ms),
+    get now() {
+      return now;
+    },
+  };
+}
+
+const overview: Overview = {
+  devices: [device("b", "beta"), device("a", "alpha")],
+  active_alerts: [],
+  stream_cursor: "ep-7",
+  synthetic: true,
+  generated_at: "2026-12-22T12:00:00Z",
+};
+
+describe("LiveStore", () => {
+  it("opens the stream from the snapshot cursor and sorts devices", async () => {
+    const h = setup(overview);
+    await h.store.start();
+    expect(h.sources[0]?.url).toBe("/api/v1/live?last_event_id=ep-7");
+    expect(h.store.getState().order).toEqual(["a", "b"]);
+    expect(h.store.getState().synthetic).toBe(true);
+  });
+
+  it("applies queued events once per frame", async () => {
+    const h = setup(overview);
+    await h.store.start();
+    const src = h.sources[0]!;
+    src.onopen?.(new Event("open"));
+    let renders = 0;
+    h.store.subscribe(() => renders++);
+    src.emit("samples", {
+      device_id: "a",
+      synthetic: true,
+      samples: [{ metric: "cpu.utilisation", t: "2026-12-22T12:00:05Z", v: 42.5 }],
+    });
+    src.emit("device.status", { device_id: "a", from: "healthy", to: "degraded", synthetic: true });
+    expect(renders).toBe(0);
+    h.runFrame();
+    expect(renders).toBe(1);
+    const a = h.store.getState().devices["a"]!;
+    expect(a.latest["cpu.utilisation"]?.value).toBe(42.5);
+    expect(a.latest["cpu.utilisation"]?.unit).toBe("percent");
+    expect(a.status).toBe("degraded");
+    expect(h.store.getState().spark["a"]?.["cpu.utilisation"]).toHaveLength(1);
+    expect(h.store.getState().beats).toHaveLength(1);
+  });
+
+  it("ignores samples older than the latest value", async () => {
+    const h = setup(overview);
+    await h.store.start();
+    h.sources[0]!.emit("samples", {
+      device_id: "a",
+      synthetic: true,
+      samples: [{ metric: "cpu.utilisation", t: "2026-12-22T11:59:00Z", v: 99 }],
+    });
+    h.runFrame();
+    expect(h.store.getState().devices["a"]!.latest["cpu.utilisation"]?.value).toBe(10);
+  });
+
+  it("refetches the snapshot on resync and on unknown devices", async () => {
+    const h = setup(overview);
+    await h.store.start();
+    h.sources[0]!.emit("resync", { reason: "cursor_expired" });
+    h.runFrame();
+    h.sources[0]!.emit("samples", { device_id: "zzz", synthetic: false, samples: [] });
+    h.runFrame();
+    await Promise.resolve();
+    expect(h.fetchOverview).toHaveBeenCalledTimes(3);
+  });
+
+  it("marks the stream stale only after a sustained disconnect", async () => {
+    const h = setup(overview);
+    await h.store.start();
+    const src = h.sources[0]!;
+    src.onopen?.(new Event("open"));
+    src.onerror?.(new Event("error"));
+    expect(h.store.getState().stream).toBe("reconnecting");
+    h.advance((STALE_AFTER_SEC - 1) * 1000);
+    h.store.tick();
+    expect(h.store.getState().stream).toBe("reconnecting");
+    h.advance(2000);
+    h.store.tick();
+    expect(h.store.getState().stream).toBe("stale");
+    src.onopen?.(new Event("open"));
+    expect(h.store.getState().stream).toBe("live");
+  });
+
+  it("reports load failures", async () => {
+    const store = new LiveStore({
+      fetchOverview: async () => {
+        throw new Error("The server answered 500.");
+      },
+      openStream: () => new FakeSource(""),
+    });
+    await store.start();
+    expect(store.getState().error).toBe("The server answered 500.");
+  });
+});
+
+describe("displayStatus", () => {
+  const now = Date.parse("2026-12-22T12:00:10Z");
+  it("is stale whenever the stream is stale", () => {
+    expect(displayStatus(device("a", "a"), "stale", now)).toBe("stale");
+  });
+  it("goes offline locally once the heartbeat is older than the window", () => {
+    expect(displayStatus(device("a", "a"), "live", now)).toBe("healthy");
+    expect(displayStatus(device("a", "a"), "live", now + 31_000)).toBe("offline");
+  });
+});
+
+describe("LiveStore lifecycle", () => {
+  it("opens one stream when started, stopped and restarted quickly", async () => {
+    const h = setup(overview);
+    const first = h.store.start();
+    h.store.stop();
+    const second = h.store.start();
+    await Promise.all([first, second]);
+    expect(h.sources).toHaveLength(1);
+  });
+});
