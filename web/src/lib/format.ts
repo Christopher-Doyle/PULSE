@@ -86,6 +86,20 @@ export function formatDateTime(iso: string | number | Date): string {
   return dateTimeFmt.format(new Date(iso));
 }
 
+const dateTimeSecFmt = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+});
+
+/** Date and time to the second, for timelines whose steps can share a minute. */
+export function formatDateTimeSec(iso: string | number | Date): string {
+  return dateTimeSecFmt.format(new Date(iso));
+}
+
 /** Duration such as "90 s" → "1 m 30 s", used in alert rule sentences. */
 export function formatDuration(seconds: number): string {
   if (seconds < 60) return `${seconds} s`;
