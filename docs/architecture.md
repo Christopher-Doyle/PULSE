@@ -67,8 +67,8 @@ how often it samples and which allowlisted URLs it checks, nothing more.
 | --- | --- |
 | `config` | Reads `APP_*`, `DATA_DIR`, retention and quota settings from the environment or `.env`. Refuses to listen on a non-loopback address without TLS. |
 | `server`, `httpx` | Routes, middleware and JSON handling. Request order: correlation ID → Host allowlist → security headers → Origin check → route → session and CSRF (`authed`). |
-| `auth` | Owner setup and login (Argon2id), sessions (random 256-bit IDs, stored hashed), CSRF tokens, login rate limiting, read-only demo sessions. |
-| `ingest` | Agent registration (single-use registration tokens), bearer-token authentication, batch validation against the metric allowlist, per-device rate limits, the disk quota gate, and idempotent storage. Observers (alerts, liveness) see each accepted batch. |
+| `auth` | Owner setup with a one-time setup code and login (Argon2id), sessions (random 256-bit IDs, stored hashed, seven-day maximum), CSRF tokens, per-address rate limits on setup, login and demo sessions, read-only demo sessions. |
+| `ingest` | Agent registration (single-use registration tokens; re-registration only with a token bound to the device), bearer-token authentication, batch validation against the metric allowlist, per-device rate limits, the disk quota gate, and idempotent storage. Observers (alerts, liveness) see each accepted batch. |
 | `store` | SQLite access: one writer connection and a small pool of read-only connections, WAL journal, embedded migrations. |
 | `alerts` | Threshold rules evaluated as a pure state machine per (rule, device): pending → firing → resolved, with a clear threshold (hysteresis), a clear duration and a cooldown. Replayed or out-of-order samples cannot move it twice. |
 | `liveness`, `stream` | Device status (starting, healthy, degraded, offline). A device is offline after 3 × sample period + 15 s without data. The SSE hub fans events out to dashboards. |
@@ -145,9 +145,9 @@ because the owner raised the quota.
 
 | Boundary | Threat | Control |
 | --- | --- | --- |
-| Browser → server | Any website the owner visits can send requests to `127.0.0.1`. | Host allowlist (DNS rebinding); Origin check on mutations; no CORS; `SameSite=Strict` session cookie; CSRF token; login rate limit. |
+| Browser → server | Any website the owner visits can send requests to `127.0.0.1`. | Host allowlist (DNS rebinding); Origin check on mutations; no CORS; `SameSite=Strict` session cookie; CSRF token; JSON-only bodies; per-address rate limits. First-run setup needs the code from the data directory. |
 | Agent → server | A stolen or forged agent token; hostile batches. | Tokens are 256-bit random values; only their hashes are stored and comparisons are constant-time. Each token is scoped to one device. Strict validation, size caps, rate limits, quota. |
-| Server → agent | A compromised dashboard steering agents. | Agents accept only a sample period and check targets, and probe only URLs on their own allowlist. |
+| Server → agent | A compromised dashboard steering agents. | Agents accept only a sample period and check targets, probe only URLs on their own allowlist, and reach local addresses only for URLs the allowlist marks `local`. |
 | Agent → network | Service checks used for SSRF. | Allowlist, connect-time address checks, no proxy, redirects only to allowlisted URLs, timeout, capped body, no credentials. |
 | Server → disk | Unbounded growth. | Retention purge, disk quota gate. |
 
