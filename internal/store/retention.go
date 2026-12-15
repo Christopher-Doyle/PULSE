@@ -28,6 +28,11 @@ type PurgeStats struct {
 	Other        int64
 }
 
+// Total is the number of rows removed across all tables.
+func (p PurgeStats) Total() int64 {
+	return p.Samples + p.MinuteRollup + p.HourRollup + p.HealthChecks + p.Alerts + p.Other
+}
+
 // purgeChunk bounds each delete so the writer lock is held briefly.
 const purgeChunk = 5000
 
