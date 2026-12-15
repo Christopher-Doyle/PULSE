@@ -22,6 +22,10 @@ fleet of six devices.
 - The scenario is scheduled on wall-clock time: a laptop that goes offline
   for 6 minutes of every 30, a build runner with recurring CPU spikes that
   fire and clear an alert, a NAS volume filling slowly, and so on.
+- The demo database is opened with `synchronous=OFF` (no fsync), which makes
+  seeding a month of history take seconds. Losing it in a crash costs nothing,
+  since it is reseeded on the next start; real databases use
+  `synchronous=NORMAL` with the write-ahead log.
 - Every visitor gets a read-only demo session; all mutations return 403.
   Devices, exports and the dashboard are labelled SYNTHETIC.
 
