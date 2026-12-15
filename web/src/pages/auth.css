@@ -1,0 +1,42 @@
+.auth {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--s-2);
+}
+
+.auth-panel {
+  display: grid;
+  gap: var(--s-2);
+  width: min(400px, 100%);
+  padding: var(--s-4) var(--s-3);
+}
+
+.auth-panel > p {
+  max-width: 48ch;
+}
+
+.auth-mark {
+  height: auto;
+  margin-bottom: var(--s-1);
+}
+
+.auth-mark circle {
+  fill: var(--accent);
+}
+
+.field-hint {
+  font-size: var(--text-xs);
+}
+
+.auth-submit {
+  justify-content: center;
+  height: 40px;
+  margin-top: var(--s-1);
+}
+
+.splash {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
