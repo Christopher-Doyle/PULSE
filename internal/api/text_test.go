@@ -15,9 +15,9 @@ func TestPrintable(t *testing.T) {
 		{"01234567890", 10, false},
 		{"tab\there", 64, false},
 		{"bell\a", 64, false},
-		{"evil‮gnp.exe", 64, false}, // right-to-left override
-		{"zero​width", 64, false},
-		{"isolate⁦x⁩", 64, false},
+		{"evil\u202Egnp.exe", 64, false}, // right-to-left override
+		{"zero\u200Bwidth", 64, false},
+		{"isolate\u2066x\u2069", 64, false},
 		{"bad \xff utf8", 64, false},
 	}
 	for _, c := range cases {
