@@ -1,0 +1,34 @@
+.no-signal {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-1);
+  max-width: 60ch;
+  padding: var(--s-4) var(--s-3);
+}
+
+.no-signal-art {
+  height: auto;
+  margin-bottom: var(--s-2);
+}
+
+.no-signal-art circle {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+
+.no-signal-art circle.flat {
+  fill: var(--muted);
+  opacity: 0.6;
+}
+
+.no-signal-text {
+  color: var(--muted);
+}
+
+.no-signal-text p + p {
+  margin-top: var(--s-1);
+}
+
+.no-signal-action {
+  margin-top: var(--s-1);
+}
