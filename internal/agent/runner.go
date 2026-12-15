@@ -126,6 +126,7 @@ type Runner struct {
 	checkSeq   int64
 	cfgVersion string // of the settings last applied
 	cfgStale   bool   // the server reported a different version
+	skewed     bool   // the last clock comparison was out of tolerance
 }
 
 // NewRunner returns a runner; call Run to start it.
@@ -345,6 +346,11 @@ func (r *Runner) deliver(ctx context.Context, b *batch) (bool, error) {
 			attrs = append(attrs, "first_problem", he.Fields[0].Field+" "+he.Fields[0].Message)
 		}
 		r.o.Log.Warn("the server refused a batch as invalid; it was dropped", attrs...)
+		// A wrong clock is the usual cause of a whole batch being refused:
+		// read the server's settings (and clock) again before the next one.
+		r.mu.Lock()
+		r.cfgStale = true
+		r.mu.Unlock()
 		return true, nil
 	}
 	r.outcome(false, 0)
@@ -362,10 +368,21 @@ func (r *Runner) applyConfig(ctx context.Context) {
 		return
 	}
 	if !cfg.ServerTime.IsZero() {
-		if skew := cfg.ServerTime.Sub(r.o.Now()); skew > 30*time.Second || skew < -30*time.Second {
-			r.o.Log.Warn("this computer's clock differs from the server's; samples more than 2 minutes ahead are refused",
-				"difference", skew.Round(time.Second))
+		// Warn when the clocks drift apart and when they agree again, not
+		// on every read.
+		ahead := r.o.Now().Sub(cfg.ServerTime)
+		skewed := ahead > clockTolerance || ahead < -clockTolerance
+		switch {
+		case skewed && !r.skewed && ahead > 0:
+			r.o.Log.Warn("this computer's clock is ahead of the server's; samples more than 2 minutes ahead are refused. Correct the clock on this computer or the server",
+				"ahead_by", ahead.Round(time.Second))
+		case skewed && !r.skewed:
+			r.o.Log.Warn("this computer's clock is behind the server's; the dashboard will show this device's samples as late or stale. Correct the clock on this computer or the server",
+				"behind_by", (-ahead).Round(time.Second))
+		case !skewed && r.skewed:
+			r.o.Log.Info("this computer's clock agrees with the server's again")
 		}
+		r.skewed = skewed
 	}
 	r.mu.Lock()
 	r.targets = cfg.Targets
@@ -379,6 +396,11 @@ func (r *Runner) applyConfig(ctx context.Context) {
 		r.interval <- time.Duration(s) * time.Second
 	}
 }
+
+// clockTolerance is how far the agent's clock may differ from the server's
+// before the agent warns. The server refuses samples more than
+// api.MaxFutureSkew ahead.
+const clockTolerance = 30 * time.Second
 
 func (r *Runner) sendLoop(ctx context.Context) {
 	b := newBatch()

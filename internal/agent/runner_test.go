@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -248,6 +249,84 @@ func TestARejectedBatchIsDroppedAndDoesNotBlockTheQueue(t *testing.T) {
 	}
 	if _, b := sender.delivered(); len(b) == 0 || b[len(b)-1].Agent.DroppedSamples != st.Rejected {
 		t.Fatalf("the report must count rejected samples as dropped")
+	}
+}
+
+// logLines collects log output for assertions.
+type logLines struct {
+	mu  sync.Mutex
+	buf strings.Builder
+}
+
+func (l *logLines) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.buf.Write(p)
+}
+
+func (l *logLines) count(s string) int {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return strings.Count(l.buf.String(), s)
+}
+
+// A clock ten minutes fast: the server refuses every batch. The agent says
+// why once, at start, re-reads the server clock after the refusals rather
+// than waiting for the periodic refresh, and does not repeat the warning.
+func TestAFastClockIsReportedOnceAndRecheckedAfterARefusal(t *testing.T) {
+	sampler := &fakeSampler{perTick: 2}
+	sender := &fakeSender{fail: func(int, api.IngestBatch) error {
+		return &HTTPError{Status: 422, Fields: []api.FieldError{{Field: "samples[0].observed_at", Message: "is more than 2m0s in the future"}}}
+	}}
+	logs := &logLines{}
+	o := fastOptions()
+	o.Now = func() time.Time { return time.Now().Add(10 * time.Minute) }
+	o.ConfigRetry = 20 * time.Millisecond
+	o.Log = slog.New(slog.NewTextHandler(logs, nil))
+	r := NewRunner(sender, sampler, o)
+	runFor(t, r, 300*time.Millisecond)
+
+	if n := logs.count("clock is ahead of the server"); n != 1 {
+		t.Fatalf("clock warning logged %d times; want once:\n%s", n, logs.buf.String())
+	}
+	sender.mu.Lock()
+	configs := sender.configs
+	sender.mu.Unlock()
+	if configs < 3 {
+		t.Fatalf("settings read %d times; a refused batch must trigger a re-read", configs)
+	}
+	if st := r.Stats(); st.Rejected == 0 {
+		t.Fatalf("stats = %+v", st)
+	}
+}
+
+func TestASlowClockIsReportedAndItsRecoveryNoted(t *testing.T) {
+	sampler := &fakeSampler{perTick: 1}
+	sender := &fakeSender{}
+	logs := &logLines{}
+	var mu sync.Mutex
+	offset := -5 * time.Minute
+	o := fastOptions()
+	o.Now = func() time.Time {
+		mu.Lock()
+		defer mu.Unlock()
+		return time.Now().Add(offset)
+	}
+	o.Log = slog.New(slog.NewTextHandler(logs, nil))
+	o.ConfigEvery = 30 * time.Millisecond
+	r := NewRunner(sender, sampler, o)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { _ = r.Run(ctx); close(done) }()
+	waitFor(t, "the behind warning", func() bool { return logs.count("clock is behind the server") == 1 })
+	mu.Lock()
+	offset = 0
+	mu.Unlock()
+	waitFor(t, "the recovery note", func() bool { return logs.count("agrees with the server's again") == 1 })
+	cancel()
+	<-done
+	if n := logs.count("clock is behind the server"); n != 1 {
+		t.Fatalf("behind warning logged %d times; want once", n)
 	}
 }
 
