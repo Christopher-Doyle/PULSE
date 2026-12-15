@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"github.com/Christopher-Doyle/PULSE/internal/alerts"
 	"github.com/Christopher-Doyle/PULSE/internal/ids"
 	"io"
@@ -38,6 +39,7 @@ type harness struct {
 	cookie *http.Cookie
 	csrf   string
 	host   string
+	server *Server
 }
 
 func newHarness(t *testing.T, demo bool) *harness {
@@ -79,6 +81,7 @@ func newHarness(t *testing.T, demo bool) *harness {
 		Now:    clock, Hosts: hosts, Origins: AllowedOrigins(hosts, false, nil), Demo: demo, Alerts: al})
 	ts.Config.Handler = s.Handler()
 	h.srv = ts
+	h.server = s
 	return h
 }
 
@@ -186,6 +189,42 @@ func TestHealthEndpoints(t *testing.T) {
 	if body["status"] != "ready" || body["version"] == nil || body["commit"] == nil {
 		t.Fatalf("ready = %v", body)
 	}
+}
+
+// Readiness turns 503 when housekeeping fails or stalls, or the database is
+// unavailable, and says which; liveness stays 200 throughout.
+func TestReadinessReportsFailures(t *testing.T) {
+	h := newHarness(t, false)
+	ready := func(want int) map[string]any {
+		t.Helper()
+		r := h.do("GET", "/health/ready", nil, nil)
+		expect(t, r, want)
+		body := decodeBody[map[string]any](t, r)
+		checks, _ := body["checks"].(map[string]any)
+		return checks
+	}
+	if c := ready(200); c["rollup_worker"] != "starting" || c["database"] != "ok" {
+		t.Fatalf("before the first rollup: %v", c)
+	}
+	h.server.RecordRollup(*h.now, errors.New("disk I/O error"))
+	if c := ready(503); c["rollup_worker"] != "failing" {
+		t.Fatalf("failing worker: %v", c)
+	}
+	h.server.RecordRollup(*h.now, nil)
+	if c := ready(200); c["rollup_worker"] != "ok" {
+		t.Fatalf("recovered worker: %v", c)
+	}
+	*h.now = h.now.Add(rollupStaleAfter + time.Minute)
+	if c := ready(503); c["rollup_worker"] != "stalled" {
+		t.Fatalf("stalled worker: %v", c)
+	}
+	h.server.RecordRollup(*h.now, nil)
+	ready(200)
+	h.st.Close()
+	if c := ready(503); c["database"] != "unavailable" {
+		t.Fatalf("closed database: %v", c)
+	}
+	expect(t, h.do("GET", "/health", nil, nil), 200)
 }
 
 func TestHostHeaderNotAllowlistedRejected(t *testing.T) {
