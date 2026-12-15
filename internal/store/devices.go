@@ -137,18 +137,6 @@ func (s *Store) SetDeviceStatus(ctx context.Context, id, status string) error {
 	return err
 }
 
-// RotateDeviceToken replaces a device's token hash (re-registration).
-func (s *Store) RotateDeviceToken(ctx context.Context, id, hash string) error {
-	res, err := s.w.ExecContext(ctx, `UPDATE device SET token_hash = ?, updated_at = ? WHERE id = ?`, hash, ms(s.now()), id)
-	if err != nil {
-		return err
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		return ErrNotFound
-	}
-	return nil
-}
-
 // GetAgentStatus returns the last agent self-report, or ErrNotFound.
 func (s *Store) GetAgentStatus(ctx context.Context, deviceID string) (AgentStatus, error) {
 	var a AgentStatus
@@ -210,6 +198,32 @@ func (s *Store) ListRegistrationTokens(ctx context.Context) ([]RegistrationToken
 // ErrTokenInvalid covers unknown, expired and already-used registration
 // tokens alike, so callers cannot probe which case applied.
 var ErrTokenInvalid = errors.New("store: registration token invalid")
+
+// ReplaceDeviceToken consumes a registration token and rotates an existing
+// device's agent token in one transaction (re-registration keeps history).
+func (s *Store) ReplaceDeviceToken(ctx context.Context, regTokenHash, deviceID, newTokenHash string) error {
+	now := s.now()
+	return s.withTx(ctx, func(tx *sql.Tx) error {
+		var exists int
+		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM device WHERE id = ? AND synthetic = 0`, deviceID).Scan(&exists); err != nil {
+			return err
+		}
+		if exists == 0 {
+			// Do not consume the token for a device that cannot be rotated.
+			return ErrTokenInvalid
+		}
+		res, err := tx.ExecContext(ctx, `UPDATE registration_token SET used_at = ?, device_id = ?
+			WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?`, ms(now), deviceID, regTokenHash, ms(now))
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n != 1 {
+			return ErrTokenInvalid
+		}
+		_, err = tx.ExecContext(ctx, `UPDATE device SET token_hash = ?, updated_at = ? WHERE id = ?`, newTokenHash, ms(now), deviceID)
+		return err
+	})
+}
 
 // RegisterDevice atomically consumes a registration token and creates the
 // device. The token is marked used in the same transaction, so it can never

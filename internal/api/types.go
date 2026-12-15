@@ -76,6 +76,9 @@ type RegisterRequest struct {
 	Label             string `json:"label"`
 	Platform          string `json:"platform"`
 	AgentVersion      string `json:"agent_version"`
+	// ReplaceDeviceID rotates the token of an existing device instead of
+	// creating a new one, keeping its history.
+	ReplaceDeviceID string `json:"replace_device_id,omitempty"`
 }
 
 // RegisterResponse is returned once; the agent token is never shown again.
