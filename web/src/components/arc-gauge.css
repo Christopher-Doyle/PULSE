@@ -1,0 +1,104 @@
+@property --gauge-deg {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.gauge {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  margin: 0;
+  padding: var(--s-2) var(--s-1);
+  border-radius: var(--r-panel);
+}
+
+.gauge-dial {
+  position: relative;
+  width: var(--dial, 168px);
+  height: var(--dial, 168px);
+  /* Moves only when a new sample changes the value. */
+  transition: --gauge-deg var(--dur) var(--ease);
+}
+
+/* The ring: a radial mask cut to the 270° sweep with a conic mask. */
+.gauge-track,
+.gauge-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  --ring: radial-gradient(
+    closest-side,
+    transparent calc(100% - 14px),
+    black calc(100% - 13px),
+    black calc(100% - 1px),
+    transparent
+  );
+}
+
+.gauge-track {
+  background: var(--panel-sunk);
+  mask: var(--ring), conic-gradient(from 225deg, black 270deg, transparent 0);
+  mask-composite: intersect;
+}
+
+.gauge-fill {
+  background: conic-gradient(
+    in oklch from 225deg,
+    var(--success) 0deg,
+    var(--success) 120deg,
+    var(--warning) 190deg,
+    var(--danger) 250deg,
+    var(--danger) 270deg,
+    var(--danger) 360deg
+  );
+  mask: var(--ring), conic-gradient(from 225deg, black var(--gauge-deg), transparent 0);
+  mask-composite: intersect;
+}
+
+.gauge[data-empty="true"] .gauge-fill,
+.gauge.hatched .gauge-fill {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.gauge-marks {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.gauge-tick {
+  stroke: var(--hairline-strong);
+  stroke-width: 1.5;
+}
+
+.gauge-threshold {
+  stroke: var(--fg);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.gauge-readout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: var(--text-xl);
+  font-weight: 500;
+}
+
+.gauge figcaption {
+  /* Sits in the open quarter at the bottom of the dial. */
+  margin-top: calc(var(--dial, 168px) * -0.16);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.gauge-detail {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
