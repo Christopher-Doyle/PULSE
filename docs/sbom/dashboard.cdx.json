@@ -3,9 +3,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
   "version": 1,
-  "serialNumber": "urn:uuid:ccd933a3-700d-417e-ad9b-820f26f0163b",
+  "serialNumber": "urn:uuid:0b524966-a175-4527-a1e1-484e0301b76b",
   "metadata": {
-    "timestamp": "2026-12-15T18:52:06.684Z",
+    "timestamp": "2026-12-15T20:26:53.238Z",
     "tools": {
       "components": [
         {
@@ -98,8 +98,8 @@
     "component": {
       "type": "application",
       "name": "pulse-web",
-      "version": "0.0.0",
-      "bom-ref": "pulse-web@0.0.0",
+      "version": "1.0.0",
+      "bom-ref": "pulse-web@1.0.0",
       "licenses": [
         {
           "license": {
@@ -108,7 +108,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/pulse-web@0.0.0",
+      "purl": "pkg:npm/pulse-web@1.0.0",
       "properties": [
         {
           "name": "cdx:npm:package:private",
@@ -127,7 +127,7 @@
       "name": "ibm-plex-sans-condensed",
       "group": "@fontsource",
       "version": "5.3.1",
-      "bom-ref": "pulse-web@0.0.0|@fontsource/ibm-plex-sans-condensed@5.3.1",
+      "bom-ref": "pulse-web@1.0.0|@fontsource/ibm-plex-sans-condensed@5.3.1",
       "author": "Google Inc.",
       "description": "Self-host the IBM Plex Sans Condensed font in a neatly bundled NPM package.",
       "licenses": [
@@ -173,7 +173,7 @@
       "name": "jetbrains-mono",
       "group": "@fontsource",
       "version": "5.3.1",
-      "bom-ref": "pulse-web@0.0.0|@fontsource/jetbrains-mono@5.3.1",
+      "bom-ref": "pulse-web@1.0.0|@fontsource/jetbrains-mono@5.3.1",
       "author": "Google Inc.",
       "description": "Self-host the JetBrains Mono font in a neatly bundled NPM package.",
       "licenses": [
@@ -219,7 +219,7 @@
       "name": "react-dialog",
       "group": "@radix-ui",
       "version": "1.3.4",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-dialog@1.3.4",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-dialog@1.3.4",
       "licenses": [
         {
           "license": {
@@ -263,7 +263,7 @@
       "name": "react-dropdown-menu",
       "group": "@radix-ui",
       "version": "2.2.4",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-dropdown-menu@2.2.4",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-dropdown-menu@2.2.4",
       "licenses": [
         {
           "license": {
@@ -307,7 +307,7 @@
       "name": "react-popover",
       "group": "@radix-ui",
       "version": "1.3.4",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-popover@1.3.4",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-popover@1.3.4",
       "licenses": [
         {
           "license": {
@@ -351,7 +351,7 @@
       "name": "react-tooltip",
       "group": "@radix-ui",
       "version": "1.4.4",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-tooltip@1.4.4",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-tooltip@1.4.4",
       "licenses": [
         {
           "license": {
@@ -395,7 +395,7 @@
       "name": "icons-react",
       "group": "@tabler",
       "version": "3.59.0",
-      "bom-ref": "pulse-web@0.0.0|@tabler/icons-react@3.59.0",
+      "bom-ref": "pulse-web@1.0.0|@tabler/icons-react@3.59.0",
       "author": "codecalm",
       "description": "A set of free MIT-licensed high-quality SVG icons for you to use in your web projects.",
       "licenses": [
@@ -440,7 +440,7 @@
       "type": "library",
       "name": "react-dom",
       "version": "19.3.1",
-      "bom-ref": "pulse-web@0.0.0|react-dom@19.3.1",
+      "bom-ref": "pulse-web@1.0.0|react-dom@19.3.1",
       "description": "React package for working with the DOM.",
       "licenses": [
         {
@@ -484,7 +484,7 @@
       "type": "library",
       "name": "react-router",
       "version": "8.5.4",
-      "bom-ref": "pulse-web@0.0.0|react-router@8.5.4",
+      "bom-ref": "pulse-web@1.0.0|react-router@8.5.4",
       "author": "Remix Software",
       "description": "Declarative routing for React",
       "licenses": [
@@ -533,7 +533,7 @@
       "type": "library",
       "name": "react",
       "version": "19.3.1",
-      "bom-ref": "pulse-web@0.0.0|react@19.3.1",
+      "bom-ref": "pulse-web@1.0.0|react@19.3.1",
       "description": "React is a JavaScript library for building user interfaces.",
       "licenses": [
         {
@@ -581,7 +581,7 @@
       "type": "library",
       "name": "recharts",
       "version": "3.11.3",
-      "bom-ref": "pulse-web@0.0.0|recharts@3.11.3",
+      "bom-ref": "pulse-web@1.0.0|recharts@3.11.3",
       "author": "recharts group",
       "description": "React charts",
       "licenses": [
@@ -631,7 +631,7 @@
       "name": "react-compose-refs",
       "group": "@radix-ui",
       "version": "1.1.7",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
       "licenses": [
         {
           "license": {
@@ -675,7 +675,7 @@
       "name": "react-context",
       "group": "@radix-ui",
       "version": "1.3.2",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-context@1.3.2",
       "licenses": [
         {
           "license": {
@@ -719,7 +719,7 @@
       "name": "react-dismissable-layer",
       "group": "@radix-ui",
       "version": "1.2.4",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-dismissable-layer@1.2.4",
       "licenses": [
         {
           "license": {
@@ -763,7 +763,7 @@
       "name": "react-focus-guards",
       "group": "@radix-ui",
       "version": "1.2.2",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-focus-guards@1.2.2",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-focus-guards@1.2.2",
       "licenses": [
         {
           "license": {
@@ -807,7 +807,7 @@
       "name": "react-focus-scope",
       "group": "@radix-ui",
       "version": "1.3.4",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-focus-scope@1.3.4",
       "licenses": [
         {
           "license": {
@@ -851,7 +851,7 @@
       "name": "react-id",
       "group": "@radix-ui",
       "version": "1.1.6",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-id@1.1.6",
       "licenses": [
         {
           "license": {
@@ -895,7 +895,7 @@
       "name": "react-portal",
       "group": "@radix-ui",
       "version": "1.2.3",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-portal@1.2.3",
       "licenses": [
         {
           "license": {
@@ -939,7 +939,7 @@
       "name": "react-presence",
       "group": "@radix-ui",
       "version": "1.1.13",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-presence@1.1.13",
       "licenses": [
         {
           "license": {
@@ -983,7 +983,7 @@
       "name": "react-primitive",
       "group": "@radix-ui",
       "version": "2.2.3",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
       "licenses": [
         {
           "license": {
@@ -1027,7 +1027,7 @@
       "name": "react-slot",
       "group": "@radix-ui",
       "version": "1.5.3",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-slot@1.5.3",
       "licenses": [
         {
           "license": {
@@ -1071,7 +1071,7 @@
       "name": "react-use-controllable-state",
       "group": "@radix-ui",
       "version": "1.3.3",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-use-controllable-state@1.3.3",
       "licenses": [
         {
           "license": {
@@ -1115,7 +1115,7 @@
       "name": "react-use-layout-effect",
       "group": "@radix-ui",
       "version": "1.1.6",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
       "licenses": [
         {
           "license": {
@@ -1159,7 +1159,7 @@
       "name": "utils",
       "group": "@radix-ui",
       "version": "0.0.5",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
       "licenses": [
         {
           "license": {
@@ -1203,7 +1203,7 @@
       "name": "react-dom",
       "group": "@types",
       "version": "19.3.0",
-      "bom-ref": "pulse-web@0.0.0|@types/react-dom@19.3.0",
+      "bom-ref": "pulse-web@1.0.0|@types/react-dom@19.3.0",
       "description": "TypeScript definitions for react-dom",
       "licenses": [
         {
@@ -1248,7 +1248,7 @@
       "name": "react",
       "group": "@types",
       "version": "19.3.4",
-      "bom-ref": "pulse-web@0.0.0|@types/react@19.3.4",
+      "bom-ref": "pulse-web@1.0.0|@types/react@19.3.4",
       "description": "TypeScript definitions for react",
       "licenses": [
         {
@@ -1292,7 +1292,7 @@
       "type": "library",
       "name": "react-remove-scroll",
       "version": "2.7.2",
-      "bom-ref": "pulse-web@0.0.0|react-remove-scroll@2.7.2",
+      "bom-ref": "pulse-web@1.0.0|react-remove-scroll@2.7.2",
       "author": "Anton Korzunov",
       "description": "Disables scroll outside of `children` node.",
       "licenses": [
@@ -1342,7 +1342,7 @@
       "name": "react-menu",
       "group": "@radix-ui",
       "version": "2.2.4",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-menu@2.2.4",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-menu@2.2.4",
       "licenses": [
         {
           "license": {
@@ -1386,7 +1386,7 @@
       "name": "react-popper",
       "group": "@radix-ui",
       "version": "1.4.3",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-popper@1.4.3",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-popper@1.4.3",
       "licenses": [
         {
           "license": {
@@ -1430,7 +1430,7 @@
       "name": "react-visually-hidden",
       "group": "@radix-ui",
       "version": "1.2.16",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-visually-hidden@1.2.16",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-visually-hidden@1.2.16",
       "licenses": [
         {
           "license": {
@@ -1474,7 +1474,7 @@
       "name": "icons",
       "group": "@tabler",
       "version": "3.59.0",
-      "bom-ref": "pulse-web@0.0.0|@tabler/icons@3.59.0",
+      "bom-ref": "pulse-web@1.0.0|@tabler/icons@3.59.0",
       "author": "codecalm",
       "description": "A set of free MIT-licensed high-quality SVG icons for you to use in your web projects.",
       "licenses": [
@@ -1519,7 +1519,7 @@
       "type": "library",
       "name": "scheduler",
       "version": "0.28.0",
-      "bom-ref": "pulse-web@0.0.0|scheduler@0.28.0",
+      "bom-ref": "pulse-web@1.0.0|scheduler@0.28.0",
       "description": "Cooperative scheduler for the browser environment.",
       "licenses": [
         {
@@ -1564,7 +1564,7 @@
       "name": "route-pattern",
       "group": "@remix-run",
       "version": "0.22.1",
-      "bom-ref": "pulse-web@0.0.0|@remix-run/route-pattern@0.22.1",
+      "bom-ref": "pulse-web@1.0.0|@remix-run/route-pattern@0.22.1",
       "description": "Match and generate URLs with strong typing",
       "licenses": [
         {
@@ -1608,7 +1608,7 @@
       "type": "library",
       "name": "cookie-es",
       "version": "3.1.1",
-      "bom-ref": "pulse-web@0.0.0|cookie-es@3.1.1",
+      "bom-ref": "pulse-web@1.0.0|cookie-es@3.1.1",
       "licenses": [
         {
           "license": {
@@ -1652,7 +1652,7 @@
       "name": "toolkit",
       "group": "@reduxjs",
       "version": "2.16.0",
-      "bom-ref": "pulse-web@0.0.0|@reduxjs/toolkit@2.16.0",
+      "bom-ref": "pulse-web@1.0.0|@reduxjs/toolkit@2.16.0",
       "author": "Mark Erikson",
       "description": "The official, opinionated, batteries-included toolset for efficient Redux development",
       "licenses": [
@@ -1697,7 +1697,7 @@
       "type": "library",
       "name": "decimal.js-light",
       "version": "2.5.1",
-      "bom-ref": "pulse-web@0.0.0|decimal.js-light@2.5.1",
+      "bom-ref": "pulse-web@1.0.0|decimal.js-light@2.5.1",
       "author": "Michael Mclaughlin",
       "description": "An arbitrary-precision Decimal type for JavaScript.",
       "licenses": [
@@ -1742,7 +1742,7 @@
       "type": "library",
       "name": "es-toolkit",
       "version": "1.54.0",
-      "bom-ref": "pulse-web@0.0.0|es-toolkit@1.54.0",
+      "bom-ref": "pulse-web@1.0.0|es-toolkit@1.54.0",
       "description": "A state-of-the-art, high-performance JavaScript utility library with a small bundle size and strong type annotations.",
       "licenses": [
         {
@@ -1786,7 +1786,7 @@
       "type": "library",
       "name": "eventemitter3",
       "version": "5.0.4",
-      "bom-ref": "pulse-web@0.0.0|eventemitter3@5.0.4",
+      "bom-ref": "pulse-web@1.0.0|eventemitter3@5.0.4",
       "author": "Arnout Kazemier",
       "description": "EventEmitter3 focuses on performance while maintaining a Node.js AND browser compatible interface.",
       "licenses": [
@@ -1831,7 +1831,7 @@
       "type": "library",
       "name": "immer",
       "version": "11.2.14",
-      "bom-ref": "pulse-web@0.0.0|immer@11.2.14",
+      "bom-ref": "pulse-web@1.0.0|immer@11.2.14",
       "author": "Michel Weststrate",
       "description": "Create your next immutable state by mutating the current one",
       "licenses": [
@@ -1876,7 +1876,7 @@
       "type": "library",
       "name": "react-is",
       "version": "19.3.1",
-      "bom-ref": "pulse-web@0.0.0|react-is@19.3.1",
+      "bom-ref": "pulse-web@1.0.0|react-is@19.3.1",
       "description": "Brand checking of React Elements.",
       "licenses": [
         {
@@ -1920,7 +1920,7 @@
       "type": "library",
       "name": "react-redux",
       "version": "9.3.1",
-      "bom-ref": "pulse-web@0.0.0|react-redux@9.3.1",
+      "bom-ref": "pulse-web@1.0.0|react-redux@9.3.1",
       "author": "Dan Abramov",
       "description": "Official React bindings for Redux",
       "licenses": [
@@ -1965,7 +1965,7 @@
       "type": "library",
       "name": "reselect",
       "version": "5.2.0",
-      "bom-ref": "pulse-web@0.0.0|reselect@5.2.0",
+      "bom-ref": "pulse-web@1.0.0|reselect@5.2.0",
       "description": "Selectors for Redux.",
       "licenses": [
         {
@@ -2009,7 +2009,7 @@
       "type": "library",
       "name": "tiny-invariant",
       "version": "1.3.3",
-      "bom-ref": "pulse-web@0.0.0|tiny-invariant@1.3.3",
+      "bom-ref": "pulse-web@1.0.0|tiny-invariant@1.3.3",
       "author": "Alex Reardon",
       "description": "A tiny invariant function",
       "licenses": [
@@ -2054,7 +2054,7 @@
       "type": "library",
       "name": "use-sync-external-store",
       "version": "1.7.0",
-      "bom-ref": "pulse-web@0.0.0|use-sync-external-store@1.7.0",
+      "bom-ref": "pulse-web@1.0.0|use-sync-external-store@1.7.0",
       "description": "Backwards compatible shim for React's useSyncExternalStore. Works with any React that supports hooks.",
       "licenses": [
         {
@@ -2098,7 +2098,7 @@
       "type": "library",
       "name": "victory-vendor",
       "version": "38.2.0",
-      "bom-ref": "pulse-web@0.0.0|victory-vendor@38.2.0",
+      "bom-ref": "pulse-web@1.0.0|victory-vendor@38.2.0",
       "author": "Formidable",
       "description": "Vendored dependencies for Victory",
       "licenses": [
@@ -2142,7 +2142,7 @@
       "name": "react-use-callback-ref",
       "group": "@radix-ui",
       "version": "1.1.7",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-use-callback-ref@1.1.7",
       "licenses": [
         {
           "license": {
@@ -2186,7 +2186,7 @@
       "name": "react-use-effect-event",
       "group": "@radix-ui",
       "version": "0.0.7",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-effect-event@0.0.7",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-use-effect-event@0.0.7",
       "licenses": [
         {
           "license": {
@@ -2229,7 +2229,7 @@
       "type": "library",
       "name": "csstype",
       "version": "3.2.4",
-      "bom-ref": "pulse-web@0.0.0|csstype@3.2.4",
+      "bom-ref": "pulse-web@1.0.0|csstype@3.2.4",
       "author": "Fredrik Nicol",
       "description": "Strict TypeScript and Flow types for style based on MDN data",
       "licenses": [
@@ -2274,7 +2274,7 @@
       "type": "library",
       "name": "react-remove-scroll-bar",
       "version": "2.3.9",
-      "bom-ref": "pulse-web@0.0.0|react-remove-scroll-bar@2.3.9",
+      "bom-ref": "pulse-web@1.0.0|react-remove-scroll-bar@2.3.9",
       "author": "Anton Korzunov",
       "description": "Removes body scroll without content _shake_",
       "licenses": [
@@ -2323,7 +2323,7 @@
       "type": "library",
       "name": "react-style-singleton",
       "version": "2.2.3",
-      "bom-ref": "pulse-web@0.0.0|react-style-singleton@2.2.3",
+      "bom-ref": "pulse-web@1.0.0|react-style-singleton@2.2.3",
       "author": "Anton Korzunov",
       "description": "Just create a single stylesheet...",
       "licenses": [
@@ -2372,7 +2372,7 @@
       "type": "library",
       "name": "tslib",
       "version": "2.9.1",
-      "bom-ref": "pulse-web@0.0.0|tslib@2.9.1",
+      "bom-ref": "pulse-web@1.0.0|tslib@2.9.1",
       "author": "Microsoft Corp.",
       "description": "Runtime library for TypeScript helper functions",
       "licenses": [
@@ -2417,7 +2417,7 @@
       "type": "library",
       "name": "use-callback-ref",
       "version": "1.3.3",
-      "bom-ref": "pulse-web@0.0.0|use-callback-ref@1.3.3",
+      "bom-ref": "pulse-web@1.0.0|use-callback-ref@1.3.3",
       "author": "theKashey",
       "description": "The same useRef, but with callback",
       "licenses": [
@@ -2466,7 +2466,7 @@
       "type": "library",
       "name": "use-sidecar",
       "version": "1.1.3",
-      "bom-ref": "pulse-web@0.0.0|use-sidecar@1.1.3",
+      "bom-ref": "pulse-web@1.0.0|use-sidecar@1.1.3",
       "author": "theKashey",
       "description": "Sidecar code splitting utils",
       "licenses": [
@@ -2516,7 +2516,7 @@
       "name": "react-collection",
       "group": "@radix-ui",
       "version": "1.2.3",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-collection@1.2.3",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-collection@1.2.3",
       "licenses": [
         {
           "license": {
@@ -2560,7 +2560,7 @@
       "name": "react-direction",
       "group": "@radix-ui",
       "version": "1.2.2",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-direction@1.2.2",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-direction@1.2.2",
       "licenses": [
         {
           "license": {
@@ -2604,7 +2604,7 @@
       "name": "react-roving-focus",
       "group": "@radix-ui",
       "version": "1.2.4",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-roving-focus@1.2.4",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-roving-focus@1.2.4",
       "licenses": [
         {
           "license": {
@@ -2648,7 +2648,7 @@
       "name": "react-dom",
       "group": "@floating-ui",
       "version": "2.1.9",
-      "bom-ref": "pulse-web@0.0.0|@floating-ui/react-dom@2.1.9",
+      "bom-ref": "pulse-web@1.0.0|@floating-ui/react-dom@2.1.9",
       "author": "atomiks",
       "description": "Floating UI for React DOM",
       "licenses": [
@@ -2694,7 +2694,7 @@
       "name": "react-arrow",
       "group": "@radix-ui",
       "version": "1.1.20",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-arrow@1.1.20",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-arrow@1.1.20",
       "licenses": [
         {
           "license": {
@@ -2738,7 +2738,7 @@
       "name": "react-use-size",
       "group": "@radix-ui",
       "version": "1.1.7",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-size@1.1.7",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-use-size@1.1.7",
       "licenses": [
         {
           "license": {
@@ -2782,7 +2782,7 @@
       "name": "spec",
       "group": "@standard-schema",
       "version": "1.1.0",
-      "bom-ref": "pulse-web@0.0.0|@standard-schema/spec@1.1.0",
+      "bom-ref": "pulse-web@1.0.0|@standard-schema/spec@1.1.0",
       "author": "Colin McDonnell",
       "description": "A family of specs for interoperable TypeScript",
       "licenses": [
@@ -2828,7 +2828,7 @@
       "name": "utils",
       "group": "@standard-schema",
       "version": "0.3.0",
-      "bom-ref": "pulse-web@0.0.0|@standard-schema/utils@0.3.0",
+      "bom-ref": "pulse-web@1.0.0|@standard-schema/utils@0.3.0",
       "author": "Fabian Hiller",
       "description": "The official runtime utils for Standard Schema",
       "licenses": [
@@ -2873,7 +2873,7 @@
       "type": "library",
       "name": "redux-thunk",
       "version": "3.1.0",
-      "bom-ref": "pulse-web@0.0.0|redux-thunk@3.1.0",
+      "bom-ref": "pulse-web@1.0.0|redux-thunk@3.1.0",
       "author": "Dan Abramov",
       "description": "Thunk middleware for Redux.",
       "licenses": [
@@ -2918,7 +2918,7 @@
       "type": "library",
       "name": "redux",
       "version": "5.0.1",
-      "bom-ref": "pulse-web@0.0.0|redux@5.0.1",
+      "bom-ref": "pulse-web@1.0.0|redux@5.0.1",
       "description": "Predictable state container for JavaScript apps",
       "licenses": [
         {
@@ -2963,7 +2963,7 @@
       "name": "use-sync-external-store",
       "group": "@types",
       "version": "0.0.6",
-      "bom-ref": "pulse-web@0.0.0|@types/use-sync-external-store@0.0.6",
+      "bom-ref": "pulse-web@1.0.0|@types/use-sync-external-store@0.0.6",
       "description": "TypeScript definitions for use-sync-external-store",
       "licenses": [
         {
@@ -3008,7 +3008,7 @@
       "name": "d3-array",
       "group": "@types",
       "version": "3.2.2",
-      "bom-ref": "pulse-web@0.0.0|@types/d3-array@3.2.2",
+      "bom-ref": "pulse-web@1.0.0|@types/d3-array@3.2.2",
       "description": "TypeScript definitions for d3-array",
       "licenses": [
         {
@@ -3053,7 +3053,7 @@
       "name": "d3-ease",
       "group": "@types",
       "version": "3.0.2",
-      "bom-ref": "pulse-web@0.0.0|@types/d3-ease@3.0.2",
+      "bom-ref": "pulse-web@1.0.0|@types/d3-ease@3.0.2",
       "description": "TypeScript definitions for d3-ease",
       "licenses": [
         {
@@ -3098,7 +3098,7 @@
       "name": "d3-interpolate",
       "group": "@types",
       "version": "3.0.4",
-      "bom-ref": "pulse-web@0.0.0|@types/d3-interpolate@3.0.4",
+      "bom-ref": "pulse-web@1.0.0|@types/d3-interpolate@3.0.4",
       "description": "TypeScript definitions for d3-interpolate",
       "licenses": [
         {
@@ -3143,7 +3143,7 @@
       "name": "d3-scale",
       "group": "@types",
       "version": "4.0.9",
-      "bom-ref": "pulse-web@0.0.0|@types/d3-scale@4.0.9",
+      "bom-ref": "pulse-web@1.0.0|@types/d3-scale@4.0.9",
       "description": "TypeScript definitions for d3-scale",
       "licenses": [
         {
@@ -3188,7 +3188,7 @@
       "name": "d3-shape",
       "group": "@types",
       "version": "3.2.0",
-      "bom-ref": "pulse-web@0.0.0|@types/d3-shape@3.2.0",
+      "bom-ref": "pulse-web@1.0.0|@types/d3-shape@3.2.0",
       "description": "TypeScript definitions for d3-shape",
       "licenses": [
         {
@@ -3233,7 +3233,7 @@
       "name": "d3-time",
       "group": "@types",
       "version": "3.0.4",
-      "bom-ref": "pulse-web@0.0.0|@types/d3-time@3.0.4",
+      "bom-ref": "pulse-web@1.0.0|@types/d3-time@3.0.4",
       "description": "TypeScript definitions for d3-time",
       "licenses": [
         {
@@ -3278,7 +3278,7 @@
       "name": "d3-timer",
       "group": "@types",
       "version": "3.0.2",
-      "bom-ref": "pulse-web@0.0.0|@types/d3-timer@3.0.2",
+      "bom-ref": "pulse-web@1.0.0|@types/d3-timer@3.0.2",
       "description": "TypeScript definitions for d3-timer",
       "licenses": [
         {
@@ -3322,7 +3322,7 @@
       "type": "library",
       "name": "d3-array",
       "version": "3.2.5",
-      "bom-ref": "pulse-web@0.0.0|d3-array@3.2.5",
+      "bom-ref": "pulse-web@1.0.0|d3-array@3.2.5",
       "author": "Mike Bostock",
       "description": "Array manipulation, ordering, searching, summarizing, etc.",
       "licenses": [
@@ -3371,7 +3371,7 @@
       "type": "library",
       "name": "d3-ease",
       "version": "3.0.2",
-      "bom-ref": "pulse-web@0.0.0|d3-ease@3.0.2",
+      "bom-ref": "pulse-web@1.0.0|d3-ease@3.0.2",
       "author": "Mike Bostock",
       "description": "Easing functions for smooth animation.",
       "licenses": [
@@ -3420,7 +3420,7 @@
       "type": "library",
       "name": "d3-interpolate",
       "version": "3.0.2",
-      "bom-ref": "pulse-web@0.0.0|d3-interpolate@3.0.2",
+      "bom-ref": "pulse-web@1.0.0|d3-interpolate@3.0.2",
       "author": "Mike Bostock",
       "description": "Interpolate numbers, colors, strings, arrays, objects, whatever!",
       "licenses": [
@@ -3469,7 +3469,7 @@
       "type": "library",
       "name": "d3-scale",
       "version": "4.0.3",
-      "bom-ref": "pulse-web@0.0.0|d3-scale@4.0.3",
+      "bom-ref": "pulse-web@1.0.0|d3-scale@4.0.3",
       "author": "Mike Bostock",
       "description": "Encodings that map abstract data to visual representation.",
       "licenses": [
@@ -3518,7 +3518,7 @@
       "type": "library",
       "name": "d3-shape",
       "version": "3.2.1",
-      "bom-ref": "pulse-web@0.0.0|d3-shape@3.2.1",
+      "bom-ref": "pulse-web@1.0.0|d3-shape@3.2.1",
       "author": "Mike Bostock",
       "description": "Graphical primitives for visualization, such as lines and areas.",
       "licenses": [
@@ -3567,7 +3567,7 @@
       "type": "library",
       "name": "d3-time",
       "version": "3.1.1",
-      "bom-ref": "pulse-web@0.0.0|d3-time@3.1.1",
+      "bom-ref": "pulse-web@1.0.0|d3-time@3.1.1",
       "author": "Mike Bostock",
       "description": "A calculator for humanity’s peculiar conventions of time.",
       "licenses": [
@@ -3616,7 +3616,7 @@
       "type": "library",
       "name": "d3-timer",
       "version": "3.0.2",
-      "bom-ref": "pulse-web@0.0.0|d3-timer@3.0.2",
+      "bom-ref": "pulse-web@1.0.0|d3-timer@3.0.2",
       "author": "Mike Bostock",
       "description": "An efficient queue capable of managing thousands of concurrent animations.",
       "licenses": [
@@ -3665,7 +3665,7 @@
       "type": "library",
       "name": "get-nonce",
       "version": "1.0.1",
-      "bom-ref": "pulse-web@0.0.0|get-nonce@1.0.1",
+      "bom-ref": "pulse-web@1.0.0|get-nonce@1.0.1",
       "author": "Anton Korzunov",
       "description": "returns nonce",
       "licenses": [
@@ -3714,7 +3714,7 @@
       "type": "library",
       "name": "detect-node-es",
       "version": "1.1.0",
-      "bom-ref": "pulse-web@0.0.0|detect-node-es@1.1.0",
+      "bom-ref": "pulse-web@1.0.0|detect-node-es@1.1.0",
       "author": "Ilya Kantor",
       "description": "Detect Node.JS (as opposite to browser environment). ESM modification",
       "licenses": [
@@ -3760,7 +3760,7 @@
       "name": "react-use-is-hydrated",
       "group": "@radix-ui",
       "version": "0.1.5",
-      "bom-ref": "pulse-web@0.0.0|@radix-ui/react-use-is-hydrated@0.1.5",
+      "bom-ref": "pulse-web@1.0.0|@radix-ui/react-use-is-hydrated@0.1.5",
       "licenses": [
         {
           "license": {
@@ -3804,7 +3804,7 @@
       "name": "dom",
       "group": "@floating-ui",
       "version": "1.8.0",
-      "bom-ref": "pulse-web@0.0.0|@floating-ui/dom@1.8.0",
+      "bom-ref": "pulse-web@1.0.0|@floating-ui/dom@1.8.0",
       "author": "atomiks",
       "description": "Floating UI for the web",
       "licenses": [
@@ -3850,7 +3850,7 @@
       "name": "d3-color",
       "group": "@types",
       "version": "3.1.3",
-      "bom-ref": "pulse-web@0.0.0|@types/d3-color@3.1.3",
+      "bom-ref": "pulse-web@1.0.0|@types/d3-color@3.1.3",
       "description": "TypeScript definitions for d3-color",
       "licenses": [
         {
@@ -3895,7 +3895,7 @@
       "name": "d3-path",
       "group": "@types",
       "version": "3.1.1",
-      "bom-ref": "pulse-web@0.0.0|@types/d3-path@3.1.1",
+      "bom-ref": "pulse-web@1.0.0|@types/d3-path@3.1.1",
       "description": "TypeScript definitions for d3-path",
       "licenses": [
         {
@@ -3939,7 +3939,7 @@
       "type": "library",
       "name": "internmap",
       "version": "2.0.3",
-      "bom-ref": "pulse-web@0.0.0|internmap@2.0.3",
+      "bom-ref": "pulse-web@1.0.0|internmap@2.0.3",
       "author": "Mike Bostock",
       "description": "Map and Set with automatic key interning",
       "licenses": [
@@ -3988,7 +3988,7 @@
       "type": "library",
       "name": "d3-color",
       "version": "3.1.1",
-      "bom-ref": "pulse-web@0.0.0|d3-color@3.1.1",
+      "bom-ref": "pulse-web@1.0.0|d3-color@3.1.1",
       "author": "Mike Bostock",
       "description": "Color spaces! RGB, HSL, Cubehelix, Lab and HCL (Lch).",
       "licenses": [
@@ -4037,7 +4037,7 @@
       "type": "library",
       "name": "d3-format",
       "version": "3.1.3",
-      "bom-ref": "pulse-web@0.0.0|d3-format@3.1.3",
+      "bom-ref": "pulse-web@1.0.0|d3-format@3.1.3",
       "author": "Mike Bostock",
       "description": "Format numbers for human consumption.",
       "licenses": [
@@ -4086,7 +4086,7 @@
       "type": "library",
       "name": "d3-time-format",
       "version": "4.1.1",
-      "bom-ref": "pulse-web@0.0.0|d3-time-format@4.1.1",
+      "bom-ref": "pulse-web@1.0.0|d3-time-format@4.1.1",
       "author": "Mike Bostock",
       "description": "A JavaScript time formatter and parser inspired by strftime and strptime.",
       "licenses": [
@@ -4135,7 +4135,7 @@
       "type": "library",
       "name": "d3-path",
       "version": "3.1.1",
-      "bom-ref": "pulse-web@0.0.0|d3-path@3.1.1",
+      "bom-ref": "pulse-web@1.0.0|d3-path@3.1.1",
       "author": "Mike Bostock",
       "description": "Serialize Canvas path commands to SVG.",
       "licenses": [
@@ -4185,7 +4185,7 @@
       "name": "core",
       "group": "@floating-ui",
       "version": "1.8.0",
-      "bom-ref": "pulse-web@0.0.0|@floating-ui/core@1.8.0",
+      "bom-ref": "pulse-web@1.0.0|@floating-ui/core@1.8.0",
       "author": "atomiks",
       "description": "Positioning library for floating elements: tooltips, popovers, dropdowns, and more",
       "licenses": [
@@ -4231,7 +4231,7 @@
       "name": "utils",
       "group": "@floating-ui",
       "version": "0.2.12",
-      "bom-ref": "pulse-web@0.0.0|@floating-ui/utils@0.2.12",
+      "bom-ref": "pulse-web@1.0.0|@floating-ui/utils@0.2.12",
       "author": "atomiks",
       "description": "Utilities for Floating UI",
       "licenses": [
@@ -4275,705 +4275,705 @@
   ],
   "dependencies": [
     {
-      "ref": "pulse-web@0.0.0",
+      "ref": "pulse-web@1.0.0",
       "dependsOn": [
-        "pulse-web@0.0.0|@fontsource/ibm-plex-sans-condensed@5.3.1",
-        "pulse-web@0.0.0|@fontsource/jetbrains-mono@5.3.1",
-        "pulse-web@0.0.0|@radix-ui/react-dialog@1.3.4",
-        "pulse-web@0.0.0|@radix-ui/react-dropdown-menu@2.2.4",
-        "pulse-web@0.0.0|@radix-ui/react-popover@1.3.4",
-        "pulse-web@0.0.0|@radix-ui/react-tooltip@1.4.4",
-        "pulse-web@0.0.0|@tabler/icons-react@3.59.0",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react-router@8.5.4",
-        "pulse-web@0.0.0|react@19.3.1",
-        "pulse-web@0.0.0|recharts@3.11.3"
+        "pulse-web@1.0.0|@fontsource/ibm-plex-sans-condensed@5.3.1",
+        "pulse-web@1.0.0|@fontsource/jetbrains-mono@5.3.1",
+        "pulse-web@1.0.0|@radix-ui/react-dialog@1.3.4",
+        "pulse-web@1.0.0|@radix-ui/react-dropdown-menu@2.2.4",
+        "pulse-web@1.0.0|@radix-ui/react-popover@1.3.4",
+        "pulse-web@1.0.0|@radix-ui/react-tooltip@1.4.4",
+        "pulse-web@1.0.0|@tabler/icons-react@3.59.0",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react-router@8.5.4",
+        "pulse-web@1.0.0|react@19.3.1",
+        "pulse-web@1.0.0|recharts@3.11.3"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@fontsource/ibm-plex-sans-condensed@5.3.1"
+      "ref": "pulse-web@1.0.0|@fontsource/ibm-plex-sans-condensed@5.3.1"
     },
     {
-      "ref": "pulse-web@0.0.0|@fontsource/jetbrains-mono@5.3.1"
+      "ref": "pulse-web@1.0.0|@fontsource/jetbrains-mono@5.3.1"
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-dialog@1.3.4",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-dialog@1.3.4",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
-        "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
-        "pulse-web@0.0.0|@radix-ui/react-focus-guards@1.2.2",
-        "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
-        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react-remove-scroll@2.7.2",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@1.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+        "pulse-web@1.0.0|@radix-ui/react-focus-guards@1.2.2",
+        "pulse-web@1.0.0|@radix-ui/react-focus-scope@1.3.4",
+        "pulse-web@1.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/react-portal@1.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-presence@1.1.13",
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react-remove-scroll@2.7.2",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-dropdown-menu@2.2.4",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-dropdown-menu@2.2.4",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
-        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/react-menu@2.2.4",
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
-        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@1.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/react-menu@2.2.4",
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+        "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-popover@1.3.4",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-popover@1.3.4",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
-        "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
-        "pulse-web@0.0.0|@radix-ui/react-focus-guards@1.2.2",
-        "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
-        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/react-popper@1.4.3",
-        "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react-remove-scroll@2.7.2",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@1.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+        "pulse-web@1.0.0|@radix-ui/react-focus-guards@1.2.2",
+        "pulse-web@1.0.0|@radix-ui/react-focus-scope@1.3.4",
+        "pulse-web@1.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/react-popper@1.4.3",
+        "pulse-web@1.0.0|@radix-ui/react-portal@1.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-presence@1.1.13",
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react-remove-scroll@2.7.2",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-tooltip@1.4.4",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-tooltip@1.4.4",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
-        "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
-        "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
-        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/react-popper@1.4.3",
-        "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/react-visually-hidden@1.2.16",
-        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@1.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+        "pulse-web@1.0.0|@radix-ui/react-focus-scope@1.3.4",
+        "pulse-web@1.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/react-popper@1.4.3",
+        "pulse-web@1.0.0|@radix-ui/react-portal@1.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-presence@1.1.13",
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/react-visually-hidden@1.2.16",
+        "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@tabler/icons-react@3.59.0",
+      "ref": "pulse-web@1.0.0|@tabler/icons-react@3.59.0",
       "dependsOn": [
-        "pulse-web@0.0.0|@tabler/icons@3.59.0",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@tabler/icons@3.59.0",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|react-dom@19.3.1",
+      "ref": "pulse-web@1.0.0|react-dom@19.3.1",
       "dependsOn": [
-        "pulse-web@0.0.0|react@19.3.1",
-        "pulse-web@0.0.0|scheduler@0.28.0"
+        "pulse-web@1.0.0|react@19.3.1",
+        "pulse-web@1.0.0|scheduler@0.28.0"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|react-router@8.5.4",
+      "ref": "pulse-web@1.0.0|react-router@8.5.4",
       "dependsOn": [
-        "pulse-web@0.0.0|@remix-run/route-pattern@0.22.1",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|cookie-es@3.1.1",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@remix-run/route-pattern@0.22.1",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|cookie-es@3.1.1",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|react@19.3.1"
+      "ref": "pulse-web@1.0.0|react@19.3.1"
     },
     {
-      "ref": "pulse-web@0.0.0|recharts@3.11.3",
+      "ref": "pulse-web@1.0.0|recharts@3.11.3",
       "dependsOn": [
-        "pulse-web@0.0.0|@reduxjs/toolkit@2.16.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|decimal.js-light@2.5.1",
-        "pulse-web@0.0.0|es-toolkit@1.54.0",
-        "pulse-web@0.0.0|eventemitter3@5.0.4",
-        "pulse-web@0.0.0|immer@11.2.14",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react-is@19.3.1",
-        "pulse-web@0.0.0|react-redux@9.3.1",
-        "pulse-web@0.0.0|react@19.3.1",
-        "pulse-web@0.0.0|reselect@5.2.0",
-        "pulse-web@0.0.0|tiny-invariant@1.3.3",
-        "pulse-web@0.0.0|use-sync-external-store@1.7.0",
-        "pulse-web@0.0.0|victory-vendor@38.2.0"
+        "pulse-web@1.0.0|@reduxjs/toolkit@2.16.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|decimal.js-light@2.5.1",
+        "pulse-web@1.0.0|es-toolkit@1.54.0",
+        "pulse-web@1.0.0|eventemitter3@5.0.4",
+        "pulse-web@1.0.0|immer@11.2.14",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react-is@19.3.1",
+        "pulse-web@1.0.0|react-redux@9.3.1",
+        "pulse-web@1.0.0|react@19.3.1",
+        "pulse-web@1.0.0|reselect@5.2.0",
+        "pulse-web@1.0.0|tiny-invariant@1.3.3",
+        "pulse-web@1.0.0|use-sync-external-store@1.7.0",
+        "pulse-web@1.0.0|victory-vendor@38.2.0"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-context@1.3.2",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-dismissable-layer@1.2.4",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-use-effect-event@0.0.7",
-        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-use-effect-event@0.0.7",
+        "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-focus-guards@1.2.2",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-focus-guards@1.2.2",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-focus-scope@1.3.4",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-id@1.1.6",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-portal@1.2.3",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-presence@1.1.13",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-slot@1.5.3",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-use-controllable-state@1.3.3",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-use-effect-event@0.0.7",
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-use-effect-event@0.0.7",
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
+      "ref": "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@types/react-dom@19.3.0",
+      "ref": "pulse-web@1.0.0|@types/react-dom@19.3.0",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4"
+        "pulse-web@1.0.0|@types/react@19.3.4"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@types/react@19.3.4",
+      "ref": "pulse-web@1.0.0|@types/react@19.3.4",
       "dependsOn": [
-        "pulse-web@0.0.0|csstype@3.2.4"
+        "pulse-web@1.0.0|csstype@3.2.4"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|react-remove-scroll@2.7.2",
+      "ref": "pulse-web@1.0.0|react-remove-scroll@2.7.2",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-remove-scroll-bar@2.3.9",
-        "pulse-web@0.0.0|react-style-singleton@2.2.3",
-        "pulse-web@0.0.0|react@19.3.1",
-        "pulse-web@0.0.0|tslib@2.9.1",
-        "pulse-web@0.0.0|use-callback-ref@1.3.3",
-        "pulse-web@0.0.0|use-sidecar@1.1.3"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-remove-scroll-bar@2.3.9",
+        "pulse-web@1.0.0|react-style-singleton@2.2.3",
+        "pulse-web@1.0.0|react@19.3.1",
+        "pulse-web@1.0.0|tslib@2.9.1",
+        "pulse-web@1.0.0|use-callback-ref@1.3.3",
+        "pulse-web@1.0.0|use-sidecar@1.1.3"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-menu@2.2.4",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-menu@2.2.4",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-collection@1.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
-        "pulse-web@0.0.0|@radix-ui/react-direction@1.2.2",
-        "pulse-web@0.0.0|@radix-ui/react-dismissable-layer@1.2.4",
-        "pulse-web@0.0.0|@radix-ui/react-focus-guards@1.2.2",
-        "pulse-web@0.0.0|@radix-ui/react-focus-scope@1.3.4",
-        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/react-popper@1.4.3",
-        "pulse-web@0.0.0|@radix-ui/react-portal@1.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-presence@1.1.13",
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-roving-focus@1.2.4",
-        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react-remove-scroll@2.7.2",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-collection@1.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@1.0.0|@radix-ui/react-direction@1.2.2",
+        "pulse-web@1.0.0|@radix-ui/react-dismissable-layer@1.2.4",
+        "pulse-web@1.0.0|@radix-ui/react-focus-guards@1.2.2",
+        "pulse-web@1.0.0|@radix-ui/react-focus-scope@1.3.4",
+        "pulse-web@1.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/react-popper@1.4.3",
+        "pulse-web@1.0.0|@radix-ui/react-portal@1.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-presence@1.1.13",
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-roving-focus@1.2.4",
+        "pulse-web@1.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react-remove-scroll@2.7.2",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-popper@1.4.3",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-popper@1.4.3",
       "dependsOn": [
-        "pulse-web@0.0.0|@floating-ui/react-dom@2.1.9",
-        "pulse-web@0.0.0|@radix-ui/react-arrow@1.1.20",
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/react-use-size@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@floating-ui/react-dom@2.1.9",
+        "pulse-web@1.0.0|@radix-ui/react-arrow@1.1.20",
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/react-use-size@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-visually-hidden@1.2.16",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-visually-hidden@1.2.16",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@tabler/icons@3.59.0"
+      "ref": "pulse-web@1.0.0|@tabler/icons@3.59.0"
     },
     {
-      "ref": "pulse-web@0.0.0|scheduler@0.28.0"
+      "ref": "pulse-web@1.0.0|scheduler@0.28.0"
     },
     {
-      "ref": "pulse-web@0.0.0|@remix-run/route-pattern@0.22.1"
+      "ref": "pulse-web@1.0.0|@remix-run/route-pattern@0.22.1"
     },
     {
-      "ref": "pulse-web@0.0.0|cookie-es@3.1.1"
+      "ref": "pulse-web@1.0.0|cookie-es@3.1.1"
     },
     {
-      "ref": "pulse-web@0.0.0|@reduxjs/toolkit@2.16.0",
+      "ref": "pulse-web@1.0.0|@reduxjs/toolkit@2.16.0",
       "dependsOn": [
-        "pulse-web@0.0.0|@standard-schema/spec@1.1.0",
-        "pulse-web@0.0.0|@standard-schema/utils@0.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|immer@11.2.14",
-        "pulse-web@0.0.0|react-redux@9.3.1",
-        "pulse-web@0.0.0|react@19.3.1",
-        "pulse-web@0.0.0|redux-thunk@3.1.0",
-        "pulse-web@0.0.0|redux@5.0.1",
-        "pulse-web@0.0.0|reselect@5.2.0"
+        "pulse-web@1.0.0|@standard-schema/spec@1.1.0",
+        "pulse-web@1.0.0|@standard-schema/utils@0.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|immer@11.2.14",
+        "pulse-web@1.0.0|react-redux@9.3.1",
+        "pulse-web@1.0.0|react@19.3.1",
+        "pulse-web@1.0.0|redux-thunk@3.1.0",
+        "pulse-web@1.0.0|redux@5.0.1",
+        "pulse-web@1.0.0|reselect@5.2.0"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|decimal.js-light@2.5.1"
+      "ref": "pulse-web@1.0.0|decimal.js-light@2.5.1"
     },
     {
-      "ref": "pulse-web@0.0.0|es-toolkit@1.54.0"
+      "ref": "pulse-web@1.0.0|es-toolkit@1.54.0"
     },
     {
-      "ref": "pulse-web@0.0.0|eventemitter3@5.0.4"
+      "ref": "pulse-web@1.0.0|eventemitter3@5.0.4"
     },
     {
-      "ref": "pulse-web@0.0.0|immer@11.2.14"
+      "ref": "pulse-web@1.0.0|immer@11.2.14"
     },
     {
-      "ref": "pulse-web@0.0.0|react-is@19.3.1"
+      "ref": "pulse-web@1.0.0|react-is@19.3.1"
     },
     {
-      "ref": "pulse-web@0.0.0|react-redux@9.3.1",
+      "ref": "pulse-web@1.0.0|react-redux@9.3.1",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|@types/use-sync-external-store@0.0.6",
-        "pulse-web@0.0.0|react@19.3.1",
-        "pulse-web@0.0.0|redux@5.0.1",
-        "pulse-web@0.0.0|use-sync-external-store@1.7.0"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|@types/use-sync-external-store@0.0.6",
+        "pulse-web@1.0.0|react@19.3.1",
+        "pulse-web@1.0.0|redux@5.0.1",
+        "pulse-web@1.0.0|use-sync-external-store@1.7.0"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|reselect@5.2.0"
+      "ref": "pulse-web@1.0.0|reselect@5.2.0"
     },
     {
-      "ref": "pulse-web@0.0.0|tiny-invariant@1.3.3"
+      "ref": "pulse-web@1.0.0|tiny-invariant@1.3.3"
     },
     {
-      "ref": "pulse-web@0.0.0|use-sync-external-store@1.7.0",
+      "ref": "pulse-web@1.0.0|use-sync-external-store@1.7.0",
       "dependsOn": [
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|victory-vendor@38.2.0",
+      "ref": "pulse-web@1.0.0|victory-vendor@38.2.0",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/d3-array@3.2.2",
-        "pulse-web@0.0.0|@types/d3-ease@3.0.2",
-        "pulse-web@0.0.0|@types/d3-interpolate@3.0.4",
-        "pulse-web@0.0.0|@types/d3-scale@4.0.9",
-        "pulse-web@0.0.0|@types/d3-shape@3.2.0",
-        "pulse-web@0.0.0|@types/d3-time@3.0.4",
-        "pulse-web@0.0.0|@types/d3-timer@3.0.2",
-        "pulse-web@0.0.0|d3-array@3.2.5",
-        "pulse-web@0.0.0|d3-ease@3.0.2",
-        "pulse-web@0.0.0|d3-interpolate@3.0.2",
-        "pulse-web@0.0.0|d3-scale@4.0.3",
-        "pulse-web@0.0.0|d3-shape@3.2.1",
-        "pulse-web@0.0.0|d3-time@3.1.1",
-        "pulse-web@0.0.0|d3-timer@3.0.2"
+        "pulse-web@1.0.0|@types/d3-array@3.2.2",
+        "pulse-web@1.0.0|@types/d3-ease@3.0.2",
+        "pulse-web@1.0.0|@types/d3-interpolate@3.0.4",
+        "pulse-web@1.0.0|@types/d3-scale@4.0.9",
+        "pulse-web@1.0.0|@types/d3-shape@3.2.0",
+        "pulse-web@1.0.0|@types/d3-time@3.0.4",
+        "pulse-web@1.0.0|@types/d3-timer@3.0.2",
+        "pulse-web@1.0.0|d3-array@3.2.5",
+        "pulse-web@1.0.0|d3-ease@3.0.2",
+        "pulse-web@1.0.0|d3-interpolate@3.0.2",
+        "pulse-web@1.0.0|d3-scale@4.0.3",
+        "pulse-web@1.0.0|d3-shape@3.2.1",
+        "pulse-web@1.0.0|d3-time@3.1.1",
+        "pulse-web@1.0.0|d3-timer@3.0.2"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-use-callback-ref@1.1.7",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-use-effect-event@0.0.7",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-use-effect-event@0.0.7",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|csstype@3.2.4"
+      "ref": "pulse-web@1.0.0|csstype@3.2.4"
     },
     {
-      "ref": "pulse-web@0.0.0|react-remove-scroll-bar@2.3.9",
+      "ref": "pulse-web@1.0.0|react-remove-scroll-bar@2.3.9",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-style-singleton@2.2.3",
-        "pulse-web@0.0.0|react@19.3.1",
-        "pulse-web@0.0.0|tslib@2.9.1"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-style-singleton@2.2.3",
+        "pulse-web@1.0.0|react@19.3.1",
+        "pulse-web@1.0.0|tslib@2.9.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|react-style-singleton@2.2.3",
+      "ref": "pulse-web@1.0.0|react-style-singleton@2.2.3",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|get-nonce@1.0.1",
-        "pulse-web@0.0.0|react@19.3.1",
-        "pulse-web@0.0.0|tslib@2.9.1"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|get-nonce@1.0.1",
+        "pulse-web@1.0.0|react@19.3.1",
+        "pulse-web@1.0.0|tslib@2.9.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|tslib@2.9.1"
+      "ref": "pulse-web@1.0.0|tslib@2.9.1"
     },
     {
-      "ref": "pulse-web@0.0.0|use-callback-ref@1.3.3",
+      "ref": "pulse-web@1.0.0|use-callback-ref@1.3.3",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1",
-        "pulse-web@0.0.0|tslib@2.9.1"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1",
+        "pulse-web@1.0.0|tslib@2.9.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|use-sidecar@1.1.3",
+      "ref": "pulse-web@1.0.0|use-sidecar@1.1.3",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|detect-node-es@1.1.0",
-        "pulse-web@0.0.0|react@19.3.1",
-        "pulse-web@0.0.0|tslib@2.9.1"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|detect-node-es@1.1.0",
+        "pulse-web@1.0.0|react@19.3.1",
+        "pulse-web@1.0.0|tslib@2.9.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-collection@1.2.3",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-collection@1.2.3",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-slot@1.5.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-slot@1.5.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-direction@1.2.2",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-direction@1.2.2",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-roving-focus@1.2.4",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-roving-focus@1.2.4",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-collection@1.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-compose-refs@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-context@1.3.2",
-        "pulse-web@0.0.0|@radix-ui/react-direction@1.2.2",
-        "pulse-web@0.0.0|@radix-ui/react-id@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-callback-ref@1.1.7",
-        "pulse-web@0.0.0|@radix-ui/react-use-controllable-state@1.3.3",
-        "pulse-web@0.0.0|@radix-ui/react-use-is-hydrated@0.1.5",
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@radix-ui/utils@0.0.5",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-collection@1.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-compose-refs@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-context@1.3.2",
+        "pulse-web@1.0.0|@radix-ui/react-direction@1.2.2",
+        "pulse-web@1.0.0|@radix-ui/react-id@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-callback-ref@1.1.7",
+        "pulse-web@1.0.0|@radix-ui/react-use-controllable-state@1.3.3",
+        "pulse-web@1.0.0|@radix-ui/react-use-is-hydrated@0.1.5",
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@radix-ui/utils@0.0.5",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@floating-ui/react-dom@2.1.9",
+      "ref": "pulse-web@1.0.0|@floating-ui/react-dom@2.1.9",
       "dependsOn": [
-        "pulse-web@0.0.0|@floating-ui/dom@1.8.0",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@floating-ui/dom@1.8.0",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-arrow@1.1.20",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-arrow@1.1.20",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-primitive@2.2.3",
-        "pulse-web@0.0.0|@types/react-dom@19.3.0",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react-dom@19.3.1",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-primitive@2.2.3",
+        "pulse-web@1.0.0|@types/react-dom@19.3.0",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react-dom@19.3.1",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-use-size@1.1.7",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-use-size@1.1.7",
       "dependsOn": [
-        "pulse-web@0.0.0|@radix-ui/react-use-layout-effect@1.1.6",
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@radix-ui/react-use-layout-effect@1.1.6",
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@standard-schema/spec@1.1.0"
+      "ref": "pulse-web@1.0.0|@standard-schema/spec@1.1.0"
     },
     {
-      "ref": "pulse-web@0.0.0|@standard-schema/utils@0.3.0"
+      "ref": "pulse-web@1.0.0|@standard-schema/utils@0.3.0"
     },
     {
-      "ref": "pulse-web@0.0.0|redux-thunk@3.1.0",
+      "ref": "pulse-web@1.0.0|redux-thunk@3.1.0",
       "dependsOn": [
-        "pulse-web@0.0.0|redux@5.0.1"
+        "pulse-web@1.0.0|redux@5.0.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|redux@5.0.1"
+      "ref": "pulse-web@1.0.0|redux@5.0.1"
     },
     {
-      "ref": "pulse-web@0.0.0|@types/use-sync-external-store@0.0.6"
+      "ref": "pulse-web@1.0.0|@types/use-sync-external-store@0.0.6"
     },
     {
-      "ref": "pulse-web@0.0.0|@types/d3-array@3.2.2"
+      "ref": "pulse-web@1.0.0|@types/d3-array@3.2.2"
     },
     {
-      "ref": "pulse-web@0.0.0|@types/d3-ease@3.0.2"
+      "ref": "pulse-web@1.0.0|@types/d3-ease@3.0.2"
     },
     {
-      "ref": "pulse-web@0.0.0|@types/d3-interpolate@3.0.4",
+      "ref": "pulse-web@1.0.0|@types/d3-interpolate@3.0.4",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/d3-color@3.1.3"
+        "pulse-web@1.0.0|@types/d3-color@3.1.3"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@types/d3-scale@4.0.9",
+      "ref": "pulse-web@1.0.0|@types/d3-scale@4.0.9",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/d3-time@3.0.4"
+        "pulse-web@1.0.0|@types/d3-time@3.0.4"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@types/d3-shape@3.2.0",
+      "ref": "pulse-web@1.0.0|@types/d3-shape@3.2.0",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/d3-path@3.1.1"
+        "pulse-web@1.0.0|@types/d3-path@3.1.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@types/d3-time@3.0.4"
+      "ref": "pulse-web@1.0.0|@types/d3-time@3.0.4"
     },
     {
-      "ref": "pulse-web@0.0.0|@types/d3-timer@3.0.2"
+      "ref": "pulse-web@1.0.0|@types/d3-timer@3.0.2"
     },
     {
-      "ref": "pulse-web@0.0.0|d3-array@3.2.5",
+      "ref": "pulse-web@1.0.0|d3-array@3.2.5",
       "dependsOn": [
-        "pulse-web@0.0.0|internmap@2.0.3"
+        "pulse-web@1.0.0|internmap@2.0.3"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|d3-ease@3.0.2"
+      "ref": "pulse-web@1.0.0|d3-ease@3.0.2"
     },
     {
-      "ref": "pulse-web@0.0.0|d3-interpolate@3.0.2",
+      "ref": "pulse-web@1.0.0|d3-interpolate@3.0.2",
       "dependsOn": [
-        "pulse-web@0.0.0|d3-color@3.1.1"
+        "pulse-web@1.0.0|d3-color@3.1.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|d3-scale@4.0.3",
+      "ref": "pulse-web@1.0.0|d3-scale@4.0.3",
       "dependsOn": [
-        "pulse-web@0.0.0|d3-array@3.2.5",
-        "pulse-web@0.0.0|d3-format@3.1.3",
-        "pulse-web@0.0.0|d3-interpolate@3.0.2",
-        "pulse-web@0.0.0|d3-time-format@4.1.1",
-        "pulse-web@0.0.0|d3-time@3.1.1"
+        "pulse-web@1.0.0|d3-array@3.2.5",
+        "pulse-web@1.0.0|d3-format@3.1.3",
+        "pulse-web@1.0.0|d3-interpolate@3.0.2",
+        "pulse-web@1.0.0|d3-time-format@4.1.1",
+        "pulse-web@1.0.0|d3-time@3.1.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|d3-shape@3.2.1",
+      "ref": "pulse-web@1.0.0|d3-shape@3.2.1",
       "dependsOn": [
-        "pulse-web@0.0.0|d3-path@3.1.1"
+        "pulse-web@1.0.0|d3-path@3.1.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|d3-time@3.1.1",
+      "ref": "pulse-web@1.0.0|d3-time@3.1.1",
       "dependsOn": [
-        "pulse-web@0.0.0|d3-array@3.2.5"
+        "pulse-web@1.0.0|d3-array@3.2.5"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|d3-timer@3.0.2"
+      "ref": "pulse-web@1.0.0|d3-timer@3.0.2"
     },
     {
-      "ref": "pulse-web@0.0.0|get-nonce@1.0.1"
+      "ref": "pulse-web@1.0.0|get-nonce@1.0.1"
     },
     {
-      "ref": "pulse-web@0.0.0|detect-node-es@1.1.0"
+      "ref": "pulse-web@1.0.0|detect-node-es@1.1.0"
     },
     {
-      "ref": "pulse-web@0.0.0|@radix-ui/react-use-is-hydrated@0.1.5",
+      "ref": "pulse-web@1.0.0|@radix-ui/react-use-is-hydrated@0.1.5",
       "dependsOn": [
-        "pulse-web@0.0.0|@types/react@19.3.4",
-        "pulse-web@0.0.0|react@19.3.1"
+        "pulse-web@1.0.0|@types/react@19.3.4",
+        "pulse-web@1.0.0|react@19.3.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@floating-ui/dom@1.8.0",
+      "ref": "pulse-web@1.0.0|@floating-ui/dom@1.8.0",
       "dependsOn": [
-        "pulse-web@0.0.0|@floating-ui/core@1.8.0",
-        "pulse-web@0.0.0|@floating-ui/utils@0.2.12"
+        "pulse-web@1.0.0|@floating-ui/core@1.8.0",
+        "pulse-web@1.0.0|@floating-ui/utils@0.2.12"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@types/d3-color@3.1.3"
+      "ref": "pulse-web@1.0.0|@types/d3-color@3.1.3"
     },
     {
-      "ref": "pulse-web@0.0.0|@types/d3-path@3.1.1"
+      "ref": "pulse-web@1.0.0|@types/d3-path@3.1.1"
     },
     {
-      "ref": "pulse-web@0.0.0|internmap@2.0.3"
+      "ref": "pulse-web@1.0.0|internmap@2.0.3"
     },
     {
-      "ref": "pulse-web@0.0.0|d3-color@3.1.1"
+      "ref": "pulse-web@1.0.0|d3-color@3.1.1"
     },
     {
-      "ref": "pulse-web@0.0.0|d3-format@3.1.3"
+      "ref": "pulse-web@1.0.0|d3-format@3.1.3"
     },
     {
-      "ref": "pulse-web@0.0.0|d3-time-format@4.1.1",
+      "ref": "pulse-web@1.0.0|d3-time-format@4.1.1",
       "dependsOn": [
-        "pulse-web@0.0.0|d3-time@3.1.1"
+        "pulse-web@1.0.0|d3-time@3.1.1"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|d3-path@3.1.1"
+      "ref": "pulse-web@1.0.0|d3-path@3.1.1"
     },
     {
-      "ref": "pulse-web@0.0.0|@floating-ui/core@1.8.0",
+      "ref": "pulse-web@1.0.0|@floating-ui/core@1.8.0",
       "dependsOn": [
-        "pulse-web@0.0.0|@floating-ui/utils@0.2.12"
+        "pulse-web@1.0.0|@floating-ui/utils@0.2.12"
       ]
     },
     {
-      "ref": "pulse-web@0.0.0|@floating-ui/utils@0.2.12"
+      "ref": "pulse-web@1.0.0|@floating-ui/utils@0.2.12"
     }
   ]
 }

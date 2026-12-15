@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:3eb0edd3-3d5c-4b64-b075-a4ac66e4eeec",
+  "serialNumber": "urn:uuid:65331a1c-c02f-45b4-acf4-614bfdca2dfd",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-15T20:51:07+02:00",
+    "timestamp": "2026-12-15T22:26:40+02:00",
     "tools": [
       {
         "vendor": "CycloneDX",
@@ -46,11 +46,11 @@
       }
     ],
     "component": {
-      "bom-ref": "pkg:golang/github.com/Christopher-Doyle/PULSE@v0.0.0-20261215184410-059bc8390d81?type=module#cmd/agent",
+      "bom-ref": "pkg:golang/github.com/Christopher-Doyle/PULSE@v1.0.0?type=module#cmd/agent",
       "type": "application",
       "name": "github.com/Christopher-Doyle/PULSE",
-      "version": "v0.0.0-20261215184410-059bc8390d81",
-      "purl": "pkg:golang/github.com/Christopher-Doyle/PULSE@v0.0.0-20261215184410-059bc8390d81?goarch=amd64\u0026goos=windows\u0026type=module#cmd/agent",
+      "version": "v1.0.0",
+      "purl": "pkg:golang/github.com/Christopher-Doyle/PULSE@v1.0.0?goarch=amd64\u0026goos=windows\u0026type=module#cmd/agent",
       "externalReferences": [
         {
           "url": "https://github.com/Christopher-Doyle/PULSE",
@@ -200,7 +200,7 @@
   ],
   "dependencies": [
     {
-      "ref": "pkg:golang/github.com/Christopher-Doyle/PULSE@v0.0.0-20261215184410-059bc8390d81?type=module#cmd/agent",
+      "ref": "pkg:golang/github.com/Christopher-Doyle/PULSE@v1.0.0?type=module#cmd/agent",
       "dependsOn": [
         "pkg:golang/github.com/shirou/gopsutil/v4@v4.26.11?type=module"
       ]
