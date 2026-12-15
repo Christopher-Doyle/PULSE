@@ -5,8 +5,10 @@ cover it), **verified** (exercised end to end against a running build).
 
 ## Current milestone
 
-M10 — hardening. M0–M9 (foundation, storage, ingest, HTTP API, live
-stream, synthetic demo, dashboard, alerts, the agent and service checks) are
+M10 — hardening, nearly complete: the security review and its fixes, the
+benchmark and the end-to-end browser tests are done; the final visual QA
+pass remains. M0–M9 (foundation, storage, ingest, HTTP API, live stream,
+synthetic demo, dashboard, alerts, the agent and service checks) are
 complete.
 
 ## Environment
@@ -30,10 +32,14 @@ Recorded on 2026-12-15 on the development machine.
   typecheck, tests and `npm audit`; CodeQL).
 - SQLite storage with migrations (backup before migrating), idempotent batch
   ingest, minute/hour rollups, tiered retention and a storage quota gate.
-- `pulse-server serve`: owner setup and login (Argon2id, CSRF, rate-limited),
-  agent registration and token rotation, device, metrics, CSV export and
-  settings APIs; Host allowlist, Origin checks and strict security headers.
-- Live event stream (SSE) with replay and resync.
+- `pulse-server serve`: owner setup (with a one-time setup code from the
+  data directory) and login (Argon2id, CSRF, limited per client address,
+  sessions capped at seven days), agent registration, re-registration with a
+  token bound to the device, device, metrics, CSV export and settings APIs;
+  Host allowlist, Origin checks, JSON-only bodies and strict security
+  headers. `reset-owner` for a lost password.
+- Live event stream (SSE) with replay and resync; streams close when their
+  session ends and are capped per client address.
 - `pulse-server demo`: a deterministic SYNTHETIC fleet with seeded history
   and live traffic through the real ingest path. Seeding takes about 6 s on
   the machine above (`go test -bench SeedDefault ./internal/demo`).
@@ -51,15 +57,22 @@ Recorded on 2026-12-15 on the development machine.
   are kept in the user's config directory, readable by that account only.
 - Service checks: targets configured on the dashboard are probed by the
   device's agent every 30 s, only if also listed in its local allowlist, with
-  request-forgery protections checked at dial time. The Service checks screen
+  request-forgery protections checked at dial time; local addresses need
+  both the owner's setting and a `local` allowlist line. The Service checks screen
   shows recent results, the last hour's success rate and why a check fails.
+
+- Tests beyond unit level: the agent against a real server through an
+  outage, clock skew, failing and refused probes, readiness failures, quota
+  and rate limits; Playwright tests of the demo with axe in both themes; a
+  30-minute load benchmark ([benchmark.md](benchmark.md)).
+- Security review with every finding fixed or recorded
+  ([security/threat-review.md](security/threat-review.md)).
 
 ## Not yet built
 
-- Load, fault and end-to-end browser tests, the benchmark and the security
-  review (M10); release packaging and the remaining documentation (M11).
-- The disk projection's per-sample constants are initial estimates until the
-  M10 benchmark calibrates them.
+- Final visual QA across viewports and themes (M10).
+- Release packaging, README, demo script and the remaining documentation
+  (M11).
 
 ## What remains
 

@@ -16,7 +16,7 @@ Each requirement ID comes from the design specification. Status values:
 | PU-F09 | P1 | App-specific counters via a documented JSON endpoint | | | planned |
 | PU-N01 | P0 | No privileged process inspection, shell execution or remote control | The agent reads only `cpu.Times`, `mem.VirtualMemory` and `disk.Usage`, opens no listening port and accepts no instructions; see `docs/data-collection.md` | `cmd/agent/boundary_test.go` fails the build if the agent links process, network, host, container or service inspection, imports `os/exec` outside gopsutil's helper, or listens or executes in its own code | tested |
 | PU-N02 | P0 | Agent keeps sampling through a temporary server outage with a bounded buffer | `internal/buffer` (5,000-sample ring, oldest dropped and counted), `internal/agent` (independent sampling and delivery, back-off with jitter, batch IDs kept across retries) | `internal/buffer/*_test.go`, `internal/agent/runner_test.go`, `cmd/agent/main_test.go` (`TestAgentAgainstTheRealServerThroughAnOutage`) | verified |
-| PU-N03 | P0 | Configurable retention and predictable, bounded disk use | `internal/store/retention.go`, `internal/settings`, `internal/maintenance` (quota gate) | `internal/store/*_test.go`, `internal/settings`, `internal/maintenance/worker_test.go` | implemented; projection constants not yet calibrated |
+| PU-N03 | P0 | Configurable retention and predictable, bounded disk use | `internal/store/retention.go`, `internal/settings`, `internal/maintenance` (quota gate) | `internal/store/*_test.go`, `internal/settings` (projection from per-row costs measured with `dbstat`, see `docs/benchmark.md`), `internal/maintenance/worker_test.go`; 30-minute benchmark: 13.0 MB for 10 devices plus one agent | tested |
 
 ## Acceptance checklist
 
