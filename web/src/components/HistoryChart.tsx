@@ -82,7 +82,7 @@ export function HistoryChart({
             data={rows}
             responsive
             style={{ width: "100%", height: "100%" }}
-            margin={{ top: 8, right: 12, bottom: 0, left: 0 }}
+            margin={{ top: 8, right: short ? 16 : 40, bottom: 0, left: 0 }}
           >
             <defs>
               <pattern
@@ -108,11 +108,15 @@ export function HistoryChart({
               axisLine={false}
             />
             <YAxis
-              width={44}
+              width={unit === "percent" ? 44 : 72}
               domain={domain ?? ["auto", "auto"]}
-              tickFormatter={(v: number) =>
-                unit === "percent" ? v.toFixed(0) : formatValue(v, unit).value
-              }
+              tickFormatter={(v: number) => {
+                if (unit === "percent") return v.toFixed(0);
+                // Ticks can straddle a unit boundary (MiB and GiB), so each
+                // carries its own unit.
+                const f = formatValue(v, unit);
+                return f.unit ? `${f.value} ${f.unit}` : f.value;
+              }}
               tickLine={false}
               axisLine={false}
             />

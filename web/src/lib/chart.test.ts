@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoResolution, MAX_RANGE, RANGES, rangeMs, toRows } from "./chart";
+import { autoResolution, MAX_RANGE, RANGES, rangeMs, seriesStats, toRows } from "./chart";
 import type { Series } from "./types";
 
 const base: Series = {
@@ -38,5 +38,21 @@ describe("ranges", () => {
   });
   it("defaults unknown range keys to one hour", () => {
     expect(rangeMs("bogus")).toBe(3_600_000);
+  });
+});
+
+describe("seriesStats", () => {
+  it("weights the mean by sample count and measures gap coverage", () => {
+    const st = seriesStats(base);
+    expect(st.min).toBe(5);
+    expect(st.max).toBe(25);
+    expect(st.mean).toBe(15);
+    expect(st.samples).toBe(24);
+    // A 29 minute gap in a 60 minute range.
+    expect(st.coverage).toBeCloseTo(31 / 60, 5);
+  });
+  it("reports nothing for an empty series", () => {
+    const st = seriesStats({ ...base, points: [], gaps: [] });
+    expect(st).toEqual({ min: null, max: null, mean: null, samples: 0, coverage: 0 });
   });
 });

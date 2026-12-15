@@ -47,3 +47,40 @@ export function autoResolution(rangeMs: number): Resolution {
 export function rangeMs(key: string | null): number {
   return RANGES.find((r) => r.key === key)?.ms ?? HOUR;
 }
+
+export interface SeriesStats {
+  min: number | null;
+  max: number | null;
+  /** Mean weighted by the samples behind each point. */
+  mean: number | null;
+  samples: number;
+  /** Share of the range not covered by gaps, 0–1. */
+  coverage: number;
+}
+
+export function seriesStats(s: Series): SeriesStats {
+  let min: number | null = null;
+  let max: number | null = null;
+  let sum = 0;
+  let samples = 0;
+  for (const p of s.points) {
+    min = min === null ? p.min : Math.min(min, p.min);
+    max = max === null ? p.max : Math.max(max, p.max);
+    sum += p.avg * p.count;
+    samples += p.count;
+  }
+  const from = Date.parse(s.from);
+  const to = Date.parse(s.to);
+  const span = Math.max(1, to - from);
+  let missing = 0;
+  for (const g of s.gaps) {
+    missing += Math.max(0, Math.min(to, Date.parse(g.to)) - Math.max(from, Date.parse(g.from)));
+  }
+  return {
+    min,
+    max,
+    mean: samples > 0 ? sum / samples : null,
+    samples,
+    coverage: s.points.length === 0 ? 0 : Math.max(0, 1 - missing / span),
+  };
+}
