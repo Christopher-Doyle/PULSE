@@ -418,6 +418,9 @@ func TestDemoSessionIsReadOnly(t *testing.T) {
 	expect(t, h.do("GET", "/api/v1/alerts", nil, nil), 200)
 	expect(t, h.do("POST", "/api/v1/alerts/"+ids.NewUUID()+"/ack", nil, nil), 403)
 	expect(t, h.do("PUT", "/api/v1/alert-rules/"+ids.NewUUID(), api.AlertRuleInput{Name: "x", Metric: "cpu.utilisation", Op: ">", Threshold: 1, ClearThreshold: 1}, nil), 403)
+	expect(t, h.do("GET", "/api/v1/service-targets", nil, nil), 200)
+	expect(t, h.do("PUT", "/api/v1/service-targets/"+ids.NewUUID(), map[string]any{"device_id": ids.NewUUID(), "name": "x", "url": "https://example.com/"}, nil), 403)
+	expect(t, h.do("DELETE", "/api/v1/service-targets/"+ids.NewUUID(), nil, nil), 403)
 	r = h.do("POST", "/api/v1/registration-tokens", nil, nil)
 	expect(t, r, 403)
 	if e := decodeBody[api.ErrorResponse](t, r); e.Error.Code != api.CodeReadOnlyDemo {
@@ -517,4 +520,92 @@ func TestAlertsOverHTTP(t *testing.T) {
 	}
 	expect(t, h.do("DELETE", "/api/v1/alert-rules/"+ruleID, nil, nil), 204)
 	expect(t, h.do("DELETE", "/api/v1/alert-rules/"+ruleID, nil, nil), 404)
+}
+
+func TestServiceTargetsOverHTTP(t *testing.T) {
+	h := newHarness(t, false)
+	h.signIn()
+	reg := h.enrol("nas")
+	id := ids.NewUUID()
+	put := func(id string, body map[string]any) *http.Response {
+		return h.do("PUT", "/api/v1/service-targets/"+id, body, nil)
+	}
+	target := map[string]any{"device_id": reg.DeviceID, "name": "Photos", "url": "HTTP://192.168.1.20:80/health", "allow_local": true}
+
+	// Request-forgery shapes are refused before anything is stored.
+	for _, bad := range []map[string]any{
+		{"device_id": reg.DeviceID, "name": "meta", "url": "http://169.254.169.254/latest/meta-data/", "allow_local": true},
+		{"device_id": reg.DeviceID, "name": "meta6", "url": "http://[fd00:ec2::254]/", "allow_local": true},
+		{"device_id": reg.DeviceID, "name": "lan", "url": "http://192.168.1.20/health"},
+		{"device_id": reg.DeviceID, "name": "loop", "url": "http://localhost:8080/"},
+		{"device_id": reg.DeviceID, "name": "file", "url": "file:///etc/passwd", "allow_local": true},
+		{"device_id": reg.DeviceID, "name": "creds", "url": "https://user:pw@example.com/", "allow_local": true},
+		{"device_id": reg.DeviceID, "name": "", "url": "https://example.com/"},
+		{"device_id": reg.DeviceID, "name": "slow", "url": "https://example.com/", "timeout_ms": 60000},
+		{"device_id": ids.NewUUID(), "name": "nobody", "url": "https://example.com/"},
+		{"device_id": reg.DeviceID, "name": "extra", "url": "https://example.com/", "headers": map[string]string{"Authorization": "x"}},
+	} {
+		r := put(ids.NewUUID(), bad)
+		expect(t, r, 400)
+	}
+
+	r := put(id, target)
+	expect(t, r, 201)
+	v := decodeBody[api.ServiceTargetView](t, r)
+	if v.URL != "http://192.168.1.20/health" || !v.Enabled || v.TimeoutMS != 3000 || v.DeviceLabel != "nas" || v.Latest != nil || v.SuccessRate1h != nil {
+		t.Fatalf("created = %+v", v)
+	}
+	// The same endpoint under another spelling is a duplicate.
+	expect(t, put(ids.NewUUID(), map[string]any{"device_id": reg.DeviceID, "name": "dup", "url": "http://192.168.1.20/health", "allow_local": true}), 409)
+	other := h.enrol("laptop")
+	expect(t, put(id, map[string]any{"device_id": other.DeviceID, "name": "Photos", "url": "http://192.168.1.20/health", "allow_local": true}), 400)
+
+	// The agent is told about it and its results are stored.
+	r = h.do("GET", "/api/v1/agent/config", nil, map[string]string{"Authorization": "Bearer " + reg.AgentToken})
+	expect(t, r, 200)
+	if cfg := decodeBody[api.AgentConfig](t, r); len(cfg.Targets) != 1 || cfg.Targets[0].URL != v.URL || !cfg.Targets[0].AllowLocal {
+		t.Fatalf("agent config targets = %+v", cfg.Targets)
+	}
+	now := (*h.now).UTC()
+	code, lat := 200, int64(31)
+	batch := api.IngestBatch{DeviceID: reg.DeviceID, BatchID: ids.NewUUID(), HealthChecks: []api.HealthCheckResult{
+		{TargetID: id, ObservedAt: now.Add(-time.Minute), Seq: 1, Success: true, StatusCode: &code, LatencyMS: &lat},
+		{TargetID: id, ObservedAt: now.Add(-30 * time.Second), Seq: 2, Error: "timeout"},
+		{TargetID: id, ObservedAt: now, Seq: 3, Error: "refused"},
+	}}
+	expect(t, h.do("POST", "/api/v1/ingest", batch, map[string]string{"Authorization": "Bearer " + reg.AgentToken}), 202)
+	// Another device cannot report for this target.
+	batch.DeviceID, batch.BatchID = other.DeviceID, ids.NewUUID()
+	expect(t, h.do("POST", "/api/v1/ingest", batch, map[string]string{"Authorization": "Bearer " + other.AgentToken}), 422)
+
+	r = h.do("GET", "/api/v1/service-targets?device_id="+reg.DeviceID, nil, nil)
+	expect(t, r, 200)
+	list := decodeBody[struct{ Targets []api.ServiceTargetView }](t, r)
+	if len(list.Targets) != 1 {
+		t.Fatalf("targets = %+v", list.Targets)
+	}
+	got := list.Targets[0]
+	if got.ConsecutiveFailures != 2 || got.Checks1h != 3 || got.SuccessRate1h == nil || *got.SuccessRate1h < 0.33 || *got.SuccessRate1h > 0.34 ||
+		got.Latest == nil || got.Latest.Error != "refused" {
+		t.Fatalf("summary = %+v", got)
+	}
+	r = h.do("GET", "/api/v1/service-targets/"+id+"/checks?limit=2", nil, nil)
+	expect(t, r, 200)
+	checks := decodeBody[struct{ Checks []api.HealthCheckView }](t, r)
+	if len(checks.Checks) != 2 || checks.Checks[0].Error != "refused" || checks.Checks[1].Error != "timeout" {
+		t.Fatalf("checks = %+v", checks.Checks)
+	}
+	expect(t, h.do("GET", "/api/v1/service-targets/"+id+"/checks?limit=0", nil, nil), 400)
+	expect(t, h.do("GET", "/api/v1/service-targets/"+ids.NewUUID()+"/checks", nil, nil), 404)
+
+	// Disabling keeps it listed but stops the agent probing it.
+	target["enabled"] = false
+	expect(t, put(id, target), 200)
+	r = h.do("GET", "/api/v1/agent/config", nil, map[string]string{"Authorization": "Bearer " + reg.AgentToken})
+	if cfg := decodeBody[api.AgentConfig](t, r); len(cfg.Targets) != 0 {
+		t.Fatalf("disabled target still sent: %+v", cfg.Targets)
+	}
+	expect(t, h.do("DELETE", "/api/v1/service-targets/"+id, nil, nil), 204)
+	expect(t, h.do("DELETE", "/api/v1/service-targets/"+id, nil, nil), 404)
+	expect(t, h.do("GET", "/api/v1/service-targets/"+id+"/checks", nil, nil), 404)
 }

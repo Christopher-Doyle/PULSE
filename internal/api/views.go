@@ -230,3 +230,50 @@ type AlertDetail struct {
 	AlertView
 	Events []AlertEventView `json:"events"`
 }
+
+// ServiceTargetInput is the body of PUT /api/v1/service-targets/{id}.
+type ServiceTargetInput struct {
+	DeviceID   string `json:"device_id"`
+	Name       string `json:"name"`
+	URL        string `json:"url"`
+	Enabled    *bool  `json:"enabled"`
+	TimeoutMS  *int   `json:"timeout_ms"`
+	AllowLocal bool   `json:"allow_local"`
+}
+
+// Service-target defaults and limits.
+const (
+	DefaultTargetTimeoutMS = 3000
+	MinTargetTimeoutMS     = 100
+	MaxTargetTimeoutMS     = 10000
+	MaxTargetURLLength     = 512
+)
+
+// HealthCheckView is one stored check result.
+type HealthCheckView struct {
+	ID         string    `json:"id"`
+	TargetID   string    `json:"target_id"`
+	ObservedAt time.Time `json:"observed_at"`
+	Success    bool      `json:"success"`
+	StatusCode *int      `json:"status_code"`
+	LatencyMS  *int64    `json:"latency_ms"`
+	Error      string    `json:"error"`
+}
+
+// ServiceTargetView is a target with its recent health.
+type ServiceTargetView struct {
+	ID                  string           `json:"id"`
+	DeviceID            string           `json:"device_id"`
+	DeviceLabel         string           `json:"device_label"`
+	Name                string           `json:"name"`
+	URL                 string           `json:"url"`
+	Enabled             bool             `json:"enabled"`
+	TimeoutMS           int              `json:"timeout_ms"`
+	AllowLocal          bool             `json:"allow_local"`
+	Synthetic           bool             `json:"synthetic"`
+	ConsecutiveFailures int              `json:"consecutive_failures"`
+	SuccessRate1h       *float64         `json:"success_rate_1h"`
+	Checks1h            int              `json:"checks_1h"`
+	Latest              *HealthCheckView `json:"latest"`
+	UpdatedAt           time.Time        `json:"updated_at"`
+}

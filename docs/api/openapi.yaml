@@ -475,7 +475,10 @@ paths:
     get:
       tags: [services]
       summary: Probe targets with latest result and consecutive failures
+      parameters:
+        - { name: device_id, in: query, schema: { type: string, format: uuid } }
       responses:
+        "400": { $ref: "#/components/responses/Error" }
         "200":
           description: Targets.
           content:
@@ -493,9 +496,13 @@ paths:
       tags: [services]
       summary: Create or update a probe target
       description: |
-        Only http and https URLs without credentials. Private, loopback and link-local
-        hosts need `allow_local: true`; cloud metadata addresses are always refused.
-        The agent still probes only URLs that are in its local allowlist file.
+        Only http and https URLs without credentials or fragments; the URL is stored in
+        normalised form (lower-case scheme and host, default port removed). Loopback,
+        private and shared-space addresses need `allow_local: true`; link-local
+        (including cloud metadata), unspecified and multicast addresses are always
+        refused. Host names are checked by the agent after DNS resolution, with the
+        same rules. The agent probes only URLs that are also in its local allowlist
+        file. A target cannot move to another device.
       requestBody:
         required: true
         content:
@@ -523,6 +530,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ServiceTarget" }
         "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
     delete:
       tags: [services]
       summary: Delete a probe target and its history
@@ -548,6 +556,8 @@ paths:
                   checks:
                     type: array
                     items: { $ref: "#/components/schemas/HealthCheck" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
 
   /api/v1/settings:
     get:
@@ -950,9 +960,12 @@ components:
         enabled: { type: boolean }
         timeout_ms: { type: integer }
         allow_local: { type: boolean }
-        consecutive_failures: { type: integer }
-        success_rate_1h: { type: [number, "null"] }
+        synthetic: { type: boolean, description: True for demo targets. }
+        consecutive_failures: { type: integer, description: Failed checks since the last success. }
+        success_rate_1h: { type: [number, "null"], description: Share of successful checks in the last hour, 0 to 1; null without checks. }
+        checks_1h: { type: integer }
         latest: { oneOf: [{ $ref: "#/components/schemas/HealthCheck" }, { type: "null" }] }
+        updated_at: { type: string, format: date-time }
     HealthCheck:
       type: object
       properties:
@@ -962,7 +975,11 @@ components:
         success: { type: boolean }
         status_code: { type: [integer, "null"] }
         latency_ms: { type: [integer, "null"] }
-        error: { type: string }
+        error:
+          type: string
+          description: |
+            Empty on success, otherwise one of timeout, refused, dns, tls, blocked,
+            redirect_blocked, http_status, not_allowlisted, invalid_url or error.
     SettingsInput:
       type: object
       additionalProperties: false

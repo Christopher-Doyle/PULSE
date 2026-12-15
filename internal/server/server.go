@@ -150,6 +150,10 @@ func (s *Server) routes() {
 	m.Handle("GET /api/v1/settings", s.authed(s.getSettings))
 	m.Handle("PUT /api/v1/settings", s.authed(s.putSettings))
 	m.Handle("POST /api/v1/data/purge", s.authed(s.purge))
+	m.Handle("GET /api/v1/service-targets", s.authed(s.listTargets))
+	m.Handle("PUT /api/v1/service-targets/{id}", s.authed(s.putTarget))
+	m.Handle("DELETE /api/v1/service-targets/{id}", s.authed(s.deleteTarget))
+	m.Handle("GET /api/v1/service-targets/{id}/checks", s.authed(s.listChecks))
 	if s.d.Live != nil {
 		m.Handle("GET /api/v1/live", s.authed(func(w http.ResponseWriter, r *http.Request) error {
 			s.d.Live.ServeHTTP(w, r)

@@ -10,15 +10,6 @@ import (
 	"testing"
 )
 
-// notYetImplemented lists documented operations whose handlers have not
-// landed yet. It must be empty at release.
-var notYetImplemented = map[string]bool{
-	"GET /api/v1/service-targets":             true,
-	"PUT /api/v1/service-targets/{id}":        true,
-	"DELETE /api/v1/service-targets/{id}":     true,
-	"GET /api/v1/service-targets/{id}/checks": true,
-}
-
 var httpMethods = map[string]bool{"get": true, "put": true, "post": true, "patch": true, "delete": true}
 
 // documentedOperations reads "METHOD /path" pairs from the paths section of
@@ -84,17 +75,9 @@ func TestOpenAPIMatchesRoutes(t *testing.T) {
 			t.Errorf("route %q is not documented in openapi.yaml", r)
 		}
 	}
-	for op := range notYetImplemented {
-		if !slices.Contains(doc, op) {
-			t.Errorf("notYetImplemented lists %q, which is not documented", op)
-		}
-	}
 	for _, d := range doc {
-		if !slices.Contains(routes, d) && !notYetImplemented[d] {
+		if !slices.Contains(routes, d) {
 			t.Errorf("openapi.yaml documents %q but no route serves it", d)
-		}
-		if slices.Contains(routes, d) && notYetImplemented[d] {
-			t.Errorf("%q is implemented now; remove it from notYetImplemented", d)
 		}
 	}
 }
