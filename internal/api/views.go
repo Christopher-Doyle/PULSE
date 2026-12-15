@@ -145,3 +145,80 @@ type SettingsView struct {
 	ReadOnly                 bool        `json:"read_only"`
 	Storage                  StorageView `json:"storage"`
 }
+
+// AlertRuleInput is the body of PUT /api/v1/alert-rules/{id}. Version is 0
+// to create the rule, or the version being replaced.
+type AlertRuleInput struct {
+	Name             string  `json:"name"`
+	DeviceID         *string `json:"device_id"`
+	Metric           string  `json:"metric"`
+	Op               string  `json:"op"`
+	Threshold        float64 `json:"threshold"`
+	DurationSec      int     `json:"duration_sec"`
+	ClearThreshold   float64 `json:"clear_threshold"`
+	ClearDurationSec int     `json:"clear_duration_sec"`
+	CooldownSec      int     `json:"cooldown_sec"`
+	Enabled          *bool   `json:"enabled"`
+	Version          int     `json:"version"`
+}
+
+// AlertRuleView is a stored rule with its readable sentence.
+type AlertRuleView struct {
+	ID               string    `json:"id"`
+	Name             string    `json:"name"`
+	DeviceID         *string   `json:"device_id"`
+	Metric           string    `json:"metric"`
+	Unit             string    `json:"unit"`
+	Op               string    `json:"op"`
+	Threshold        float64   `json:"threshold"`
+	DurationSec      int       `json:"duration_sec"`
+	ClearThreshold   float64   `json:"clear_threshold"`
+	ClearDurationSec int       `json:"clear_duration_sec"`
+	CooldownSec      int       `json:"cooldown_sec"`
+	Enabled          bool      `json:"enabled"`
+	Version          int       `json:"version"`
+	Sentence         string    `json:"sentence"`
+	OpenAlerts       int       `json:"open_alerts"`
+	CreatedAt        time.Time `json:"created_at"`
+	UpdatedAt        time.Time `json:"updated_at"`
+}
+
+// AlertView is one alert. Metric, unit, thresholds and sentence come from
+// the rule as it was when the alert fired.
+type AlertView struct {
+	ID             string     `json:"id"`
+	RuleID         string     `json:"rule_id"`
+	RuleName       string     `json:"rule_name"`
+	DeviceID       string     `json:"device_id"`
+	DeviceLabel    string     `json:"device_label"`
+	Metric         string     `json:"metric"`
+	Unit           string     `json:"unit"`
+	Op             string     `json:"op"`
+	Threshold      float64    `json:"threshold"`
+	ClearThreshold float64    `json:"clear_threshold"`
+	Sentence       string     `json:"sentence"`
+	State          string     `json:"state"`
+	StartedAt      time.Time  `json:"started_at"`
+	FiredAt        *time.Time `json:"fired_at"`
+	EndedAt        *time.Time `json:"ended_at"`
+	LastObservedAt time.Time  `json:"last_observed_at"`
+	LastValue      *float64   `json:"last_value"`
+	PeakValue      *float64   `json:"peak_value"`
+	AcknowledgedAt *time.Time `json:"acknowledged_at"`
+	AcknowledgedBy *string    `json:"acknowledged_by"`
+	Synthetic      bool       `json:"synthetic"`
+}
+
+// AlertEventView is one step on an alert's timeline.
+type AlertEventView struct {
+	From  string    `json:"from,omitempty"`
+	To    string    `json:"to"`
+	At    time.Time `json:"at"`
+	Value *float64  `json:"value"`
+}
+
+// AlertDetail is an alert with its full timeline.
+type AlertDetail struct {
+	AlertView
+	Events []AlertEventView `json:"events"`
+}

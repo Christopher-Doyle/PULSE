@@ -64,7 +64,7 @@ func TestAlertLifecycleStorage(t *testing.T) {
 	st := RuleState{RuleID: rule.ID, DeviceID: dev.ID, Phase: "firing", PhaseSince: &fired, StartedAt: &now,
 		LastObservedAt: &fired, AlertID: &alertID, Peak: &peak, Last: &last}
 	err = s.ApplyAlertChanges(ctx, []AlertChange{{State: st, Alert: &a, Insert: true, Events: []AlertEvent{
-		{To: "pending", At: now, Value: 92}, {From: "pending", To: "firing", At: fired, Value: 95},
+		{To: "pending", At: now}, {From: "pending", To: "firing", At: fired, Value: &last},
 	}}})
 	if err != nil {
 		t.Fatal(err)
@@ -92,13 +92,13 @@ func TestAlertLifecycleStorage(t *testing.T) {
 	cool := ended.Add(5 * time.Minute)
 	st = RuleState{RuleID: rule.ID, DeviceID: dev.ID, Phase: "ok", LastObservedAt: &ended, CooldownUntil: &cool}
 	if err := s.ApplyAlertChanges(ctx, []AlertChange{{State: st, Alert: &a, Events: []AlertEvent{
-		{From: "firing", To: "recovering", At: ended.Add(-30 * time.Second), Value: 70},
-		{From: "recovering", To: "resolved", At: ended, Value: 70},
+		{From: "firing", To: "recovering", At: ended.Add(-30 * time.Second), Value: &last},
+		{From: "recovering", To: "resolved", At: ended, Value: &last},
 	}}}); err != nil {
 		t.Fatal(err)
 	}
 	evs, _ := s.AlertEvents(ctx, alertID)
-	if len(evs) != 4 || evs[0].From != "" || evs[3].To != "resolved" {
+	if len(evs) != 4 || evs[0].From != "" || evs[0].Value != nil || evs[3].To != "resolved" || *evs[3].Value != 95 {
 		t.Fatalf("events = %+v", evs)
 	}
 	open, _ := s.ListAlerts(ctx, AlertFilter{States: []string{"firing", "recovering"}})

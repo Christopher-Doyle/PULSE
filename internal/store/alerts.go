@@ -175,10 +175,11 @@ func (s *Store) LoadRuleStates(ctx context.Context) ([]RuleState, error) {
 
 // AlertEvent is one entry on an alert's timeline.
 type AlertEvent struct {
-	From  string
-	To    string
-	At    time.Time
-	Value float64
+	From string
+	To   string
+	At   time.Time
+	// Value is the observation that caused the transition, when known.
+	Value *float64
 }
 
 // AlertChange is everything one evaluation step changed for a (rule, device)
@@ -207,8 +208,9 @@ type Alert struct {
 	RuleSnapshot   string
 	AcknowledgedAt *time.Time
 	AcknowledgedBy *string
-	// DeviceLabel is filled in by queries.
-	DeviceLabel string
+	// DeviceLabel and DeviceSynthetic are filled in by queries.
+	DeviceLabel     string
+	DeviceSynthetic bool
 }
 
 func msPtr(t *time.Time) any {
@@ -266,7 +268,7 @@ func (s *Store) ApplyAlertChanges(ctx context.Context, changes []AlertChange) er
 }
 
 const alertCols = `a.id, a.rule_id, a.device_id, a.state, a.started_at, a.fired_at, a.ended_at, a.last_observed_at,
-	a.last_value, a.peak_value, a.rule_snapshot, a.acknowledged_at, a.acknowledged_by, d.label`
+	a.last_value, a.peak_value, a.rule_snapshot, a.acknowledged_at, a.acknowledged_by, d.label, d.synthetic`
 
 func scanAlert(row interface{ Scan(...any) error }) (Alert, error) {
 	var a Alert
@@ -274,8 +276,10 @@ func scanAlert(row interface{ Scan(...any) error }) (Alert, error) {
 	var fired, ended, acked sql.NullInt64
 	var lastV, peak sql.NullFloat64
 	var by sql.NullString
+	var synth int
 	err := row.Scan(&a.ID, &a.RuleID, &a.DeviceID, &a.State, &started, &fired, &ended, &last,
-		&lastV, &peak, &a.RuleSnapshot, &acked, &by, &a.DeviceLabel)
+		&lastV, &peak, &a.RuleSnapshot, &acked, &by, &a.DeviceLabel, &synth)
+	a.DeviceSynthetic = synth == 1
 	if errors.Is(err, sql.ErrNoRows) {
 		return a, ErrNotFound
 	}
@@ -343,7 +347,7 @@ func (s *Store) GetAlert(ctx context.Context, id string) (Alert, error) {
 
 // AlertEvents returns an alert's timeline, oldest first.
 func (s *Store) AlertEvents(ctx context.Context, alertID string) ([]AlertEvent, error) {
-	rows, err := s.r.QueryContext(ctx, `SELECT COALESCE(from_state, ''), to_state, at, COALESCE(value, 0)
+	rows, err := s.r.QueryContext(ctx, `SELECT COALESCE(from_state, ''), to_state, at, value
 		FROM alert_event WHERE alert_id = ? ORDER BY at, id`, alertID)
 	if err != nil {
 		return nil, err
@@ -353,10 +357,14 @@ func (s *Store) AlertEvents(ctx context.Context, alertID string) ([]AlertEvent, 
 	for rows.Next() {
 		var e AlertEvent
 		var at int64
-		if err := rows.Scan(&e.From, &e.To, &at, &e.Value); err != nil {
+		var v sql.NullFloat64
+		if err := rows.Scan(&e.From, &e.To, &at, &v); err != nil {
 			return nil, err
 		}
 		e.At = fromMS(at)
+		if v.Valid {
+			e.Value = &v.Float64
+		}
 		out = append(out, e)
 	}
 	return out, rows.Err()
