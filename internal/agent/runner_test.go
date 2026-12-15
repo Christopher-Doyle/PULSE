@@ -248,8 +248,8 @@ func TestARevokedTokenKeepsBufferingAtTheSlowestPace(t *testing.T) {
 	sender.mu.Lock()
 	attempts := sender.attempts
 	sender.mu.Unlock()
-	if attempts > 5 {
-		t.Fatalf("%d attempts in 250 ms with an 80 ms back-off on 401", attempts)
+	if attempts < 2 || attempts > 5 {
+		t.Fatalf("%d attempts in 250 ms with an 80 ms back-off on 401; want 2 to 5", attempts)
 	}
 	if r.Stats().Buffered == 0 {
 		t.Fatal("samples must stay buffered")
@@ -307,4 +307,31 @@ func TestBatchesWaitForFullSizeOrTheFlushInterval(t *testing.T) {
 			t.Fatalf("a %d-sample batch went before the flush interval", len(b.Samples))
 		}
 	}
+}
+
+// Regression: with a full batch buffered, the sampler signals the sender on
+// every reading. Those signals must not keep restarting a back-off that is
+// longer than the sampling period, or the agent never retries.
+func TestRetriesHappenWhileTheBacklogKeepsGrowing(t *testing.T) {
+	sampler := &fakeSampler{perTick: 50}
+	var down atomic.Bool
+	down.Store(true)
+	sender := &fakeSender{fail: func(int, api.IngestBatch) error {
+		if down.Load() {
+			return errors.New("connection refused")
+		}
+		return nil
+	}}
+	o := fastOptions()
+	o.Interval = 5 * time.Millisecond
+	o.Backoff = Backoff{Base: 40 * time.Millisecond, Max: 40 * time.Millisecond} // 20-40 ms, longer than the interval
+	r := NewRunner(sender, sampler, o)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { _ = r.Run(ctx); close(done) }()
+	waitFor(t, "several failed retries", func() bool { return r.Stats().SendErrors >= 4 })
+	down.Store(false)
+	waitFor(t, "recovery", func() bool { return r.Stats().State == api.StatusHealthy })
+	cancel()
+	<-done
 }

@@ -305,19 +305,14 @@ func (r *Runner) sendLoop(ctx context.Context) {
 	lastFlush := r.o.Now()
 	lastConfig := r.o.Now()
 	attempt := 0
-	var lastErr error
+	// retryAt is fixed once per failure, so the sampler's kicks during a
+	// back-off cannot keep postponing the retry.
+	var retryAt time.Time
 	for {
 		var wait time.Duration
 		switch {
-		case attempt > 0 && Classify(lastErr) == Unauthorized:
-			wait = r.o.Backoff.Max
 		case attempt > 0:
-			var retryAfter time.Duration
-			var he *HTTPError
-			if errors.As(lastErr, &he) {
-				retryAfter = he.RetryAfter
-			}
-			wait = r.o.Backoff.Delay(attempt, retryAfter, r.o.Rand)
+			wait = retryAt.Sub(r.o.Now())
 		case r.buf.Len() >= r.o.BatchSize:
 			wait = 0
 		default:
@@ -351,7 +346,7 @@ func (r *Runner) sendLoop(ctx context.Context) {
 			if attempt > 0 {
 				r.o.Log.Info("delivery resumed", "after_attempts", attempt, "buffered", r.buf.Len())
 			}
-			attempt, lastErr = 0, nil
+			attempt = 0
 			if r.o.Now().Sub(lastConfig) >= r.o.ConfigEvery {
 				lastConfig = r.o.Now()
 				r.applyConfig(ctx)
@@ -359,7 +354,16 @@ func (r *Runner) sendLoop(ctx context.Context) {
 			continue
 		}
 		attempt++
-		lastErr = err
+		var retryAfter time.Duration
+		var he *HTTPError
+		if errors.As(err, &he) {
+			retryAfter = he.RetryAfter
+		}
+		delay := r.o.Backoff.Delay(attempt, retryAfter, r.o.Rand)
+		if Classify(err) == Unauthorized {
+			delay = max(r.o.Backoff.Max, retryAfter)
+		}
+		retryAt = r.o.Now().Add(delay)
 		switch {
 		case ctx.Err() != nil:
 			return
