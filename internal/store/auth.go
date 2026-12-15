@@ -40,6 +40,26 @@ func (s *Store) CreateOwner(ctx context.Context, o Owner) error {
 	return nil
 }
 
+// ResetOwner deletes the owner account and every owner session, so the
+// next visit to the dashboard offers first-run setup again. Devices, data
+// and settings are kept. It reports whether there was an owner.
+func (s *Store) ResetOwner(ctx context.Context) (bool, error) {
+	var had bool
+	err := s.withTx(ctx, func(tx *sql.Tx) error {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM session WHERE kind = 'owner'`); err != nil {
+			return err
+		}
+		r, err := tx.ExecContext(ctx, `DELETE FROM owner`)
+		if err != nil {
+			return err
+		}
+		n, _ := r.RowsAffected()
+		had = n > 0
+		return nil
+	})
+	return had, err
+}
+
 // Session is a dashboard session (ID stored hashed).
 type Session struct {
 	IDHash    string

@@ -8,6 +8,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -37,6 +38,8 @@ func main() {
 		fmt.Printf("pulse-server %s (%s)\n", v.Version, v.Commit)
 	case "migrate":
 		err = runMigrate(ctx)
+	case "reset-owner":
+		err = runResetOwner(ctx, os.Args[2:])
 	case "serve":
 		err = runServe(ctx)
 	case "demo":
@@ -51,7 +54,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: pulse-server <serve|demo|migrate|version>")
+	fmt.Fprintln(os.Stderr, "usage: pulse-server <serve|demo|migrate|reset-owner|version>")
 	os.Exit(2)
 }
 
@@ -79,6 +82,41 @@ func runMigrate(ctx context.Context) error {
 	for _, name := range res.Applied {
 		fmt.Printf("applied %s\n", name)
 	}
+	return nil
+}
+
+// runResetOwner deletes the owner account so the dashboard offers first-run
+// setup again: the way back in after a lost password. It needs access to
+// the data directory, which already allows reading everything stored.
+func runResetOwner(ctx context.Context, args []string) error {
+	if len(args) != 1 || args[0] != "--yes" {
+		return errors.New("reset-owner deletes the owner account and signs the owner out; devices, data and settings are kept, " +
+			"and the next visit to the dashboard creates a new owner. Run it again with --yes to confirm")
+	}
+	cfg, err := config.Load(".env", false)
+	if err != nil {
+		return err
+	}
+	st, err := store.Open(cfg.DatabasePath, store.Options{})
+	if err != nil {
+		return err
+	}
+	defer st.Close()
+	if err := st.CheckSchema(ctx); err != nil {
+		return fmt.Errorf("%s: %w (run pulse-server migrate first)", cfg.DatabasePath, err)
+	}
+	had, err := st.ResetOwner(ctx)
+	if err != nil {
+		return err
+	}
+	if !had {
+		fmt.Println("there is no owner account; the dashboard already offers setup")
+		return nil
+	}
+	if err := st.Audit(ctx, store.AuditEvent{Actor: "cli", Action: "owner.reset"}); err != nil {
+		return err
+	}
+	fmt.Println("owner account deleted. Open the dashboard on this computer to create a new one")
 	return nil
 }
 
