@@ -231,6 +231,21 @@ paths:
     post:
       tags: [devices]
       summary: Create a single-use registration token (valid 15 minutes, shown once)
+      description: >
+        Without a body the token enrols one new device. With `device_id` it is
+        bound to that device and can only re-register its agent
+        (`pulse-agent register --replace`), which replaces the device's agent
+        token and keeps its history. An unbound token can never take over an
+        existing device.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                device_id: { type: string, format: uuid }
       responses:
         "201":
           description: Token created.
@@ -243,7 +258,9 @@ paths:
                     required: [token]
                     properties:
                       token: { type: string }
+        "400": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
 
   /api/v1/overview:
     get:
@@ -811,7 +828,14 @@ components:
         created_at: { type: string, format: date-time }
         expires_at: { type: string, format: date-time }
         used_at: { type: [string, "null"], format: date-time }
-        device_id: { type: [string, "null"], format: uuid }
+        device_id:
+          type: [string, "null"]
+          format: uuid
+          description: The device the token enrolled or re-registered, once used.
+        for_device_id:
+          type: [string, "null"]
+          format: uuid
+          description: Set on a token that can only re-register this device.
     LatestValue:
       type: object
       properties:

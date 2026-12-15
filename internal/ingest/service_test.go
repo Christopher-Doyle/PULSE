@@ -55,7 +55,7 @@ func newEnv(t *testing.T) *env {
 func (e *env) registerDevice(t *testing.T) (store.Device, string) {
 	t.Helper()
 	ctx := context.Background()
-	tok, _, err := e.svc.NewRegistrationToken(ctx)
+	tok, _, err := e.svc.NewRegistrationToken(ctx, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -136,7 +136,7 @@ func TestBatchForAnotherDeviceForbidden(t *testing.T) {
 func TestRegistrationTokenSingleUseAndRotation(t *testing.T) {
 	ctx := context.Background()
 	e := newEnv(t)
-	tok, _, _ := e.svc.NewRegistrationToken(ctx)
+	tok, _, _ := e.svc.NewRegistrationToken(ctx, "")
 	first, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok, Label: "a"})
 	if err != nil {
 		t.Fatal(err)
@@ -144,8 +144,30 @@ func TestRegistrationTokenSingleUseAndRotation(t *testing.T) {
 	if _, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok, Label: "b"}); httpStatus(err) != http.StatusUnauthorized {
 		t.Fatalf("reuse = %v", err)
 	}
-	// Rotation: a fresh owner-issued token re-keys the existing device.
-	tok2, _, _ := e.svc.NewRegistrationToken(ctx)
+	// Rotation needs a token the owner bound to this device. An unbound
+	// token, or one bound to another device, cannot take the device over,
+	// and is not used up by trying.
+	other, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: mustToken(t, e, ""), Label: "other"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	unbound := mustToken(t, e, "")
+	for _, tk := range []string{unbound, mustToken(t, e, other.DeviceID)} {
+		if _, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tk, Label: "a", ReplaceDeviceID: first.DeviceID}); httpStatus(err) != http.StatusUnauthorized {
+			t.Fatalf("rotation with a token not bound to the device = %v", err)
+		}
+	}
+	if _, err := e.svc.Authenticate(ctx, "Bearer "+first.AgentToken); err != nil {
+		t.Fatalf("a refused rotation revoked the device's token: %v", err)
+	}
+	if _, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: unbound, Label: "new"}); err != nil {
+		t.Fatalf("the unbound token must still enrol a new device: %v", err)
+	}
+	bound := mustToken(t, e, first.DeviceID)
+	if _, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: bound, Label: "x"}); httpStatus(err) != http.StatusUnauthorized {
+		t.Fatalf("a bound token enrolled a new device: %v", err)
+	}
+	tok2 := bound
 	rot, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok2, Label: "a", ReplaceDeviceID: first.DeviceID})
 	if err != nil || rot.DeviceID != first.DeviceID || rot.AgentToken == first.AgentToken {
 		t.Fatalf("rotate = %+v, %v", rot, err)
@@ -157,7 +179,7 @@ func TestRegistrationTokenSingleUseAndRotation(t *testing.T) {
 		t.Fatalf("new token rejected: %v", err)
 	}
 	// Expired token.
-	tok3, _, _ := e.svc.NewRegistrationToken(ctx)
+	tok3, _, _ := e.svc.NewRegistrationToken(ctx, "")
 	*e.now = e.now.Add(RegistrationTTL + time.Second)
 	if _, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok3, Label: "c"}); httpStatus(err) != 401 {
 		t.Fatalf("expired = %v", err)
@@ -222,11 +244,20 @@ func TestRegistrationLimitIsPerClientAddress(t *testing.T) {
 	if _, err := e.svc.Register(ctx, "203.0.113.7", api.RegisterRequest{RegistrationToken: "guess", Label: "x"}); httpStatus(err) != 429 {
 		t.Fatalf("11th attempt from one address = %v, want 429", err)
 	}
-	tok, _, err := e.svc.NewRegistrationToken(ctx)
+	tok, _, err := e.svc.NewRegistrationToken(ctx, "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, err := e.svc.Register(ctx, "192.0.2.1", api.RegisterRequest{RegistrationToken: tok, Label: "workstation"}); err != nil {
 		t.Fatalf("registration from another address = %v", err)
 	}
+}
+
+func mustToken(t *testing.T, e *env, forDevice string) string {
+	t.Helper()
+	tok, _, err := e.svc.NewRegistrationToken(context.Background(), forDevice)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return tok
 }

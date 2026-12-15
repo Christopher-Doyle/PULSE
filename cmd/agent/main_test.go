@@ -145,7 +145,7 @@ func TestAgentAgainstTheRealServerThroughAnOutage(t *testing.T) {
 	srv := &server{t: t, cfg: newConfig(t)}
 	var regToken string
 	srv.start(func(ctx context.Context, c *app.Components) error {
-		tok, _, err := c.Ingest.NewRegistrationToken(ctx)
+		tok, _, err := c.Ingest.NewRegistrationToken(ctx, "")
 		regToken = tok
 		return err
 	})
@@ -244,7 +244,7 @@ func TestStatusReportsWithoutTheToken(t *testing.T) {
 	srv := &server{t: t, cfg: newConfig(t)}
 	var regToken string
 	srv.start(func(ctx context.Context, c *app.Components) error {
-		tok, _, err := c.Ingest.NewRegistrationToken(ctx)
+		tok, _, err := c.Ingest.NewRegistrationToken(ctx, "")
 		regToken = tok
 		return err
 	})

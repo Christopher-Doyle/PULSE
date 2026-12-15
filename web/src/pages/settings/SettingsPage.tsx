@@ -2,7 +2,8 @@ import { IconKey, IconMoon, IconSun } from "@tabler/icons-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useLive, useNow, useSession } from "../../app/contexts";
 import { setTheme, useTheme } from "../../app/theme";
-import { CopyButton } from "../../components/CopyButton";
+import { TokenReveal } from "../../components/TokenReveal";
+import { registerCommand } from "../../lib/agentCommand";
 import { TypedConfirm } from "../../components/TypedConfirm";
 import { api, ApiError } from "../../lib/api";
 import { formatBytes, formatDateTime, formatDuration } from "../../lib/format";
@@ -101,10 +102,6 @@ function Registration({ readOnly }: { readOnly: boolean }) {
     }
   };
 
-  const command = fresh?.token
-    ? `pulse-agent register --server ${window.location.origin} --token ${fresh.token}`
-    : "";
-
   return (
     <section className="panel" id="agents" aria-labelledby="agents-title">
       <div className="panel-header">
@@ -138,23 +135,12 @@ function Registration({ readOnly }: { readOnly: boolean }) {
           </p>
         )}
         {fresh?.token && (
-          <div className="token-reveal" role="status">
-            <p>
-              <strong>Copy this command now.</strong> The token is shown only once and cannot be
-              retrieved later.
-            </p>
-            <pre className="num token-command">{command}</pre>
-            <div className="token-actions">
-              <CopyButton text={command} label="Copy command" />
-              <CopyButton text={fresh.token} label="Copy token only" />
-              <button type="button" className="btn btn-ghost" onClick={() => setFresh(null)}>
-                Done
-              </button>
-            </div>
-            <p className="muted">
-              Expires <span className="num">{formatDateTime(fresh.expires_at)}</span>.
-            </p>
-          </div>
+          <TokenReveal
+            token={fresh.token}
+            command={registerCommand(fresh.token)}
+            expiresAt={fresh.expires_at}
+            onDone={() => setFresh(null)}
+          />
         )}
         {tokens.length > 0 && (
           <table className="table">
@@ -184,7 +170,13 @@ function Registration({ readOnly }: { readOnly: boolean }) {
                         </span>
                       )}
                     </td>
-                    <td>{t.device_id ? (devices[t.device_id]?.label ?? "deleted device") : "—"}</td>
+                    <td>
+                      {t.device_id
+                        ? (devices[t.device_id]?.label ?? "deleted device")
+                        : t.for_device_id
+                          ? `re-register ${devices[t.for_device_id]?.label ?? "deleted device"}`
+                          : "—"}
+                    </td>
                   </tr>
                 );
               })}

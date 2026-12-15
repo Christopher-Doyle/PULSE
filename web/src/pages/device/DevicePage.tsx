@@ -1,4 +1,12 @@
-import { IconAlertOctagon, IconDownload, IconPencil, IconTrash } from "@tabler/icons-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import {
+  IconAlertOctagon,
+  IconDownload,
+  IconKey,
+  IconPencil,
+  IconTrash,
+  IconX,
+} from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useLive, useLiveStore, useNow, useSession } from "../../app/contexts";
@@ -6,12 +14,14 @@ import { ArcGauge } from "../../components/ArcGauge";
 import { HistoryChart } from "../../components/HistoryChart";
 import { NoSignal } from "../../components/NoSignal";
 import { DeviceStatusBadge } from "../../components/StatusBadge";
+import { TokenReveal } from "../../components/TokenReveal";
+import { registerCommand } from "../../lib/agentCommand";
 import { TypedConfirm } from "../../components/TypedConfirm";
 import { api, ApiError } from "../../lib/api";
 import { autoResolution, MAX_RANGE, RANGES, rangeMs } from "../../lib/chart";
 import { formatAge, formatBytes, formatDateTime, formatValue } from "../../lib/format";
 import { displayStatus } from "../../lib/live";
-import type { DeviceView, Resolution } from "../../lib/types";
+import type { DeviceView, RegistrationTokenView, Resolution } from "../../lib/types";
 import { useSeries } from "../../lib/useSeries";
 import { useThresholds, type Threshold } from "../../lib/useThresholds";
 import "./device.css";
@@ -315,6 +325,7 @@ function DeviceActions({ device: d }: { device: DeviceView }) {
   const [label, setLabel] = useState(d.label);
   const [renameError, setRenameError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [reregistering, setReregistering] = useState(false);
 
   const rename = async (e: FormEvent) => {
     e.preventDefault();
@@ -372,6 +383,10 @@ function DeviceActions({ device: d }: { device: DeviceView }) {
           <IconPencil size={14} aria-hidden="true" /> Rename
         </button>
       )}
+      <button type="button" className="btn" onClick={() => setReregistering(true)}>
+        <IconKey size={14} aria-hidden="true" /> Re-register agent
+      </button>
+      <ReregisterDialog device={d} open={reregistering} onOpenChange={setReregistering} />
       <button type="button" className="btn btn-danger" onClick={() => setDeleting(true)}>
         <IconTrash size={14} aria-hidden="true" /> Delete
       </button>
@@ -394,5 +409,100 @@ function DeviceActions({ device: d }: { device: DeviceView }) {
         </p>
       </TypedConfirm>
     </div>
+  );
+}
+
+/**
+ * Issues a registration token bound to this device, for the agent command
+ * that gives the device a new credential while keeping its history. Only a
+ * token bound to the device can do that.
+ */
+function ReregisterDialog({
+  device: d,
+  open,
+  onOpenChange,
+}: {
+  device: DeviceView;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [fresh, setFresh] = useState<RegistrationTokenView | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const change = (next: boolean) => {
+    if (!next) {
+      setFresh(null);
+      setError(null);
+    }
+    onOpenChange(next);
+  };
+
+  const create = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setFresh(await api.createRegistrationToken(d.id));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "The token could not be created.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog.Root open={open} onOpenChange={change}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="scrim" />
+        <Dialog.Content className="sheet panel">
+          <div className="panel-header">
+            <Dialog.Title asChild>
+              <h2 className="label">Re-register agent</h2>
+            </Dialog.Title>
+            <Dialog.Close className="btn btn-ghost btn-icon" aria-label="Close">
+              <IconX size={16} aria-hidden="true" />
+            </Dialog.Close>
+          </div>
+          <div className="panel-body confirm-body">
+            <Dialog.Description asChild>
+              <div className="confirm-text">
+                <p>
+                  Gives the agent on <strong>{d.label}</strong> a new credential and keeps the
+                  device&rsquo;s history. Use it after reinstalling the agent or when its token was
+                  refused. The old credential stops working as soon as the command runs.
+                </p>
+                <p className="muted">
+                  The token works once, only for this device, and expires after 15 minutes.
+                </p>
+              </div>
+            </Dialog.Description>
+            {error && (
+              <p className="field-error" role="alert">
+                {error}
+              </p>
+            )}
+            {fresh?.token ? (
+              <TokenReveal
+                token={fresh.token}
+                command={registerCommand(fresh.token, true)}
+                expiresAt={fresh.expires_at}
+              />
+            ) : (
+              <div className="confirm-actions">
+                <Dialog.Close className="btn">Cancel</Dialog.Close>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => void create()}
+                  disabled={busy}
+                >
+                  {busy ? "Creating…" : "Create token for this device"}
+                </button>
+              </div>
+            )}
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

@@ -1,0 +1,25 @@
+.token-reveal {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2);
+  border: 1px dashed var(--accent);
+  border-radius: var(--r-control);
+  background: var(--accent-wash);
+}
+
+.token-command {
+  margin: 0;
+  padding: var(--s-1) 12px;
+  overflow-x: auto;
+  border-radius: var(--r-chip);
+  background: var(--panel-sunk);
+  font-size: var(--text-sm);
+  white-space: pre;
+  user-select: all;
+}
+
+.token-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}

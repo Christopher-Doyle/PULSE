@@ -78,6 +78,12 @@ type PurgeConfirm struct {
 }
 
 // RegistrationTokenView never includes the token value except at creation.
+// RegistrationTokenRequest optionally binds a new registration token to an
+// existing device, for re-registering that device's agent.
+type RegistrationTokenRequest struct {
+	DeviceID string `json:"device_id,omitempty"`
+}
+
 type RegistrationTokenView struct {
 	ID        string     `json:"id"`
 	Token     string     `json:"token,omitempty"`
@@ -85,6 +91,8 @@ type RegistrationTokenView struct {
 	ExpiresAt time.Time  `json:"expires_at"`
 	UsedAt    *time.Time `json:"used_at"`
 	DeviceID  *string    `json:"device_id"`
+	// ForDeviceID is set on a token that can only re-register that device.
+	ForDeviceID *string `json:"for_device_id"`
 }
 
 // Point is one series value.

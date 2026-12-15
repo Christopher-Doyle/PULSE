@@ -159,19 +159,22 @@ type RegistrationToken struct {
 	CreatedAt time.Time
 	ExpiresAt time.Time
 	UsedAt    *time.Time
-	DeviceID  *string
+	DeviceID  *string // the device it enrolled or rotated, once used
+	// ForDeviceID binds the token to one existing device: it can then only
+	// rotate that device's agent token.
+	ForDeviceID *string
 }
 
 // CreateRegistrationToken stores a new token hash.
 func (s *Store) CreateRegistrationToken(ctx context.Context, t RegistrationToken) error {
-	_, err := s.w.ExecContext(ctx, `INSERT INTO registration_token (id, token_hash, created_at, expires_at) VALUES (?, ?, ?, ?)`,
-		t.ID, t.TokenHash, ms(t.CreatedAt), ms(t.ExpiresAt))
+	_, err := s.w.ExecContext(ctx, `INSERT INTO registration_token (id, token_hash, created_at, expires_at, for_device_id) VALUES (?, ?, ?, ?, ?)`,
+		t.ID, t.TokenHash, ms(t.CreatedAt), ms(t.ExpiresAt), t.ForDeviceID)
 	return err
 }
 
 // ListRegistrationTokens returns tokens, newest first, at most 100.
 func (s *Store) ListRegistrationTokens(ctx context.Context) ([]RegistrationToken, error) {
-	rows, err := s.r.QueryContext(ctx, `SELECT id, created_at, expires_at, used_at, device_id
+	rows, err := s.r.QueryContext(ctx, `SELECT id, created_at, expires_at, used_at, device_id, for_device_id
 		FROM registration_token ORDER BY created_at DESC LIMIT 100`)
 	if err != nil {
 		return nil, err
@@ -182,13 +185,16 @@ func (s *Store) ListRegistrationTokens(ctx context.Context) ([]RegistrationToken
 		var t RegistrationToken
 		var c, e int64
 		var used sql.NullInt64
-		var dev sql.NullString
-		if err := rows.Scan(&t.ID, &c, &e, &used, &dev); err != nil {
+		var dev, forDev sql.NullString
+		if err := rows.Scan(&t.ID, &c, &e, &used, &dev, &forDev); err != nil {
 			return nil, err
 		}
 		t.CreatedAt, t.ExpiresAt, t.UsedAt = fromMS(c), fromMS(e), nullMS(used)
 		if dev.Valid {
 			t.DeviceID = &dev.String
+		}
+		if forDev.Valid {
+			t.ForDeviceID = &forDev.String
 		}
 		out = append(out, t)
 	}
@@ -199,8 +205,10 @@ func (s *Store) ListRegistrationTokens(ctx context.Context) ([]RegistrationToken
 // tokens alike, so callers cannot probe which case applied.
 var ErrTokenInvalid = errors.New("store: registration token invalid")
 
-// ReplaceDeviceToken consumes a registration token and rotates an existing
-// device's agent token in one transaction (re-registration keeps history).
+// ReplaceDeviceToken consumes a registration token bound to the device and
+// rotates the device's agent token in one transaction (re-registration
+// keeps history). A token bound to another device, or to none, is refused
+// and left unused.
 func (s *Store) ReplaceDeviceToken(ctx context.Context, regTokenHash, deviceID, newTokenHash string) error {
 	now := s.now()
 	return s.withTx(ctx, func(tx *sql.Tx) error {
@@ -213,7 +221,8 @@ func (s *Store) ReplaceDeviceToken(ctx context.Context, regTokenHash, deviceID, 
 			return ErrTokenInvalid
 		}
 		res, err := tx.ExecContext(ctx, `UPDATE registration_token SET used_at = ?, device_id = ?
-			WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?`, ms(now), deviceID, regTokenHash, ms(now))
+			WHERE token_hash = ? AND used_at IS NULL AND expires_at > ? AND for_device_id = ?`,
+			ms(now), deviceID, regTokenHash, ms(now), deviceID)
 		if err != nil {
 			return err
 		}
@@ -227,12 +236,12 @@ func (s *Store) ReplaceDeviceToken(ctx context.Context, regTokenHash, deviceID, 
 
 // RegisterDevice atomically consumes a registration token and creates the
 // device. The token is marked used in the same transaction, so it can never
-// enrol two devices.
+// enrol two devices. A token bound to an existing device cannot enrol one.
 func (s *Store) RegisterDevice(ctx context.Context, tokenHash string, d Device) error {
 	now := s.now()
 	return s.withTx(ctx, func(tx *sql.Tx) error {
 		res, err := tx.ExecContext(ctx, `UPDATE registration_token SET used_at = ?
-			WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?`, ms(now), tokenHash, ms(now))
+			WHERE token_hash = ? AND used_at IS NULL AND expires_at > ? AND for_device_id IS NULL`, ms(now), tokenHash, ms(now))
 		if err != nil {
 			return err
 		}

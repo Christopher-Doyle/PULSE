@@ -1,11 +1,14 @@
 package server
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
 	"github.com/Christopher-Doyle/PULSE/internal/api"
 	"github.com/Christopher-Doyle/PULSE/internal/httpx"
+	"github.com/Christopher-Doyle/PULSE/internal/ids"
+	"github.com/Christopher-Doyle/PULSE/internal/store"
 )
 
 const rollupStaleAfter = 5 * time.Minute
@@ -60,12 +63,32 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (s *Server) createRegistrationToken(w http.ResponseWriter, r *http.Request) error {
-	tok, rec, err := s.d.Ingest.NewRegistrationToken(r.Context())
+	var req api.RegistrationTokenRequest
+	if err := httpx.DecodeOptionalJSON(w, r, 1<<10, &req); err != nil {
+		return err
+	}
+	if req.DeviceID != "" {
+		if !ids.IsUUID(req.DeviceID) {
+			return httpx.Validation(api.FieldError{Field: "device_id", Message: "must be a device UUID"})
+		}
+		d, err := s.d.Store.GetDevice(r.Context(), req.DeviceID)
+		if errors.Is(err, store.ErrNotFound) {
+			return httpx.Errorf(http.StatusNotFound, api.CodeNotFound, "no such device")
+		}
+		if err != nil {
+			return err
+		}
+		if d.Synthetic {
+			return httpx.Validation(api.FieldError{Field: "device_id", Message: "is a synthetic demo device"})
+		}
+	}
+	tok, rec, err := s.d.Ingest.NewRegistrationToken(r.Context(), req.DeviceID)
 	if err != nil {
 		return err
 	}
-	s.audit(r, "registration_token.create", rec.ID, nil)
-	httpx.WriteJSON(w, http.StatusCreated, api.RegistrationTokenView{ID: rec.ID, Token: tok, CreatedAt: rec.CreatedAt, ExpiresAt: rec.ExpiresAt})
+	s.audit(r, "registration_token.create", rec.ID, map[string]any{"for_device_id": req.DeviceID})
+	httpx.WriteJSON(w, http.StatusCreated, api.RegistrationTokenView{ID: rec.ID, Token: tok, CreatedAt: rec.CreatedAt,
+		ExpiresAt: rec.ExpiresAt, ForDeviceID: rec.ForDeviceID})
 	return nil
 }
 
@@ -76,7 +99,8 @@ func (s *Server) listRegistrationTokens(w http.ResponseWriter, r *http.Request) 
 	}
 	out := make([]api.RegistrationTokenView, 0, len(toks))
 	for _, t := range toks {
-		out = append(out, api.RegistrationTokenView{ID: t.ID, CreatedAt: t.CreatedAt, ExpiresAt: t.ExpiresAt, UsedAt: t.UsedAt, DeviceID: t.DeviceID})
+		out = append(out, api.RegistrationTokenView{ID: t.ID, CreatedAt: t.CreatedAt, ExpiresAt: t.ExpiresAt, UsedAt: t.UsedAt,
+			DeviceID: t.DeviceID, ForDeviceID: t.ForDeviceID})
 	}
 	httpx.WriteJSON(w, http.StatusOK, map[string]any{"tokens": out})
 	return nil

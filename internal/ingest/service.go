@@ -197,10 +197,15 @@ func (s *Service) store(ctx context.Context, dev store.Device, batchID string, v
 
 // NewRegistrationToken creates a single-use token valid for RegistrationTTL.
 // The plain token is returned once and never stored.
-func (s *Service) NewRegistrationToken(ctx context.Context) (string, store.RegistrationToken, error) {
+// With forDevice set, the token can only re-register that device's agent
+// (pulse-agent register --replace); otherwise it can only enrol a new one.
+func (s *Service) NewRegistrationToken(ctx context.Context, forDevice string) (string, store.RegistrationToken, error) {
 	tok := ids.NewToken(ids.RegistrationTokenPrefix)
 	now := s.now()
 	rec := store.RegistrationToken{ID: ids.NewUUID(), TokenHash: ids.HashToken(tok), CreatedAt: now, ExpiresAt: now.Add(RegistrationTTL)}
+	if forDevice != "" {
+		rec.ForDeviceID = &forDevice
+	}
 	if err := s.st.CreateRegistrationToken(ctx, rec); err != nil {
 		return "", rec, err
 	}

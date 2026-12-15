@@ -166,6 +166,10 @@ export const api = {
 
   registrationTokens: () =>
     request<{ tokens: RegistrationTokenView[] }>("GET", "/api/v1/registration-tokens"),
-  createRegistrationToken: () =>
-    request<RegistrationTokenView>("POST", "/api/v1/registration-tokens"),
+  createRegistrationToken: (deviceId?: string) =>
+    request<RegistrationTokenView>(
+      "POST",
+      "/api/v1/registration-tokens",
+      deviceId ? { device_id: deviceId } : undefined,
+    ),
 };

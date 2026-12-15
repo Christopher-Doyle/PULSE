@@ -694,6 +694,36 @@ func TestServiceTargetsOverHTTP(t *testing.T) {
 	expect(t, h.do("GET", "/api/v1/service-targets/"+id+"/checks", nil, nil), 404)
 }
 
+// A token the owner binds to a device re-registers that device and nothing
+// else; an ordinary enrolment token cannot take a device over.
+func TestReRegistrationNeedsATokenBoundToTheDevice(t *testing.T) {
+	h := newHarness(t, false)
+	h.signIn()
+	dev := h.enrol("workstation")
+
+	r := h.do("POST", "/api/v1/registration-tokens", nil, nil)
+	expect(t, r, 201)
+	unbound := decodeBody[api.RegistrationTokenView](t, r)
+	expect(t, h.do("POST", "/api/v1/devices/register",
+		api.RegisterRequest{RegistrationToken: unbound.Token, Label: "x", ReplaceDeviceID: dev.DeviceID}, nil), 401)
+
+	expect(t, h.do("POST", "/api/v1/registration-tokens", map[string]string{"device_id": "not-a-uuid"}, nil), 400)
+	expect(t, h.do("POST", "/api/v1/registration-tokens", map[string]string{"device_id": "00000000-0000-4000-8000-000000000000"}, nil), 404)
+
+	r = h.do("POST", "/api/v1/registration-tokens", api.RegistrationTokenRequest{DeviceID: dev.DeviceID}, nil)
+	expect(t, r, 201)
+	bound := decodeBody[api.RegistrationTokenView](t, r)
+	if bound.ForDeviceID == nil || *bound.ForDeviceID != dev.DeviceID {
+		t.Fatalf("for_device_id = %v", bound.ForDeviceID)
+	}
+	r = h.do("POST", "/api/v1/devices/register",
+		api.RegisterRequest{RegistrationToken: bound.Token, Label: "x", ReplaceDeviceID: dev.DeviceID}, nil)
+	expect(t, r, 201)
+	if got := decodeBody[api.RegisterResponse](t, r); got.DeviceID != dev.DeviceID || got.AgentToken == dev.AgentToken {
+		t.Fatalf("re-registration = %+v", got)
+	}
+}
+
 // A JSON body must say so. Browsers can send form and text bodies across
 // sites without a preflight, so those content types, or none, are refused.
 func TestMutationsRequireAJSONContentType(t *testing.T) {

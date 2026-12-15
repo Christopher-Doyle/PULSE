@@ -108,6 +108,8 @@ export interface RegistrationTokenView {
   expires_at: string;
   used_at: string | null;
   device_id: string | null;
+  /** Set on a token that can only re-register this device. */
+  for_device_id: string | null;
 }
 
 export interface StorageView {
