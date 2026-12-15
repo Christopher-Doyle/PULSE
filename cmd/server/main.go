@@ -1,19 +1,74 @@
 // Command pulse-server runs the PULSE ingestion server and dashboard.
+//
+//	pulse-server migrate   apply pending database migrations (backs up first)
+//	pulse-server serve     run the server against the owner database
+//	pulse-server demo      run with the synthetic demo source and a separate demo database
+//	pulse-server version   print build information
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
+	"os/signal"
+	"syscall"
 
+	"github.com/Christopher-Doyle/PULSE/internal/config"
+	"github.com/Christopher-Doyle/PULSE/internal/store"
 	"github.com/Christopher-Doyle/PULSE/internal/version"
 )
 
 func main() {
-	if len(os.Args) > 1 && os.Args[1] == "version" {
+	if len(os.Args) < 2 {
+		usage()
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	var err error
+	switch os.Args[1] {
+	case "version":
 		v := version.Get()
 		fmt.Printf("pulse-server %s (%s)\n", v.Version, v.Commit)
-		return
+	case "migrate":
+		err = runMigrate(ctx)
+	default:
+		usage()
 	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "pulse-server:", err)
+		os.Exit(1)
+	}
+}
+
+func usage() {
 	fmt.Fprintln(os.Stderr, "usage: pulse-server <serve|demo|migrate|version>")
 	os.Exit(2)
+}
+
+func runMigrate(ctx context.Context) error {
+	cfg, err := config.Load(".env", false)
+	if err != nil {
+		return err
+	}
+	st, err := store.Open(cfg.DatabasePath, store.Options{})
+	if err != nil {
+		return err
+	}
+	defer st.Close()
+	res, err := st.Migrate(ctx)
+	if err != nil {
+		return err
+	}
+	if res.BackupPath != "" {
+		fmt.Printf("backup written to %s\n", res.BackupPath)
+	}
+	if len(res.Applied) == 0 {
+		fmt.Printf("%s is up to date\n", cfg.DatabasePath)
+		return nil
+	}
+	for _, name := range res.Applied {
+		fmt.Printf("applied %s\n", name)
+	}
+	return nil
 }
