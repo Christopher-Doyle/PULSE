@@ -5,8 +5,8 @@ cover it), **verified** (exercised end to end against a running build).
 
 ## Current milestone
 
-M5 — web design system. M0–M4 (foundation, storage, ingest, HTTP API,
-live stream and synthetic demo) are complete on the server side.
+M8 — the agent. M0–M7 (foundation, storage, ingest, HTTP API, live
+stream, synthetic demo, dashboard and alerts) are complete.
 
 ## Environment
 
@@ -36,11 +36,20 @@ Recorded on 2026-12-15 on the development machine.
 - `pulse-server demo`: a deterministic SYNTHETIC fleet with seeded history
   and live traffic through the real ingest path. Seeding takes about 6 s on
   the machine above (`go test -bench SeedDefault ./internal/demo`).
+- Dashboard: fleet tiles with sparklines, device detail (gauges, history
+  charts with gaps and warm-up marked, CSV export, rename and delete),
+  explorer, settings (registration tokens, retention with a disk projection,
+  purge), command palette and keyboard shortcuts.
+- Alerts: rules with duration, hysteresis and cooldown evaluated on ingest;
+  state persisted so a pending breach survives a restart; alert centre with
+  rule sentences, state timelines and acknowledgement; thresholds drawn on
+  gauges and charts. The demo replays its rules over the seeded history.
 
 ## Not yet built
 
-- Dashboard UI (M5–M6), alert evaluation (M7), the agent (M8), service-check
-  probing and its API (M9).
+- The agent (M8), service-check probing, its API and screen (M9).
+- The disk projection's per-sample constants are initial estimates until the
+  M10 benchmark calibrates them.
 
 ## What remains
 
