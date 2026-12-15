@@ -83,7 +83,7 @@ func (o *Options) defaults() {
 		o.ConfigRetry = 5 * time.Second
 	}
 	if o.ProbeEvery <= 0 {
-		o.ProbeEvery = 30 * time.Second
+		o.ProbeEvery = api.ProbeInterval
 	}
 	if o.CheckCapacity <= 0 {
 		o.CheckCapacity = 500

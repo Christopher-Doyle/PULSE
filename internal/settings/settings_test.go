@@ -89,14 +89,15 @@ func TestProjectionScalesWithRetentionAndDevices(t *testing.T) {
 }
 
 func TestProjectionRatesMatchDirectFormula(t *testing.T) {
-	in := ProjectionInput{SampleIntervalsSec: []int{5, 10, 0}, ProbesPerDevice: 2}
+	in := ProjectionInput{SampleIntervalsSec: []int{5, 10, 0}, Checks: 3}
 	r := ProjectionRates(in)
 	// Device at 5 s: 720 samples/h; at 10 s: 360; the 0 s entry is ignored.
 	wantRaw := int64(720+360) * MetricsPerDevice * BytesPerRawSample
 	if r.PerRawHour != wantRaw {
 		t.Fatalf("per raw hour = %d, want %d", r.PerRawHour, wantRaw)
 	}
-	wantMinute := 2*int64(1440*MetricsPerDevice*BytesPerRollupRow) + int64(720+360)*24*2*BytesPerHealthCheck
+	// Three checks, each every 30 s whatever the sample interval: 2,880 a day.
+	wantMinute := 2*int64(1440*MetricsPerDevice*BytesPerRollupRow) + 3*2880*BytesPerHealthCheck
 	if r.PerMinuteDay != wantMinute {
 		t.Fatalf("per minute day = %d, want %d", r.PerMinuteDay, wantMinute)
 	}

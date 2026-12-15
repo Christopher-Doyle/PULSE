@@ -20,6 +20,8 @@ const (
 	MaxLabelValueLen = 64
 	// MaxFutureSkew is how far in the future observed_at may be.
 	MaxFutureSkew = 2 * time.Minute
+	// ProbeInterval is how often an agent runs each service check.
+	ProbeInterval = 30 * time.Second
 )
 
 // Sample is one numeric observation of a metric.

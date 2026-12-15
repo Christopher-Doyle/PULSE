@@ -28,14 +28,10 @@ func (s *Server) settingsView(r *http.Request) (api.SettingsView, error) {
 	for _, d := range devs {
 		in.SampleIntervalsSec = append(in.SampleIntervalsSec, d.SampleIntervalSec)
 	}
-	if len(devs) > 0 {
-		enabled := 0
-		for _, t := range targets {
-			if t.Enabled {
-				enabled++
-			}
+	for _, t := range targets {
+		if t.Enabled {
+			in.Checks++
 		}
-		in.ProbesPerDevice = (enabled + len(devs) - 1) / len(devs)
 	}
 	p := principal(ctx)
 	rates := settings.ProjectionRates(in)
