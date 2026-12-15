@@ -1,179 +1,213 @@
-<div align="center">
-
 # PULSE
 
-### Understand your systems in real time, from one lightweight dashboard.
+[![CI](https://github.com/Christopher-Doyle/PULSE/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Christopher-Doyle/PULSE/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/github/license/Christopher-Doyle/PULSE)](LICENSE)
 
-**Systems engineering · Go · WebSockets · React · Time series**
+PULSE is a small, local observability stack for the machines you look after
+yourself. A lightweight agent reports CPU, memory and disk use every five
+seconds; a single server stores it, evaluates alert rules and streams it to a
+live dashboard. Everything runs on your own hardware, binds to localhost by
+default and makes no outside network calls.
 
-![Status](https://img.shields.io/badge/status-planned%20%7C%20Dec%202026-64748b?style=flat-square) ![Focus](https://img.shields.io/badge/focus-pulse-f59e0b?style=flat-square) ![Budget](https://img.shields.io/badge/software%20budget-R0-16a34a?style=flat-square)
+![Fleet overview with six synthetic demo devices](docs/screenshots/fleet.png)
 
-[Overview](#overview) · [Features](#planned-capabilities) · [Architecture](#architecture) · [Data & APIs](#data-model-and-api-contract) · [Roadmap](#roadmap)
-
-</div>
-
----
-
-## Overview
-
-PULSE is a lightweight system observability platform. An agent collects selected host metrics, a backend validates and stores them, and a real-time dashboard helps a developer understand health, capacity and trends. The focus is on **resource-efficient collection**, correct time-series handling and an intuitive monitoring experience.
-
-
----
-
-## Project status
-
-> **Planned · December 2026** — This repository currently contains the product blueprint and planned implementation. Features, security controls, APIs, tests, and performance targets described below are **design goals, not claims of implemented functionality**. Demo links, screenshots and benchmarks will be added only after verification.
-
-## Design principles
-
-- **Local-first and cost-aware:** development should be possible with free/open-source tooling and without paid API subscriptions.
-- **Secure by default:** least privilege, explicit trust boundaries, secret redaction, and safe defaults.
-- **Reliable by design:** predictable state transitions, useful error messages, idempotent operations where applicable, and observable failures.
-- **Honest engineering:** reproducible demos and tests; no fabricated measurements or feature-complete badges.
-- **Accessible interfaces:** responsive layouts, keyboard navigation, legible contrast and helpful empty states.
-
-
-## Planned capabilities
-
-| Capability | Intended behaviour |
+| Device detail | Alert centre |
 | --- | --- |
-| Lightweight agent | Sample CPU, memory, disk and selected host health metrics |
-| Ingestion | Authenticate agents, validate envelopes and handle duplicates |
-| Live dashboard | Stream recent metrics with reconnect and stale-data states |
-| History | Query bounded time ranges with downsampling |
-| Alert rules | Raise alerts for thresholds sustained over a configurable duration |
-| Host overview | Compare one or more explicitly enrolled machines |
-| Export | Download a limited selected metric series |
-| Resilience | Bound buffers, support graceful shutdown and limit data retention |
+| ![Device detail: gauges and history charts](docs/screenshots/device.png) | ![Alert centre: active and recent alerts with their timelines](docs/screenshots/alerts.png) |
 
-## Architecture
+The screenshots show the built-in demo: every device and value in them is
+synthetic.
 
-The diagram below is a **target architecture** and may evolve through documented architecture decision records (ADRs).
+## What it does
+
+- **Live fleet view.** Each device's CPU, memory and disk, with a heartbeat
+  age, sparklines and status: starting, healthy, degraded or offline, and
+  stale when the dashboard itself has lost the live stream.
+- **History.** Raw 5-second samples for a day, minute buckets for a week,
+  hour buckets for a month (all configurable), drawn with gaps and agent
+  warm-up marked rather than smoothed over. CSV export for any range.
+- **Alerts.** Threshold rules with a duration, a separate clear threshold
+  (hysteresis) and a cooldown, so a spike gives one alert that clears once,
+  not a flood.
+- **Service checks.** The agent can probe HTTP endpoints you configure, with
+  strict limits on what it will connect to.
+- **Survives outages.** The agent keeps sampling while the server is down and
+  delivers what it buffered, without duplicates, when it comes back.
+
+## How it fits together
 
 ```mermaid
 flowchart LR
-    H[Enrolled host] --> AG[Go collector agent]
-    AG -->|Authenticated HTTPS| IN[Ingestion service]
-    IN --> TS[(Time-series store)]
-    TS --> Q[Query and aggregation API]
-    Q --> WS[WebSocket updates]
-    Q --> UI[React dashboard]
-    WS --> UI
-    IN --> AL[Alert evaluator]
-    AL --> TS
+    subgraph host["Each monitored machine"]
+        C[Collector<br/>CPU, memory, disk] --> B[(In-memory buffer<br/>5,000 samples)]
+        P[Service-check prober] --> B
+        B -- "HTTPS or loopback,<br/>batches every 10 s" --> I
+    end
+    subgraph server["pulse-server"]
+        I[Ingest<br/>validation, idempotency] --> S[(SQLite<br/>raw, minute, hour)]
+        I --> A[Alert evaluator]
+        A --> S
+        I --> E[Event hub]
+        A --> E
+        E -- "server-sent events" --> D
+        S -- "snapshot and history" --> D
+    end
+    D[Dashboard<br/>in the browser]
 ```
 
-### Core workflow
+More detail: [docs/architecture.md](docs/architecture.md), the HTTP API in
+[docs/api/openapi.yaml](docs/api/openapi.yaml) and the design decisions in
+[docs/adr](docs/adr).
 
-1. An operator explicitly registers a machine and provisions a scoped ingestion token.
-2. The agent samples selected OS metrics at a bounded interval and attaches a host ID and timestamp.
-3. The ingestion service checks token scope, payload size, timestamp drift and duplicates.
-4. Valid samples enter a time-series store with a retention policy.
-5. Query endpoints return windowed aggregates; the live channel pushes recent updates.
-6. Alert rules check sustained breaches with hysteresis and cooldown periods.
-7. The UI indicates live, delayed, disconnected and stale states without pretending stale values are current.
+## What is collected, and what never is
 
-### Proposed technology stack
+The agent sends numbers only:
 
-| Layer | Proposed choice | Rationale |
+- CPU utilisation (from counter deltas), memory used, total and utilisation,
+  and disk used, total and utilisation for one volume;
+- for service checks you configure: success, HTTP status code and latency;
+- the device label, platform and agent version, at registration.
+
+It **never** collects process lists or command lines, file contents,
+browsing history, keystrokes, screen contents, network traffic or user
+names. It runs no shell commands, accepts no instructions from the server
+other than its sampling interval and the list of checks, opens no listening
+port, and needs no administrator rights. A build test fails if the agent
+links process, network or host inspection code.
+
+The full account, including where each file lives:
+[docs/data-collection.md](docs/data-collection.md).
+
+## Quick start
+
+You need [Go 1.27](https://go.dev/dl/) and [Node.js 24](https://nodejs.org/)
+to build. Nothing needs administrator rights.
+
+### Windows (PowerShell)
+
+The demo, with a synthetic fleet and nothing installed:
+
+```powershell
+git clone https://github.com/Christopher-Doyle/PULSE.git
+cd PULSE
+.\scripts\demo.ps1
+```
+
+Then open <http://127.0.0.1:4320>. The demo uses its own database and is
+read-only.
+
+Monitoring this computer for real:
+
+```powershell
+.\scripts\build.ps1
+.\bin\pulse-server.exe serve
+```
+
+1. The server logs the path of a one-time setup code (by default
+   `%LOCALAPPDATA%\pulse-data\setup-code.txt`). Open
+   <http://127.0.0.1:4320>, enter the code and create the owner account.
+2. In **Settings → Register a device**, create a registration token and copy
+   the command shown. In a second PowerShell window, from the `PULSE` folder:
+
+   ```powershell
+   .\bin\pulse-agent.exe register --server http://127.0.0.1:4320 --token <token>
+   .\bin\pulse-agent.exe run
+   ```
+
+The device appears on the dashboard after its first batch, about ten
+seconds later. Stop either program
+with Ctrl+C. The agent is never installed as a service; start it however you
+prefer to start your own programs.
+
+### Linux and macOS
+
+```sh
+git clone https://github.com/Christopher-Doyle/PULSE.git
+cd PULSE
+make demo                      # synthetic demo on http://127.0.0.1:4320
+```
+
+For real data: `make build`, then `./bin/pulse-server serve`, and follow the
+same steps with `./bin/pulse-agent`. The setup code is in
+`~/.local/share/pulse/setup-code.txt` (or `$XDG_DATA_HOME/pulse`).
+
+Prebuilt archives for Windows (x64), Linux (x64, arm64) and macOS (Apple
+silicon) are on the [releases page](https://github.com/Christopher-Doyle/PULSE/releases),
+with a `SHA256SUMS` file to check them against.
+
+Configuration, backups, upgrades and troubleshooting:
+[docs/operations.md](docs/operations.md). A five-minute guided tour of the
+demo: [docs/DEMO.md](docs/DEMO.md).
+
+## Testing
+
+| What | Windows | Linux / macOS |
 | --- | --- | --- |
-| Agent | Go | Small binaries, concurrency and cross-platform reach |
-| API | Go HTTP service | Efficient metric ingestion and query handling |
-| Streaming | WebSockets | Live dashboard updates |
-| Data | SQLite for single-host MVP; PostgreSQL optional | Cost-free baseline with expansion path |
-| UI | React + TypeScript | Interactive metrics views |
-| Tests | Go tests, Vitest and browser E2E tests | Sampling, ingest and streaming correctness |
+| Go and dashboard unit and integration tests | `.\scripts\test.ps1` | `make test` |
+| Linters, vet, staticcheck, govulncheck, type check, formatting | `.\scripts\lint.ps1` | `make lint` |
+| End-to-end and accessibility tests (Playwright, axe, demo mode) | `cd web; npm run e2e` | `cd web && npm run e2e` |
+| Load benchmark | `.\scripts\benchmark.ps1` | `make benchmark` |
 
-## Data model and API contract
+CI runs the Go tests on Ubuntu (with the race detector) and Windows, plus
+govulncheck, the dashboard checks, `npm audit`, the end-to-end suite and
+CodeQL.
 
-The following are **draft entities and endpoint shapes** to guide implementation. They are not deployed APIs.
+## Security
 
-### Primary data entities
+- Binds `127.0.0.1` by default. Any other address is refused unless TLS is
+  configured, and requests must carry an allowed `Host` header, which
+  defeats DNS rebinding.
+- One owner account (Argon2id), claimed with a setup code from the data
+  directory. Sessions are `HttpOnly`, `SameSite=Strict` cookies with a CSRF
+  token, Origin checks on every change, and a seven-day maximum age.
+  Sign-in, setup and registration are rate limited per client address.
+- Agent and registration tokens are random 256-bit values, stored only as
+  hashes, never logged, compared in constant time. Registration tokens work
+  once and expire after 15 minutes.
+- Service checks are probed only if both the owner and the monitored
+  machine's own allowlist name the URL; the resolved address is checked when
+  connecting, and metadata and link-local addresses are never reached.
+- No telemetry, no third-party requests at runtime, fonts and assets served
+  from the binary, a strict Content-Security-Policy.
 
-- `hosts`: `id`, `display_name`, `registered_at`, `last_seen_at`
-- `agent_tokens`: `id`, `host_id`, `token_hash`, `created_at`, `revoked_at`
-- `metric_samples`: `host_id`, `metric_name`, `sampled_at`, `value`, `unit`, `sequence`
-- `alert_rules`: `id`, `host_id`, `metric`, `operator`, `threshold`, `duration_seconds`
-- `alert_instances`: `id`, `rule_id`, `state`, `opened_at`, `resolved_at`
-- `system_events`: ingest failures, disconnects and configuration changes
+The threat review, including what is not mitigated:
+[docs/security/threat-review.md](docs/security/threat-review.md). To report
+a vulnerability, see [SECURITY.md](SECURITY.md).
 
-Use uniqueness on `(host_id, metric_name, sampled_at, sequence)` and reject unknown metric names or inconsistent units.
+## Performance
 
-### Planned HTTP interface
+On a Windows 11 laptop (Core i5-1335U, 7.6 GiB, heavily loaded at the time),
+ten simulated devices at the default settings plus one real agent for 30
+minutes cost the server about 1 % of one CPU core on average and 17–44 MiB of
+memory, and the agent 0.14 % of a core and under 8 MiB. Every sample was
+accepted. Median ingest latency was 7 ms, but the tail was long (p99 4.6 s)
+during system-wide stalls on that memory-starved machine. Method, raw
+figures and caveats: [docs/benchmark.md](docs/benchmark.md).
 
-```http
-POST /api/v1/ingest
-GET  /api/v1/hosts
-GET  /api/v1/hosts/{id}/metrics?from=...&to=...&step=...
-GET  /api/v1/alerts
-POST /api/v1/alert-rules
-GET  /api/v1/live                # WebSocket upgrade
-```
+## Known limitations
 
-Live clients authenticate separately from agent ingestion and must only receive authorised host data.
-
-## Security and privacy
-
-Agents run with minimum operating-system privileges; no shell or remote-control capability is part of the MVP. Bind services to localhost by default, hash agent tokens at rest and require TLS for traffic beyond loopback. Apply input cardinality caps, bounded retention, query time limits and protections against malformed or high-volume metric payloads.
-
-## User journey
-
-**Planned local workflow (after implementation):** run the API and dashboard, register the local machine, start the Go agent with a scoped token, open a localhost dashboard, inspect live CPU and memory graphs, configure a safe threshold alert, and verify that disconnects are visible. Setup and observed performance figures will be added only when tested.
-
-## Expected repository structure
-
-```text
-pulse/
-├── cmd/agent/                # Host collector executable
-├── cmd/server/               # Ingestion and query server
-├── internal/collector/        # OS-specific sampling
-├── internal/ingest/           # Validation and persistence
-├── internal/alerts/           # Rule evaluation
-├── apps/web/                 # React monitoring dashboard
-├── tests/                    # Unit, integration and load tests
-├── docs/                     # Protocol, deployment and benchmarks
-├── .github/workflows/
-└── README.md
-```
-
-## Definition of done — first working release
-
-- A local agent collects CPU and memory metrics using bounded sampling overhead.
-- Duplicate or unauthorised metric batches are rejected or safely deduplicated.
-- The dashboard shows live values, history and explicit disconnected/stale status.
-- A sustained rule breach opens an alert; hysteresis prevents rapid flapping.
-- A restart does not corrupt stored history or silently lose configuration.
-- Benchmark results include test hardware, workload and methodology.
-
-
-## Engineering standards
-
-| Area | Standard |
-| --- | --- |
-| Version control | Small, descriptive commits to `main` during solo development |
-| Quality | Linting, formatting, type checks, unit tests and integration tests |
-| Documentation | Architecture decisions, API examples, threat model and setup instructions |
-| Security | No credentials in Git; dependency review; input validation; least-privilege defaults |
-| Demos | Clearly labelled synthetic/fixture data where used; no misleading production claims |
-| Budget | R0 target for tools and service subscriptions; cloud deployment is optional |
+- One owner account; there are no other users or roles.
+- The agent reports one disk volume, chosen at start (`--volume`).
+- The agent's buffer is in memory: samples not yet delivered are lost if the
+  agent itself stops.
+- Monitoring other machines needs TLS on the server, configured by hand;
+  there is no automated enrolment of remote hosts yet.
+- All devices share one storage quota; one misbehaving agent can fill it.
+- The benchmark covers one machine over loopback, and its latency tail has
+  not been explained beyond the memory pressure described in it.
+- Release binaries are not code-signed, so Windows SmartScreen and macOS
+  Gatekeeper will warn on first run.
+- Application-specific counters (a JSON endpoint for your own metrics) are
+  not implemented.
 
 ## Roadmap
 
-- [ ] **Foundation:** repository structure, developer setup, linting and CI
-- [ ] **Core:** implement the primary workflow end-to-end with deterministic fixtures
-- [ ] **Reliability:** input validation, state/error handling, security controls and automated tests
-- [ ] **Experience:** responsive dashboard, accessibility and understandable feedback
-- [ ] **Release:** documented local demo, screenshots, reproducible test results and v0.1.0 tag
+- A read-only Prometheus adapter, so existing exporters can feed PULSE.
+- Enrolment of remote hosts over TLS without manual certificate handling.
+- Correlating metrics with traces and logs.
+- Application counters through a documented JSON endpoint.
 
-## Contributing
+## Contributing and licence
 
-This is initially a solo portfolio project. Suggestions and thoughtful issues are welcome once development begins. Before opening a pull request, explain the problem, proposed change, tests and any security impact.
-
-## Maintainer
-
-Built by **[Christopher Doyle](https://github.com/Christopher-Doyle)** as part of a four-project December 2026 engineering portfolio series.
-
-## Licence
-
-A licence has **not yet been selected**. Until a licence file is added, please do not assume permission to reuse or redistribute the code. The README and project plan are provided for viewing.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[changelog](CHANGELOG.md). PULSE is released under the [MIT licence](LICENSE).
