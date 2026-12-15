@@ -105,21 +105,6 @@
   padding-right: 96px;
 }
 
-.confirm-body {
-  display: grid;
-  gap: var(--s-2);
-}
-
-.confirm-text p + p {
-  margin-top: var(--s-1);
-}
-
-.confirm-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--s-1);
-}
-
 @media (max-width: 720px) {
   .gauges {
     grid-template-columns: repeat(3, minmax(0, 1fr));
