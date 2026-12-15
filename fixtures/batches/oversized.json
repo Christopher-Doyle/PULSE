@@ -1,0 +1,713 @@
+{
+  "device_id": "7d3f0a52-1c4e-4b8a-9f2d-6e5b4a3c2d10",
+  "batch_id": "f0e1d2c3-b4a5-4968-8776-655443322110",
+  "samples": [
+    {
+      "name": "cpu.utilisation",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:00Z",
+      "seq": 100
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 1.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:01Z",
+      "seq": 101
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 2.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:02Z",
+      "seq": 102
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 3.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:03Z",
+      "seq": 103
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 4.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:04Z",
+      "seq": 104
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 5.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:05Z",
+      "seq": 105
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 6.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:06Z",
+      "seq": 106
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 7.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:07Z",
+      "seq": 107
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 8.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:08Z",
+      "seq": 108
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 9.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:09Z",
+      "seq": 109
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 10.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:10Z",
+      "seq": 110
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 11.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:11Z",
+      "seq": 111
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 12.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:12Z",
+      "seq": 112
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 13.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:13Z",
+      "seq": 113
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 14.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:14Z",
+      "seq": 114
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 15.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:15Z",
+      "seq": 115
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 16.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:16Z",
+      "seq": 116
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 17.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:17Z",
+      "seq": 117
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 18.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:18Z",
+      "seq": 118
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 19.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:19Z",
+      "seq": 119
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 20.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:20Z",
+      "seq": 120
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 21.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:21Z",
+      "seq": 121
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 22.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:22Z",
+      "seq": 122
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 23.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:23Z",
+      "seq": 123
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 24.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:24Z",
+      "seq": 124
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 25.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:25Z",
+      "seq": 125
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 26.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:26Z",
+      "seq": 126
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 27.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:27Z",
+      "seq": 127
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 28.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:28Z",
+      "seq": 128
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 29.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:29Z",
+      "seq": 129
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 30.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:30Z",
+      "seq": 130
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 31.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:31Z",
+      "seq": 131
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 32.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:32Z",
+      "seq": 132
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 33.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:33Z",
+      "seq": 133
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 34.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:34Z",
+      "seq": 134
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 35.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:35Z",
+      "seq": 135
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 36.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:36Z",
+      "seq": 136
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 37.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:37Z",
+      "seq": 137
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 38.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:38Z",
+      "seq": 138
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 39.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:39Z",
+      "seq": 139
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 40.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:40Z",
+      "seq": 140
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 41.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:41Z",
+      "seq": 141
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 42.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:42Z",
+      "seq": 142
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 43.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:43Z",
+      "seq": 143
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 44.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:44Z",
+      "seq": 144
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 45.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:45Z",
+      "seq": 145
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 46.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:46Z",
+      "seq": 146
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 47.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:47Z",
+      "seq": 147
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 48.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:48Z",
+      "seq": 148
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 49.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:49Z",
+      "seq": 149
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 50.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:50Z",
+      "seq": 150
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 51.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:51Z",
+      "seq": 151
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 52.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:52Z",
+      "seq": 152
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 53.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:53Z",
+      "seq": 153
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 54.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:54Z",
+      "seq": 154
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 55.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:55Z",
+      "seq": 155
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 56.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:56Z",
+      "seq": 156
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 57.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:57Z",
+      "seq": 157
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 58.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:58Z",
+      "seq": 158
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 59.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:50:59Z",
+      "seq": 159
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 60.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:00Z",
+      "seq": 160
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 61.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:01Z",
+      "seq": 161
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 62.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:02Z",
+      "seq": 162
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 63.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:03Z",
+      "seq": 163
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 64.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:04Z",
+      "seq": 164
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 65.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:05Z",
+      "seq": 165
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 66.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:06Z",
+      "seq": 166
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 67.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:07Z",
+      "seq": 167
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 68.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:08Z",
+      "seq": 168
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 69.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:09Z",
+      "seq": 169
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 70.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:10Z",
+      "seq": 170
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 71.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:11Z",
+      "seq": 171
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 72.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:12Z",
+      "seq": 172
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 73.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:13Z",
+      "seq": 173
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 74.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:14Z",
+      "seq": 174
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 75.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:15Z",
+      "seq": 175
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 76.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:16Z",
+      "seq": 176
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 77.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:17Z",
+      "seq": 177
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 78.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:18Z",
+      "seq": 178
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 79.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:19Z",
+      "seq": 179
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 80.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:20Z",
+      "seq": 180
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 81.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:21Z",
+      "seq": 181
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 82.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:22Z",
+      "seq": 182
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 83.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:23Z",
+      "seq": 183
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 84.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:24Z",
+      "seq": 184
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 85.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:25Z",
+      "seq": 185
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 86.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:26Z",
+      "seq": 186
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 87.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:27Z",
+      "seq": 187
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 88.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:28Z",
+      "seq": 188
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 89.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:29Z",
+      "seq": 189
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 90.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:30Z",
+      "seq": 190
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 91.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:31Z",
+      "seq": 191
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 92.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:32Z",
+      "seq": 192
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 93.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:33Z",
+      "seq": 193
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 94.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:34Z",
+      "seq": 194
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 95.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:35Z",
+      "seq": 195
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 96.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:36Z",
+      "seq": 196
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 97.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:37Z",
+      "seq": 197
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 98.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:38Z",
+      "seq": 198
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 99.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:39Z",
+      "seq": 199
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 0.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T11:51:40Z",
+      "seq": 200
+    }
+  ]
+}

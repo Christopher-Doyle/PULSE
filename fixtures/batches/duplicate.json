@@ -1,0 +1,62 @@
+{
+  "device_id": "7d3f0a52-1c4e-4b8a-9f2d-6e5b4a3c2d10",
+  "batch_id": "5e4d3c2b-1a09-4f8e-9d7c-6b5a49382716",
+  "agent": {
+    "version": "1.0.0",
+    "state": "healthy",
+    "buffer_depth": 0,
+    "dropped_samples": 0,
+    "send_errors": 0,
+    "started_at": "2026-12-22T11:59:50Z"
+  },
+  "samples": [
+    {
+      "name": "cpu.utilisation",
+      "value": 42.1,
+      "unit": "percent",
+      "observed_at": "2026-12-22T12:00:00Z",
+      "seq": 17
+    },
+    {
+      "name": "memory.utilisation",
+      "value": 63.4,
+      "unit": "percent",
+      "observed_at": "2026-12-22T12:00:00Z",
+      "seq": 18
+    },
+    {
+      "name": "disk.utilisation",
+      "value": 71.25,
+      "unit": "percent",
+      "observed_at": "2026-12-22T12:00:00Z",
+      "seq": 19,
+      "labels": {
+        "volume": "C:"
+      }
+    },
+    {
+      "name": "cpu.utilisation",
+      "value": 44.9,
+      "unit": "percent",
+      "observed_at": "2026-12-22T12:00:05Z",
+      "seq": 20
+    },
+    {
+      "name": "memory.utilisation",
+      "value": 63.6,
+      "unit": "percent",
+      "observed_at": "2026-12-22T12:00:05Z",
+      "seq": 21
+    },
+    {
+      "name": "disk.utilisation",
+      "value": 71.25,
+      "unit": "percent",
+      "observed_at": "2026-12-22T12:00:05Z",
+      "seq": 22,
+      "labels": {
+        "volume": "C:"
+      }
+    }
+  ]
+}

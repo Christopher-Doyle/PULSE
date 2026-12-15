@@ -1,0 +1,13 @@
+{
+  "device_id": "7d3f0a52-1c4e-4b8a-9f2d-6e5b4a3c2d10",
+  "batch_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+  "samples": [
+    {
+      "name": "cpu.utilisation",
+      "value": 40.0,
+      "unit": "percent",
+      "observed_at": "2026-12-22T12:05:00Z",
+      "seq": 30
+    }
+  ]
+}
