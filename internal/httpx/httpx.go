@@ -104,9 +104,13 @@ func WriteError(w http.ResponseWriter, r *http.Request, err error) {
 // DecodeJSON strictly decodes one JSON object from the body: the content
 // type must be JSON, the body is capped at maxBytes, unknown fields are
 // rejected (no mass assignment) and trailing data is an error.
+//
+// Requiring the JSON content type matters beyond tidiness: a browser can
+// send a cross-site "simple" request without a preflight only with a form
+// or text content type, so a JSON body can never arrive that way.
 func DecodeJSON(w http.ResponseWriter, r *http.Request, maxBytes int64, dst any) error {
 	ct := r.Header.Get("Content-Type")
-	if ct != "" && !strings.HasPrefix(strings.ToLower(ct), "application/json") {
+	if !strings.HasPrefix(strings.ToLower(ct), "application/json") {
 		return Errorf(http.StatusUnsupportedMediaType, api.CodeBadRequest, "content type must be application/json")
 	}
 	if r.ContentLength > maxBytes {
@@ -142,6 +146,15 @@ func DecodeJSON(w http.ResponseWriter, r *http.Request, maxBytes int64, dst any)
 		return Errorf(http.StatusBadRequest, api.CodeBadRequest, "request body must contain a single JSON object")
 	}
 	return nil
+}
+
+// DecodeOptionalJSON is DecodeJSON for a request whose body may be left
+// out entirely; dst is then left as it is.
+func DecodeOptionalJSON(w http.ResponseWriter, r *http.Request, maxBytes int64, dst any) error {
+	if r.ContentLength == 0 {
+		return nil
+	}
+	return DecodeJSON(w, r, maxBytes, dst)
 }
 
 // Handler is an http handler that returns an error.

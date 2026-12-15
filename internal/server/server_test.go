@@ -693,3 +693,26 @@ func TestServiceTargetsOverHTTP(t *testing.T) {
 	expect(t, h.do("DELETE", "/api/v1/service-targets/"+id, nil, nil), 404)
 	expect(t, h.do("GET", "/api/v1/service-targets/"+id+"/checks", nil, nil), 404)
 }
+
+// A JSON body must say so. Browsers can send form and text bodies across
+// sites without a preflight, so those content types, or none, are refused.
+func TestMutationsRequireAJSONContentType(t *testing.T) {
+	h := newHarness(t, false)
+	h.signIn()
+	for _, ct := range []string{"", "text/plain", "application/x-www-form-urlencoded"} {
+		req, _ := http.NewRequest("PUT", h.srv.URL+"/api/v1/settings", strings.NewReader(`{"retention_raw_hours":24}`))
+		if ct != "" {
+			req.Header.Set("Content-Type", ct)
+		}
+		req.AddCookie(h.cookie)
+		req.Header.Set(auth.CSRFHeader, h.csrf)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusUnsupportedMediaType {
+			t.Errorf("content type %q: status %d, want 415", ct, resp.StatusCode)
+		}
+	}
+}
