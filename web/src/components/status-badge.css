@@ -21,22 +21,22 @@
 }
 
 .status-badge.tone-success {
-  color: var(--success);
+  color: var(--success-ink);
   background: var(--success-wash);
 }
 
 .status-badge.tone-warning {
-  color: var(--warning);
+  color: var(--warning-ink);
   background: var(--warning-wash);
 }
 
 .status-badge.tone-danger {
-  color: var(--danger);
+  color: var(--danger-ink);
   background: var(--danger-wash);
 }
 
 .status-badge.tone-accent {
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-wash);
 }
 

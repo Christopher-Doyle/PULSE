@@ -457,7 +457,7 @@ function Appearance() {
         </h2>
       </div>
       <div className="panel-body settings-section">
-        <div className="seg" role="radiogroup" aria-label="Theme">
+        <div className="seg" role="group" aria-label="Theme">
           {(
             [
               ["dark", "Dark", IconMoon],
@@ -467,8 +467,6 @@ function Appearance() {
             <button
               key={value}
               type="button"
-              role="radio"
-              aria-checked={theme === value}
               aria-pressed={theme === value}
               onClick={() => setTheme(value)}
             >
