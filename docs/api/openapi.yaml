@@ -949,6 +949,17 @@ components:
                 rollups: { type: integer }
                 health_checks: { type: integer }
                 projected_bytes: { type: integer, description: Steady-state estimate for current devices and retention. }
+                projection:
+                  type: object
+                  description: >-
+                    Bytes per unit of each retention setting. projected_bytes equals
+                    per_raw_hour * raw hours + per_minute_day * minute days + per_hour_day * hour days,
+                    so clients can preview a change before saving it.
+                  properties:
+                    per_raw_hour: { type: integer }
+                    per_minute_day: { type: integer }
+                    per_hour_day: { type: integer }
+                quota_exceeded: { type: boolean }
     Event:
       type: object
       required: [id, type, occurred_at, resource_id, payload]

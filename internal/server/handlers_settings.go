@@ -38,11 +38,13 @@ func (s *Server) settingsView(r *http.Request) (api.SettingsView, error) {
 		in.ProbesPerDevice = (enabled + len(devs) - 1) / len(devs)
 	}
 	p := principal(ctx)
+	rates := settings.ProjectionRates(in)
 	return api.SettingsView{
 		RetentionRawHours: v.RetentionRawHours, RetentionMinuteDays: v.RetentionMinuteDays, RetentionHourDays: v.RetentionHourDays,
 		DiskQuotaMB: v.DiskQuotaMB, DefaultSampleIntervalSec: v.DefaultSampleIntervalSec, ReadOnly: p == nil || p.ReadOnly(),
 		Storage: api.StorageView{DatabaseBytes: stor.UsedBytes, RawSamples: stor.RawSamples, Rollups: stor.Rollups,
-			HealthChecks: stor.HealthChecks, ProjectedBytes: settings.ProjectBytes(in, v), QuotaExceeded: s.d.Ingest.QuotaExceeded()},
+			HealthChecks: stor.HealthChecks, ProjectedBytes: rates.Bytes(v), QuotaExceeded: s.d.Ingest.QuotaExceeded(),
+			Projection: api.ProjectionRates{PerRawHour: rates.PerRawHour, PerMinuteDay: rates.PerMinuteDay, PerHourDay: rates.PerHourDay}},
 	}, nil
 }
 

@@ -87,3 +87,23 @@ func TestProjectionScalesWithRetentionAndDevices(t *testing.T) {
 		t.Fatalf("projection %d below raw component %d", one, raw)
 	}
 }
+
+func TestProjectionRatesMatchDirectFormula(t *testing.T) {
+	in := ProjectionInput{SampleIntervalsSec: []int{5, 10, 0}, ProbesPerDevice: 2}
+	r := ProjectionRates(in)
+	// Device at 5 s: 720 samples/h; at 10 s: 360; the 0 s entry is ignored.
+	wantRaw := int64(720+360) * MetricsPerDevice * BytesPerRawSample
+	if r.PerRawHour != wantRaw {
+		t.Fatalf("per raw hour = %d, want %d", r.PerRawHour, wantRaw)
+	}
+	wantMinute := 2*int64(1440*MetricsPerDevice*BytesPerRollupRow) + int64(720+360)*24*2*BytesPerHealthCheck
+	if r.PerMinuteDay != wantMinute {
+		t.Fatalf("per minute day = %d, want %d", r.PerMinuteDay, wantMinute)
+	}
+	v := defaults
+	got := r.Bytes(v)
+	want := wantRaw*int64(v.RetentionRawHours) + wantMinute*int64(v.RetentionMinuteDays) + r.PerHourDay*int64(v.RetentionHourDays)
+	if got != want || got != ProjectBytes(in, v) {
+		t.Fatalf("bytes = %d, want %d", got, want)
+	}
+}

@@ -123,7 +123,16 @@ type StorageView struct {
 	Rollups        int64 `json:"rollups"`
 	HealthChecks   int64 `json:"health_checks"`
 	ProjectedBytes int64 `json:"projected_bytes"`
-	QuotaExceeded  bool  `json:"quota_exceeded"`
+	// Projection holds the bytes per unit of each retention setting.
+	Projection    ProjectionRates `json:"projection"`
+	QuotaExceeded bool            `json:"quota_exceeded"`
+}
+
+// ProjectionRates mirrors settings.Rates.
+type ProjectionRates struct {
+	PerRawHour   int64 `json:"per_raw_hour"`
+	PerMinuteDay int64 `json:"per_minute_day"`
+	PerHourDay   int64 `json:"per_hour_day"`
 }
 
 // SettingsView is the response of GET/PUT /api/v1/settings.
