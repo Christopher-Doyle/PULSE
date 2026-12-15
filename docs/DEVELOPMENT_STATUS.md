@@ -5,11 +5,11 @@ cover it), **verified** (exercised end to end against a running build).
 
 ## Current milestone
 
-M10 — hardening, nearly complete: the security review and its fixes, the
-benchmark and the end-to-end browser tests are done; the final visual QA
-pass remains. M0–M9 (foundation, storage, ingest, HTTP API, live stream,
-synthetic demo, dashboard, alerts, the agent and service checks) are
-complete.
+M11 — release 1.0.0. M0–M10 (foundation, storage, ingest, HTTP API, live
+stream, synthetic demo, dashboard, alerts, the agent, service checks and
+hardening) are complete, the acceptance checklist in
+[requirements-traceability.md](requirements-traceability.md) passes, CI is
+green and a clean-clone test passed on Windows.
 
 ## Environment
 
@@ -67,12 +67,22 @@ Recorded on 2026-12-15 on the development machine.
   30-minute load benchmark ([benchmark.md](benchmark.md)).
 - Security review with every finding fixed or recorded
   ([security/threat-review.md](security/threat-review.md)).
+- Visual QA of every screen at 1920, 1366 and 390 px in both themes, with
+  zero serious or critical axe findings.
+- Release packaging: archives for four platforms with SHA-256 checksums,
+  CycloneDX SBOMs ([sbom/](sbom/README.md)), a tag-driven release workflow,
+  README, demo script, changelog, contributing guide and security policy.
 
 ## Not yet built
 
-- Final visual QA across viewports and themes (M10).
-- Release packaging, README, demo script and the remaining documentation
-  (M11).
+- PU-F09 (P1): app-specific counters.
+- The roadmap items in the README.
+
+## Known issues
+
+- One run of the device page's axe test failed during development without
+  leaving its report; it did not recur in 100 further runs spanning the demo's
+  alert, offline and recovery states, and CI has passed since.
 
 ## What remains
 
