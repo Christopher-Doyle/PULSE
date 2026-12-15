@@ -5,8 +5,8 @@ cover it), **verified** (exercised end to end against a running build).
 
 ## Current milestone
 
-M8 — the agent. M0–M7 (foundation, storage, ingest, HTTP API, live
-stream, synthetic demo, dashboard and alerts) are complete.
+M9 — service checks. M0–M8 (foundation, storage, ingest, HTTP API, live
+stream, synthetic demo, dashboard, alerts and the agent) are complete.
 
 ## Environment
 
@@ -44,10 +44,14 @@ Recorded on 2026-12-15 on the development machine.
   state persisted so a pending breach survives a restart; alert centre with
   rule sentences, state timelines and acknowledgement; thresholds drawn on
   gauges and charts. The demo replays its rules over the seeded history.
+- `pulse-agent register | run | status`: samples CPU, memory and one volume
+  without elevated rights, buffers up to 5,000 samples in memory through an
+  outage and delivers them in batches of up to 100 every 10 s. Credentials
+  are kept in the user's config directory, readable by that account only.
 
 ## Not yet built
 
-- The agent (M8), service-check probing, its API and screen (M9).
+- Service-check probing, its API and screen (M9).
 - The disk projection's per-sample constants are initial estimates until the
   M10 benchmark calibrates them.
 
