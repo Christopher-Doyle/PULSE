@@ -5,6 +5,7 @@ import { useSession } from "./app/contexts";
 import { SessionProvider } from "./app/session";
 import { NoSignal } from "./components/NoSignal";
 import { AuthScreen } from "./pages/AuthScreen";
+import { FleetPage } from "./pages/fleet/FleetPage";
 import { NotFound } from "./pages/NotFound";
 
 function Gate() {
@@ -38,6 +39,7 @@ function Gate() {
       <LiveProvider>
         <AppShell>
           <Routes>
+            <Route path="/" element={<FleetPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AppShell>

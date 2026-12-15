@@ -1,0 +1,162 @@
+.fleet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--s-1);
+}
+
+.tile {
+  display: grid;
+  gap: 12px;
+  padding: 12px var(--s-2) var(--s-2);
+}
+
+.tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.tile-title {
+  min-width: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-title a {
+  text-decoration: none;
+}
+
+.tile-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The whole tile is the link's hit area, without nesting controls. */
+.tile-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.tile {
+  position: relative;
+}
+
+.tile:has(.tile-title a:hover) {
+  border-color: var(--hairline-strong);
+}
+
+.tile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.tile-age-alarm {
+  color: var(--danger);
+}
+
+.tile-alerts {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--danger);
+  text-decoration: none;
+}
+
+.tile-metrics {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.tile-metric {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.tile-metric dd {
+  display: contents;
+}
+
+.tile-value {
+  text-align: right;
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.spark {
+  width: 100%;
+  height: 24px;
+  border-radius: 2px;
+  background: var(--panel-sunk);
+}
+
+.spark path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.spark-mid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+
+.tile[data-status="offline"] .spark path,
+.tile[data-status="stale"] .spark path {
+  stroke: var(--muted);
+}
+
+/* Filter chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-half);
+  max-width: 100%;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--r-chip);
+  background: transparent;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip .num {
+  color: var(--muted);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--fg);
+}
+
+.stale-banner {
+  padding: var(--s-1) var(--s-2);
+  border: 1px dashed var(--danger);
+  border-radius: var(--r-control);
+  color: var(--danger);
+}

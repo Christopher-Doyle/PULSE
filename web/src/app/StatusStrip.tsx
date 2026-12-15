@@ -52,8 +52,8 @@ export function StatusStrip({ onPalette }: { onPalette: () => void }) {
         {worst ? <DeviceStatusBadge status={worst} size="sm" /> : <span className="muted">—</span>}
         <span className="num" aria-label={`${online} of ${order.length} devices online`}>
           {online}/{order.length}
-          <span className="unit">online</span>
         </span>
+        <span className="label">online</span>
       </div>
 
       <Link to="/alerts" className="strip-cell strip-link" data-alert={firing > 0}>
