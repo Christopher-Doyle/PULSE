@@ -1,0 +1,252 @@
+.alerts-page {
+  max-width: 1200px;
+}
+
+.alerts-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.alert-list {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alert-card {
+  display: grid;
+  gap: 12px;
+  padding: 12px var(--s-2) var(--s-2);
+  border-left: 3px solid var(--hairline-strong);
+}
+
+.alert-card[data-state="firing"] {
+  border-left-color: var(--danger);
+}
+
+.alert-card[data-state="recovering"] {
+  border-left-color: var(--danger);
+  border-left-style: dashed;
+}
+
+.alert-card[data-state="resolved"] {
+  border-left-color: var(--success);
+}
+
+.alert-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-half) 12px;
+}
+
+.alert-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.alert-device {
+  color: var(--muted);
+}
+
+.tag-synthetic,
+.tag-off {
+  margin-left: var(--s-1);
+  padding: 1px 6px;
+  border: 1px dashed var(--accent);
+  border-radius: var(--r-chip);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--accent);
+}
+
+.tag-off {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+
+.alert-sentence {
+  padding: 6px 10px;
+  border-radius: var(--r-chip);
+  background: var(--panel-sunk);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.alert-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-3, 24px);
+  margin: 0;
+}
+
+.alert-facts dd {
+  margin: 4px 0 0;
+}
+
+.alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.chev {
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.chev[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+/* Timeline */
+.timeline {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 1fr);
+  margin: 0;
+  padding: var(--s-1) 0 0;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.tl-step {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 18px var(--s-1) 0 0;
+}
+
+/* The rail between dots. */
+.tl-step::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  right: 0;
+  height: 2px;
+  background: var(--hairline-strong);
+}
+
+.tl-step:last-child::before {
+  display: none;
+}
+
+.tl-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.tl-step[data-state="pending"] .tl-dot {
+  background: var(--warning);
+}
+
+.tl-step[data-state="firing"] .tl-dot {
+  background: var(--danger);
+}
+
+/* Still over the line but on its way back: the firing colour, hollow. */
+.tl-step[data-state="recovering"] .tl-dot {
+  background: transparent;
+  border: 3px solid var(--danger);
+}
+
+.tl-step[data-state="resolved"] .tl-dot {
+  background: var(--success);
+}
+
+.tl-upcoming .tl-dot {
+  background: transparent;
+  border: 2px dashed var(--muted);
+}
+
+.tl-upcoming::before {
+  background: repeating-linear-gradient(90deg, var(--hairline-strong) 0 4px, transparent 4px 8px);
+}
+
+.tl-time,
+.tl-value {
+  font-size: var(--text-xs);
+}
+
+/* Narrow screens: the track runs downwards. */
+@media (max-width: 640px) {
+  .timeline {
+    grid-auto-flow: row;
+    gap: 0;
+  }
+
+  .tl-step {
+    padding: 0 0 var(--s-2) 24px;
+  }
+
+  .tl-step::before {
+    top: 12px;
+    bottom: 0;
+    left: 5px;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .tl-upcoming::before {
+    background: repeating-linear-gradient(
+      180deg,
+      var(--hairline-strong) 0 4px,
+      transparent 4px 8px
+    );
+  }
+}
+
+/* Rules */
+.rule-sentence {
+  font-size: var(--text-xs);
+}
+
+tr[data-disabled="true"] td {
+  color: var(--muted);
+}
+
+.row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.rule-editor {
+  width: min(720px, calc(100vw - 32px));
+  max-height: 84dvh;
+  overflow-y: auto;
+}
+
+.rule-form {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.rule-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--s-2);
+}
+
+.rule-row .input-unit .input {
+  width: 100%;
+}
+
+.rule-preview {
+  display: grid;
+  gap: 4px;
+  padding: var(--s-1) 12px;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--r-control);
+  font-size: var(--text-sm);
+}
