@@ -376,12 +376,16 @@ paths:
   /api/v1/alerts:
     get:
       tags: [alerts]
-      summary: Alerts filtered by state and device, newest first
+      summary: Alerts filtered by state and device; open alerts first, then newest first
       parameters:
-        - { name: state, in: query, schema: { type: string, enum: [pending, firing, recovering, resolved, active] } }
+        - name: state
+          in: query
+          description: >-
+            Comma-separated states (pending, firing, recovering, resolved). `active` means
+            firing and recovering.
+          schema: { type: string, examples: ["active", "firing,recovering"] }
         - { name: device_id, in: query, schema: { type: string, format: uuid } }
-        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
-        - { name: before, in: query, description: Cursor from next_cursor., schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 200 } }
       responses:
         "200":
           description: Alerts.
@@ -393,7 +397,7 @@ paths:
                   alerts:
                     type: array
                     items: { $ref: "#/components/schemas/Alert" }
-                  next_cursor: { type: [string, "null"] }
+        "400": { $ref: "#/components/responses/Error" }
   /api/v1/alerts/{id}:
     parameters:
       - $ref: "#/components/parameters/ID"
@@ -402,10 +406,10 @@ paths:
       summary: One alert with its state timeline
       responses:
         "200":
-          description: Alert.
+          description: Alert with its timeline.
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Alert" }
+              schema: { $ref: "#/components/schemas/AlertDetail" }
         "404": { $ref: "#/components/responses/Error" }
   /api/v1/alerts/{id}/ack:
     parameters:
@@ -851,40 +855,65 @@ components:
               to: { type: string, format: date-time }
     AlertRuleInput:
       type: object
-      required: [metric, op, threshold, clear_threshold]
+      required: [name, metric, op, threshold, clear_threshold]
       additionalProperties: false
       properties:
-        name: { type: string, maxLength: 64 }
+        name: { type: string, minLength: 1, maxLength: 64 }
         device_id: { type: [string, "null"], format: uuid, description: Null applies to every device. }
+        metric: { type: string, description: A defined metric name. }
+        op: { type: string, enum: [">", ">=", "<", "<="] }
+        threshold: { type: number, description: 0 to 100 for percentage metrics. }
+        duration_sec: { type: integer, minimum: 0, maximum: 86400, default: 60, description: How long the breach must last before firing. }
+        clear_threshold:
+          type: number
+          description: >-
+            Hysteresis level. For > and >= it must be at or below the threshold and the alert
+            clears below it; for < and <= it must be at or above and the alert clears above it.
+        clear_duration_sec: { type: integer, minimum: 0, maximum: 86400, default: 30 }
+        cooldown_sec: { type: integer, minimum: 0, maximum: 86400, default: 300, description: After resolving, a new breach stays pending until this has passed. }
+        enabled: { type: boolean, default: true }
+        version: { type: integer, minimum: 0, description: 0 to create; the current version to update. }
+    AlertRule:
+      type: object
+      required: [id, name, metric, unit, op, threshold, duration_sec, clear_threshold, clear_duration_sec, cooldown_sec, enabled, version, sentence, open_alerts, created_at, updated_at]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        device_id: { type: [string, "null"], format: uuid }
         metric: { type: string }
+        unit: { type: string }
         op: { type: string, enum: [">", ">=", "<", "<="] }
         threshold: { type: number }
-        duration_sec: { type: integer, minimum: 0, maximum: 86400, default: 60 }
+        duration_sec: { type: integer }
         clear_threshold: { type: number }
-        clear_duration_sec: { type: integer, minimum: 0, maximum: 86400, default: 30 }
-        cooldown_sec: { type: integer, minimum: 0, maximum: 86400, default: 300 }
-        enabled: { type: boolean, default: true }
-        version: { type: integer, description: Required when updating. }
-    AlertRule:
-      allOf:
-        - $ref: "#/components/schemas/AlertRuleInput"
-        - type: object
-          required: [id, version, created_at, updated_at, description]
-          properties:
-            id: { type: string, format: uuid }
-            description: { type: string, examples: ["CPU > 90 % for 60 s · clears < 80 % for 30 s · cooldown 5 m"] }
-            created_at: { type: string, format: date-time }
-            updated_at: { type: string, format: date-time }
+        clear_duration_sec: { type: integer }
+        cooldown_sec: { type: integer }
+        enabled: { type: boolean }
+        version: { type: integer }
+        sentence: { type: string, examples: ["cpu.utilisation > 90 % for 2 m, clears < 75 % for 30 s, cooldown 5 m"] }
+        open_alerts: { type: integer, description: Firing or recovering alerts under this rule. }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
     Alert:
       type: object
-      required: [id, rule_id, device_id, state, started_at, rule]
+      description: >-
+        Metric, unit, thresholds and sentence are those of the rule when the alert fired, so an
+        alert stays explainable after its rule changes.
+      required: [id, rule_id, rule_name, device_id, device_label, metric, unit, op, threshold, clear_threshold, sentence, state, started_at, last_observed_at, synthetic]
       properties:
         id: { type: string, format: uuid }
         rule_id: { type: string, format: uuid }
+        rule_name: { type: string }
         device_id: { type: string, format: uuid }
         device_label: { type: string }
-        state: { type: string, enum: [pending, firing, recovering, resolved] }
-        started_at: { type: string, format: date-time }
+        metric: { type: string }
+        unit: { type: string }
+        op: { type: string }
+        threshold: { type: number }
+        clear_threshold: { type: number }
+        sentence: { type: string }
+        state: { type: string, enum: [firing, recovering, resolved], description: Alerts are stored once they fire; a breach that has not lasted long enough is not an alert yet. }
+        started_at: { type: string, format: date-time, description: When the breach began (start of pending). }
         fired_at: { type: [string, "null"], format: date-time }
         ended_at: { type: [string, "null"], format: date-time }
         last_observed_at: { type: string, format: date-time }
@@ -892,16 +921,24 @@ components:
         peak_value: { type: [number, "null"] }
         acknowledged_at: { type: [string, "null"], format: date-time }
         acknowledged_by: { type: [string, "null"] }
-        rule: { $ref: "#/components/schemas/AlertRule" }
-        events:
-          type: array
-          items:
-            type: object
-            properties:
-              from_state: { type: [string, "null"] }
-              to_state: { type: string }
-              at: { type: string, format: date-time }
-              value: { type: [number, "null"] }
+        synthetic: { type: boolean }
+    AlertDetail:
+      allOf:
+        - $ref: "#/components/schemas/Alert"
+        - type: object
+          required: [events]
+          properties:
+            events:
+              type: array
+              description: The state timeline, oldest first.
+              items:
+                type: object
+                required: [to, at]
+                properties:
+                  from: { type: string, description: Absent on the first (pending) entry. }
+                  to: { type: string, enum: [pending, firing, recovering, resolved] }
+                  at: { type: string, format: date-time }
+                  value: { type: [number, "null"], description: The sample that caused the step; null when not known (a breach that began before a server restart). }
     ServiceTarget:
       type: object
       properties:

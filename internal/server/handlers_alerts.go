@@ -20,8 +20,12 @@ func (s *Server) listAlerts(w http.ResponseWriter, r *http.Request) error {
 	var fe []api.FieldError
 	if raw := q.Get("state"); raw != "" {
 		for _, st := range strings.Split(raw, ",") {
+			if st == "active" {
+				f.States = append(f.States, api.AlertFiring, api.AlertRecovering)
+				continue
+			}
 			if !alertStates[st] {
-				fe = append(fe, api.FieldError{Field: "state", Message: "must be pending, firing, recovering or resolved"})
+				fe = append(fe, api.FieldError{Field: "state", Message: "must be active, pending, firing, recovering or resolved"})
 				break
 			}
 			f.States = append(f.States, st)
