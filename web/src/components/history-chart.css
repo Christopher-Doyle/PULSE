@@ -1,0 +1,106 @@
+.history {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+}
+
+.history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-half) var(--s-2);
+  padding: var(--s-1) var(--s-2) 0;
+}
+
+.history-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  border-radius: 2px;
+}
+
+.legend-gap {
+  background: repeating-linear-gradient(135deg, var(--muted) 0 1px, transparent 1px 4px);
+  border: 1px solid var(--hairline-strong);
+}
+
+.legend-warmup {
+  background: var(--warning-wash);
+  border: 1px dashed var(--warning);
+}
+
+.legend-band {
+  background: var(--accent-wash);
+}
+
+.history-plot {
+  position: relative;
+  height: 180px;
+  padding: 0 var(--s-1) var(--s-1) 0;
+}
+
+.history-note {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.history-plot .recharts-cartesian-axis-tick-value {
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.history-plot .recharts-cartesian-grid line {
+  stroke: var(--chart-grid);
+}
+
+.history-line .recharts-line-curve,
+.history-line path {
+  stroke: var(--accent);
+  fill: none;
+}
+
+.history-band path {
+  fill: var(--accent-wash);
+  stroke: none;
+}
+
+.hatch-line {
+  stroke: var(--hatch);
+  stroke-width: 2;
+}
+
+.history-gap rect,
+.history-gap path {
+  stroke: none;
+}
+
+.history-warmup rect,
+.history-warmup path {
+  fill: var(--warning-wash);
+  stroke: var(--warning);
+  stroke-dasharray: 3 3;
+}
+
+.history-threshold path,
+.history-threshold rect,
+.history-threshold line {
+  stroke: var(--danger);
+  stroke-dasharray: 4 3;
+}
+
+.history-cursor {
+  stroke: var(--hairline-strong);
+}
