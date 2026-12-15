@@ -116,6 +116,8 @@ export interface StorageView {
   rollups: number;
   health_checks: number;
   projected_bytes: number;
+  /** Bytes per unit of each retention setting; the projection is linear. */
+  projection: { per_raw_hour: number; per_minute_day: number; per_hour_day: number };
   quota_exceeded: boolean;
 }
 

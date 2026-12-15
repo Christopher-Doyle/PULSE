@@ -1,13 +1,15 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import { AppShell } from "./app/AppShell";
 import { LiveProvider } from "./app/live-context";
 import { useSession } from "./app/contexts";
 import { SessionProvider } from "./app/session";
 import { NoSignal } from "./components/NoSignal";
+import { PageErrorBoundary } from "./components/PageErrorBoundary";
 import { AuthScreen } from "./pages/AuthScreen";
 import { FleetPage } from "./pages/fleet/FleetPage";
 import { NotFound } from "./pages/NotFound";
+import { SettingsPage } from "./pages/settings/SettingsPage";
 
 // Chart-heavy screens load on demand so the fleet view stays small.
 const DevicePage = lazy(() =>
@@ -19,6 +21,22 @@ function PageLoading() {
     <div className="page">
       <span className="label">Loading</span>
     </div>
+  );
+}
+
+function Screens() {
+  const { pathname } = useLocation();
+  return (
+    <PageErrorBoundary resetKey={pathname}>
+      <Suspense fallback={<PageLoading />}>
+        <Routes>
+          <Route path="/" element={<FleetPage />} />
+          <Route path="/devices/:id" element={<DevicePage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </PageErrorBoundary>
   );
 }
 
@@ -52,13 +70,7 @@ function Gate() {
     <BrowserRouter>
       <LiveProvider>
         <AppShell>
-          <Suspense fallback={<PageLoading />}>
-            <Routes>
-              <Route path="/" element={<FleetPage />} />
-              <Route path="/devices/:id" element={<DevicePage />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
+          <Screens />
         </AppShell>
       </LiveProvider>
     </BrowserRouter>
