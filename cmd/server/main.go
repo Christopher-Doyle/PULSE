@@ -9,13 +9,16 @@ package main
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
 
+	"github.com/Christopher-Doyle/PULSE/internal/app"
 	"github.com/Christopher-Doyle/PULSE/internal/config"
 	"github.com/Christopher-Doyle/PULSE/internal/store"
 	"github.com/Christopher-Doyle/PULSE/internal/version"
+	"github.com/Christopher-Doyle/PULSE/internal/webui"
 )
 
 func main() {
@@ -32,6 +35,8 @@ func main() {
 		fmt.Printf("pulse-server %s (%s)\n", v.Version, v.Commit)
 	case "migrate":
 		err = runMigrate(ctx)
+	case "serve":
+		err = runServe(ctx)
 	default:
 		usage()
 	}
@@ -71,4 +76,16 @@ func runMigrate(ctx context.Context) error {
 		fmt.Printf("applied %s\n", name)
 	}
 	return nil
+}
+
+func newLogger(cfg config.Config) *slog.Logger {
+	return slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: cfg.LogLevel}))
+}
+
+func runServe(ctx context.Context) error {
+	cfg, err := config.Load(".env", false)
+	if err != nil {
+		return err
+	}
+	return app.Run(ctx, app.Options{Config: cfg, Log: newLogger(cfg), Static: webui.Dist()})
 }
