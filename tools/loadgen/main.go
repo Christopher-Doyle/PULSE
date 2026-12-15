@@ -117,14 +117,16 @@ func main() {
 }
 
 func run(ctx context.Context, server string, n int, duration time.Duration, speed float64, watch, dataDir, agentExe string) (*result, error) {
-	owner, tokens, err := enrol(ctx, server, n)
-	if err != nil {
-		return nil, err
-	}
 	watched, err := parseWatch(watch)
 	if err != nil {
 		return nil, err
 	}
+	owner, err := setupOwner(ctx, server)
+	if err != nil {
+		return nil, err
+	}
+	// The real agent registers first: registration is rate limited, and
+	// only the simulated registrations below wait and retry.
 	if agentExe != "" {
 		p, stopAgent, err := startAgent(ctx, owner, server, agentExe)
 		if err != nil {
@@ -132,6 +134,10 @@ func run(ctx context.Context, server string, n int, duration time.Duration, spee
 		}
 		defer stopAgent()
 		watched["agent"] = p
+	}
+	tokens, err := enrol(ctx, owner, server, n)
+	if err != nil {
+		return nil, err
 	}
 
 	res := &result{Started: time.Now().UTC(), Speed: speed, Devices: n, SimulatedSec: duration.Seconds(),
@@ -238,31 +244,36 @@ func (s session) registrationToken(ctx context.Context, server string) (string, 
 	return tok.Token, nil
 }
 
-// enrol completes the owner setup on a fresh server and registers n
-// agents, each with its own single-use registration token.
-func enrol(ctx context.Context, server string, n int) (session, []api.RegisterResponse, error) {
+// setupOwner completes the owner setup on a fresh server with a random
+// password that is never printed.
+func setupOwner(ctx context.Context, server string) (session, error) {
 	jar, _ := cookiejar.New(nil)
 	hc := &http.Client{Jar: jar, Timeout: 30 * time.Second}
 	pw := make([]byte, 24)
 	if _, err := rand.Read(pw); err != nil {
-		return session{}, nil, err
+		return session{}, err
 	}
 	var st api.SessionState
 	if err := call(ctx, hc, server, "", http.MethodPost, "/api/v1/auth/setup",
 		api.Credentials{Username: "loadgen", Password: base64.RawURLEncoding.EncodeToString(pw)}, &st); err != nil {
-		return session{}, nil, fmt.Errorf("owner setup (the server needs a fresh data directory): %w", err)
+		return session{}, fmt.Errorf("owner setup (the server needs a fresh data directory): %w", err)
 	}
-	owner := session{hc: hc, csrf: st.CSRFToken}
+	return session{hc: hc, csrf: st.CSRFToken}, nil
+}
+
+// enrol registers n simulated agents, each with its own single-use
+// registration token.
+func enrol(ctx context.Context, owner session, server string, n int) ([]api.RegisterResponse, error) {
 	client, err := agent.NewClient(server, "", "loadgen")
 	if err != nil {
-		return session{}, nil, err
+		return nil, err
 	}
 	out := make([]api.RegisterResponse, 0, n)
 	for i := range n {
 		// Registration tokens are single-use: one per device.
 		tok, err := owner.registrationToken(ctx, server)
 		if err != nil {
-			return session{}, nil, err
+			return nil, err
 		}
 		var r api.RegisterResponse
 		for attempt := 0; ; attempt++ {
@@ -276,11 +287,11 @@ func enrol(ctx context.Context, server string, n int) (session, []api.RegisterRe
 			break
 		}
 		if err != nil {
-			return session{}, nil, fmt.Errorf("registering device %d: %w", i+1, err)
+			return nil, fmt.Errorf("registering device %d: %w", i+1, err)
 		}
 		out = append(out, r)
 	}
-	return owner, out, nil
+	return out, nil
 }
 
 // startAgent registers and starts a real agent with a credentials file in
