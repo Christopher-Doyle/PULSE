@@ -124,7 +124,7 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) error {
 	}
 	f := credentialErrors(api.Credentials{Username: c.Username, Password: c.Password})
 	if strings.TrimSpace(c.SetupCode) == "" || len(c.SetupCode) > 64 {
-		f = append(f, api.FieldError{Field: "setup_code", Message: "enter the code from " + auth.SetupCodeFile + " in the server's data folder"})
+		f = append(f, api.FieldError{Field: "setup_code", Message: "is required: it is in " + auth.SetupCodeFile + " in the server's data folder"})
 	}
 	if len(f) > 0 {
 		return httpx.Validation(f...)
