@@ -228,13 +228,13 @@ func (s *Service) Register(ctx context.Context, client string, req api.RegisterR
 	}
 	var fields []api.FieldError
 	label := strings.TrimSpace(req.Label)
-	if label == "" || !printable(label, 64) {
+	if label == "" || !api.Printable(label, 64) {
 		fields = append(fields, api.FieldError{Field: "label", Message: "must be 1 to 64 printable characters"})
 	}
-	if !printable(req.Platform, 32) {
+	if !api.Printable(req.Platform, 32) {
 		fields = append(fields, api.FieldError{Field: "platform", Message: "must be at most 32 printable characters"})
 	}
-	if !printable(req.AgentVersion, 32) {
+	if !api.Printable(req.AgentVersion, 32) {
 		fields = append(fields, api.FieldError{Field: "agent_version", Message: "must be at most 32 printable characters"})
 	}
 	if req.ReplaceDeviceID != "" && !ids.IsUUID(req.ReplaceDeviceID) {

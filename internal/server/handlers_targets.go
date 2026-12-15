@@ -7,7 +7,6 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
-	"unicode/utf8"
 
 	"github.com/Christopher-Doyle/PULSE/internal/api"
 	"github.com/Christopher-Doyle/PULSE/internal/health"
@@ -87,8 +86,8 @@ func validateTarget(in api.ServiceTargetInput) (store.Target, []api.FieldError) 
 	if !ids.IsUUID(in.DeviceID) {
 		fe = append(fe, api.FieldError{Field: "device_id", Message: "must be a device ID"})
 	}
-	if n := utf8.RuneCountInString(t.Name); n < 1 || n > 64 {
-		fe = append(fe, api.FieldError{Field: "name", Message: "must be 1 to 64 characters"})
+	if t.Name == "" || !api.Printable(t.Name, 64) {
+		fe = append(fe, api.FieldError{Field: "name", Message: "must be 1 to 64 printable characters"})
 	}
 	raw := strings.TrimSpace(in.URL)
 	if len(raw) > api.MaxTargetURLLength {

@@ -11,7 +11,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 
 	"github.com/Christopher-Doyle/PULSE/internal/api"
 	"github.com/Christopher-Doyle/PULSE/internal/httpx"
@@ -428,8 +427,8 @@ func (s *Service) PutRule(ctx context.Context, id string, in api.AlertRuleInput)
 	cooldownSec := orDefault(in.CooldownSec, api.DefaultAlertCooldownSec)
 	var fe []api.FieldError
 	bad := func(field, msg string) { fe = append(fe, api.FieldError{Field: field, Message: msg}) }
-	if in.Name == "" || utf8.RuneCountInString(in.Name) > 64 {
-		bad("name", "must be 1 to 64 characters")
+	if in.Name == "" || !api.Printable(in.Name, 64) {
+		bad("name", "must be 1 to 64 printable characters")
 	}
 	if !known {
 		bad("metric", "must be a defined metric")

@@ -7,8 +7,6 @@ import (
 	"net/http"
 	"strings"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/Christopher-Doyle/PULSE/internal/api"
 	"github.com/Christopher-Doyle/PULSE/internal/httpx"
@@ -148,15 +146,7 @@ func (s *Server) getDevice(w http.ResponseWriter, r *http.Request) error {
 
 // validLabel accepts 1–64 printable characters without leading/trailing space.
 func validLabel(l string) bool {
-	if l == "" || l != strings.TrimSpace(l) || !utf8.ValidString(l) || utf8.RuneCountInString(l) > 64 {
-		return false
-	}
-	for _, r := range l {
-		if !unicode.IsPrint(r) {
-			return false
-		}
-	}
-	return true
+	return l != "" && l == strings.TrimSpace(l) && api.Printable(l, 64)
 }
 
 func (s *Server) patchDevice(w http.ResponseWriter, r *http.Request) error {

@@ -8,8 +8,6 @@ import (
 	"math"
 	"regexp"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/Christopher-Doyle/PULSE/internal/api"
 	"github.com/Christopher-Doyle/PULSE/internal/ids"
@@ -150,7 +148,7 @@ func Validate(b api.IngestBatch, r Rules) (Validated, error) {
 		})
 	}
 	if a := b.Agent; a != nil {
-		if !printable(a.Version, 32) {
+		if !api.Printable(a.Version, 32) {
 			add("agent.version", "must be at most 32 printable characters")
 		}
 		if !agentStateOK[a.State] {
@@ -193,22 +191,10 @@ func validLabels(l map[string]string) (string, string) {
 		if !labelKeyRE.MatchString(k) {
 			return "", "label keys must match ^[a-z][a-z0-9_.]{0,31}$"
 		}
-		if !printable(v, api.MaxLabelValueLen) {
+		if !api.Printable(v, api.MaxLabelValueLen) {
 			return "", fmt.Sprintf("label values must be at most %d printable characters", api.MaxLabelValueLen)
 		}
 	}
 	b, _ := json.Marshal(l) // map keys are sorted: canonical
 	return string(b), ""
-}
-
-func printable(s string, max int) bool {
-	if !utf8.ValidString(s) || utf8.RuneCountInString(s) > max {
-		return false
-	}
-	for _, r := range s {
-		if !unicode.IsPrint(r) {
-			return false
-		}
-	}
-	return true
 }
