@@ -53,22 +53,6 @@
   color: var(--muted);
 }
 
-.tag-synthetic,
-.tag-off {
-  margin-left: var(--s-1);
-  padding: 1px 6px;
-  border: 1px dashed var(--accent);
-  border-radius: var(--r-chip);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--accent);
-}
-
-.tag-off {
-  border-color: var(--muted);
-  color: var(--muted);
-}
-
 .alert-sentence {
   padding: 6px 10px;
   border-radius: var(--r-chip);
@@ -216,30 +200,10 @@ tr[data-disabled="true"] td {
   color: var(--muted);
 }
 
-.row-actions {
-  white-space: nowrap;
-  text-align: right;
-}
-
 .rule-editor {
   width: min(720px, calc(100vw - 32px));
   max-height: 84dvh;
   overflow-y: auto;
-}
-
-.rule-form {
-  display: grid;
-  gap: var(--s-2);
-}
-
-.rule-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: var(--s-2);
-}
-
-.rule-row .input-unit .input {
-  width: 100%;
 }
 
 .rule-preview {

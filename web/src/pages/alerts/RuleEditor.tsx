@@ -127,12 +127,13 @@ export function RuleEditor({ rule, onClose, onSaved }: Props) {
     suffix: string,
     spoken: string,
   ) => (
-    <label className="field">
-      <span>
+    <div className="field">
+      <label htmlFor={`re-in-${k}`}>
         {label} <span className="sr-only">({spoken})</span>
-      </span>
+      </label>
       <span className="input-unit">
         <input
+          id={`re-in-${k}`}
           className="input num"
           inputMode="decimal"
           value={form[k]}
@@ -149,7 +150,7 @@ export function RuleEditor({ rule, onClose, onSaved }: Props) {
           {errors[k]}
         </span>
       )}
-    </label>
+    </div>
   );
   const valueUnit = unit === "percent" ? "%" : unit;
   const valueSpoken = unit === "percent" ? "percent" : unit;
@@ -167,14 +168,15 @@ export function RuleEditor({ rule, onClose, onSaved }: Props) {
               <IconX size={16} aria-hidden="true" />
             </Dialog.Close>
           </div>
-          <form className="panel-body rule-form" onSubmit={(e) => void save(e)} noValidate>
+          <form className="panel-body form-stack" onSubmit={(e) => void save(e)} noValidate>
             <Dialog.Description className="sr-only">
               Set the threshold, how long it must be breached, and the hysteresis level it must pass
               back over to resolve.
             </Dialog.Description>
-            <label className="field">
-              <span>Name</span>
+            <div className="field">
+              <label htmlFor="re-in-name">Name</label>
               <input
+                id="re-in-name"
                 className="input"
                 value={form.name}
                 maxLength={64}
@@ -188,8 +190,8 @@ export function RuleEditor({ rule, onClose, onSaved }: Props) {
                   {errors.name}
                 </span>
               )}
-            </label>
-            <div className="rule-row">
+            </div>
+            <div className="form-row">
               <label className="field">
                 <span>Device</span>
                 <select
@@ -234,11 +236,11 @@ export function RuleEditor({ rule, onClose, onSaved }: Props) {
                 </select>
               </label>
             </div>
-            <div className="rule-row">
+            <div className="form-row">
               {field("threshold", "Threshold", valueUnit, valueSpoken)}
               {field("duration_sec", "Breach held for", "s", "seconds")}
             </div>
-            <div className="rule-row">
+            <div className="form-row">
               {field("clear_threshold", "Clears past", valueUnit, valueSpoken)}
               {field("clear_duration_sec", "Clear held for", "s", "seconds")}
               {field("cooldown_sec", "Cooldown", "s", "seconds")}
