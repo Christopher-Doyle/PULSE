@@ -273,3 +273,22 @@ kbd {
   filter: blur(4px);
   opacity: 0;
 }
+
+/* Two icons stacked in one cell, crossfading through a blur. */
+.swap {
+  display: inline-grid;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+}
+
+/* Small colour key used by chart and storage legends. */
+.legend-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  border-radius: 2px;
+}

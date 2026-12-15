@@ -21,15 +21,6 @@
   color: var(--muted);
 }
 
-.legend-swatch {
-  display: inline-block;
-  width: 12px;
-  height: 10px;
-  margin-right: 4px;
-  vertical-align: -1px;
-  border-radius: 2px;
-}
-
 .legend-gap {
   background: repeating-linear-gradient(135deg, var(--muted) 0 1px, transparent 1px 4px);
   border: 1px solid var(--hairline-strong);
