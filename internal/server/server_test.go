@@ -25,6 +25,7 @@ import (
 	"github.com/Christopher-Doyle/PULSE/internal/metrics"
 	"github.com/Christopher-Doyle/PULSE/internal/settings"
 	"github.com/Christopher-Doyle/PULSE/internal/store"
+	"github.com/Christopher-Doyle/PULSE/internal/stream"
 	"github.com/Christopher-Doyle/PULSE/internal/testutil"
 )
 
@@ -93,7 +94,8 @@ func newHarness(t *testing.T, demo bool) *harness {
 		t.Fatal(err)
 	}
 	h.auth = am
-	s := New(Deps{Store: st, Settings: set, Ingest: ing, Auth: am, Static: static,
+	hub := stream.New(stream.Options{Heartbeat: 20 * time.Millisecond, Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	s := New(Deps{Store: st, Settings: set, Ingest: ing, Auth: am, Static: static, Live: hub,
 		Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
 		Now:    clock, Hosts: hosts, Origins: AllowedOrigins(hosts, false, nil), Demo: demo, Alerts: al})
 	ts.Config.Handler = s.Handler()
@@ -744,5 +746,35 @@ func TestMutationsRequireAJSONContentType(t *testing.T) {
 		if resp.StatusCode != http.StatusUnsupportedMediaType {
 			t.Errorf("content type %q: status %d, want 415", ct, resp.StatusCode)
 		}
+	}
+}
+
+// An open event stream ends once its session does: here, by signing out.
+func TestSigningOutEndsTheEventStream(t *testing.T) {
+	h := newHarness(t, false)
+	h.signIn()
+	req, _ := http.NewRequest("GET", h.srv.URL+"/api/v1/live", nil)
+	req.AddCookie(h.cookie)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	expect(t, resp, 200)
+	ended := make(chan error, 1)
+	go func() {
+		_, err := io.Copy(io.Discard, resp.Body)
+		ended <- err
+	}()
+	select {
+	case <-ended:
+		t.Fatal("stream ended while signed in")
+	case <-time.After(100 * time.Millisecond):
+	}
+	expect(t, h.do("POST", "/api/v1/auth/logout", nil, nil), 204)
+	select {
+	case <-ended:
+	case <-time.After(3 * time.Second):
+		t.Fatal("stream kept running after sign-out")
 	}
 }

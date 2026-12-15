@@ -24,10 +24,13 @@ import (
 const (
 	DefaultRingSize   = 2048
 	DefaultMaxClients = 32
-	clientBuffer      = 256
-	heartbeatEvery    = 15 * time.Second
-	writeTimeout      = 10 * time.Second
-	retryMillis       = 3000
+	// DefaultMaxPerAddress bounds the streams one client address can hold,
+	// so a single caller cannot take every slot.
+	DefaultMaxPerAddress = 8
+	clientBuffer         = 256
+	heartbeatEvery       = 15 * time.Second
+	writeTimeout         = 10 * time.Second
+	retryMillis          = 3000
 )
 
 // Resync reasons sent in the resync event payload.
@@ -39,11 +42,12 @@ const (
 
 // Options tune a Hub.
 type Options struct {
-	RingSize   int
-	MaxClients int
-	Heartbeat  time.Duration
-	Now        func() time.Time
-	Log        *slog.Logger
+	RingSize      int
+	MaxClients    int
+	MaxPerAddress int
+	Heartbeat     time.Duration
+	Now           func() time.Time
+	Log           *slog.Logger
 }
 
 // Hub is the event fan-out. It implements server.Live.
@@ -55,9 +59,11 @@ type Hub struct {
 	seq     uint64
 	ring    []api.Event // oldest first, at most RingSize
 	clients map[*client]struct{}
+	perAddr map[string]int
 }
 
 type client struct {
+	addr   string
 	ch     chan api.Event
 	kicked chan struct{}
 	once   sync.Once
@@ -73,6 +79,9 @@ func New(opts Options) *Hub {
 	if opts.MaxClients <= 0 {
 		opts.MaxClients = DefaultMaxClients
 	}
+	if opts.MaxPerAddress <= 0 {
+		opts.MaxPerAddress = DefaultMaxPerAddress
+	}
 	if opts.Heartbeat <= 0 {
 		opts.Heartbeat = heartbeatEvery
 	}
@@ -82,7 +91,7 @@ func New(opts Options) *Hub {
 	if opts.Log == nil {
 		opts.Log = slog.Default()
 	}
-	return &Hub{opts: opts, epoch: ids.NewUUID()[:8], clients: map[*client]struct{}{}}
+	return &Hub{opts: opts, epoch: ids.NewUUID()[:8], clients: map[*client]struct{}{}, perAddr: map[string]int{}}
 }
 
 func (h *Hub) idOf(seq uint64) string { return h.epoch + "-" + strconv.FormatUint(seq, 10) }
@@ -131,7 +140,7 @@ func (h *Hub) Publish(typ, resourceID string, payload any) api.Event {
 		case c.ch <- ev:
 		default:
 			c.kick()
-			delete(h.clients, c)
+			h.removeLocked(c)
 		}
 	}
 	return ev
@@ -152,16 +161,17 @@ func (h *Hub) parseCursor(id string) (uint64, bool) {
 
 // subscribe registers a client and computes its replay atomically, so no
 // event can fall between the replay and the live feed.
-func (h *Hub) subscribe(lastID string) (c *client, replay []api.Event, resync string, err error) {
+func (h *Hub) subscribe(lastID, addr string) (c *client, replay []api.Event, resync string, err error) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	if len(h.clients) >= h.opts.MaxClients {
+	if len(h.clients) >= h.opts.MaxClients || h.perAddr[addr] >= h.opts.MaxPerAddress {
 		e := httpx.Errorf(http.StatusServiceUnavailable, api.CodeUnavailable, "too many live connections")
 		e.RetryAfter = 5
 		return nil, nil, "", e
 	}
-	c = &client{ch: make(chan api.Event, clientBuffer), kicked: make(chan struct{})}
+	c = &client{addr: addr, ch: make(chan api.Event, clientBuffer), kicked: make(chan struct{})}
 	h.clients[c] = struct{}{}
+	h.perAddr[addr]++
 	if lastID == "" {
 		return c, nil, "", nil
 	}
@@ -183,13 +193,30 @@ func (h *Hub) subscribe(lastID string) (c *client, replay []api.Event, resync st
 
 func (h *Hub) unsubscribe(c *client) {
 	h.mu.Lock()
-	delete(h.clients, c)
+	h.removeLocked(c)
 	h.mu.Unlock()
 }
 
-// ServeHTTP streams events. The cursor comes from the Last-Event-ID header
+// removeLocked forgets a client once; h.mu must be held.
+func (h *Hub) removeLocked(c *client) {
+	if _, ok := h.clients[c]; !ok {
+		return
+	}
+	delete(h.clients, c)
+	if h.perAddr[c.addr]--; h.perAddr[c.addr] <= 0 {
+		delete(h.perAddr, c.addr)
+	}
+}
+
+// ServeHTTP streams events with no validity re-check; see Serve.
+func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) { h.Serve(w, r, nil) }
+
+// Serve streams events. The cursor comes from the Last-Event-ID header
 // (sent by browsers on reconnect) or the last_event_id query parameter.
-func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+// stillValid, if set, is asked at every heartbeat whether the caller may
+// keep listening (for example, that its session has not ended); the stream
+// closes when it says no.
+func (h *Hub) Serve(w http.ResponseWriter, r *http.Request, stillValid func() bool) {
 	lastID := r.Header.Get("Last-Event-ID")
 	if lastID == "" {
 		lastID = r.URL.Query().Get("last_event_id")
@@ -197,7 +224,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if len(lastID) > 64 {
 		lastID = "invalid"
 	}
-	c, replay, resync, err := h.subscribe(lastID)
+	c, replay, resync, err := h.subscribe(lastID, httpx.ClientIP(r))
 	if err != nil {
 		httpx.WriteError(w, r, err)
 		return
@@ -271,6 +298,9 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		case <-tick.C:
+			if stillValid != nil && !stillValid() {
+				return
+			}
 			if write(": keep-alive\n\n") != nil {
 				return
 			}

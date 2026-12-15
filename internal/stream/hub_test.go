@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -166,7 +167,7 @@ func TestClientCapRefusesExtraStreams(t *testing.T) {
 
 func TestSlowClientIsDroppedWithResync(t *testing.T) {
 	h := New(Options{Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
-	c, _, _, err := h.subscribe("")
+	c, _, _, err := h.subscribe("", "192.0.2.1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -204,6 +205,64 @@ func TestStreamEndsWithRequestContext(t *testing.T) {
 	case <-done:
 	case <-time.After(2 * time.Second):
 		t.Fatal("stream did not end")
+	}
+	if h.Clients() != 0 {
+		t.Fatal("client not unsubscribed")
+	}
+}
+
+// One address cannot hold every stream slot; slots come back when its
+// streams end, including streams dropped for being too slow.
+func TestStreamsAreCappedPerAddress(t *testing.T) {
+	h := New(Options{MaxPerAddress: 2, Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	a1, _, _, err1 := h.subscribe("", "192.0.2.1")
+	_, _, _, err2 := h.subscribe("", "192.0.2.1")
+	if err1 != nil || err2 != nil {
+		t.Fatal(err1, err2)
+	}
+	if _, _, _, err := h.subscribe("", "192.0.2.1"); err == nil {
+		t.Fatal("a third stream from one address was accepted")
+	}
+	if _, _, _, err := h.subscribe("", "198.51.100.1"); err != nil {
+		t.Fatalf("another address was refused: %v", err)
+	}
+	h.unsubscribe(a1)
+	h.unsubscribe(a1) // twice is harmless
+	if _, _, _, err := h.subscribe("", "192.0.2.1"); err != nil {
+		t.Fatalf("slot not returned: %v", err)
+	}
+	// Overflow every client: the dropped ones free their slots.
+	for range clientBuffer + 1 {
+		h.Publish(api.EventSamples, "x", nil)
+	}
+	h.mu.Lock()
+	n := len(h.perAddr)
+	h.mu.Unlock()
+	if h.Clients() != 0 || n != 0 {
+		t.Fatalf("after dropping slow clients: %d clients, %d addresses counted", h.Clients(), n)
+	}
+}
+
+// The stream asks at every heartbeat whether it may continue, so a session
+// that ends (sign-out, owner reset) stops receiving events.
+func TestStreamEndsWhenNoLongerValid(t *testing.T) {
+	h := New(Options{Heartbeat: 10 * time.Millisecond, Log: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	var valid atomic.Bool
+	valid.Store(true)
+	req := httptest.NewRequest("GET", "/", nil)
+	done := make(chan struct{})
+	go func() { h.Serve(httptest.NewRecorder(), req, valid.Load); close(done) }()
+	waitClients(t, h, 1)
+	select {
+	case <-done:
+		t.Fatal("stream ended while still valid")
+	case <-time.After(60 * time.Millisecond):
+	}
+	valid.Store(false)
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("stream kept running after it stopped being valid")
 	}
 	if h.Clients() != 0 {
 		t.Fatal("client not unsubscribed")

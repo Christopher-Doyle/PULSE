@@ -20,7 +20,9 @@ import (
 
 // Live is the event stream (implemented by internal/stream).
 type Live interface {
-	http.Handler
+	// Serve streams events until the client leaves or stillValid, asked
+	// periodically, returns false.
+	Serve(w http.ResponseWriter, r *http.Request, stillValid func() bool)
 	Cursor() string
 	Clients() int
 	QueueDepth() int
@@ -156,7 +158,14 @@ func (s *Server) routes() {
 	m.Handle("GET /api/v1/service-targets/{id}/checks", s.authed(s.listChecks))
 	if s.d.Live != nil {
 		m.Handle("GET /api/v1/live", s.authed(func(w http.ResponseWriter, r *http.Request) error {
-			s.d.Live.ServeHTTP(w, r)
+			// A stream outlives the request that authorised it, so the
+			// session is re-checked at every heartbeat: signing out, a
+			// reset owner or an expired session ends the stream. A
+			// database error does not.
+			s.d.Live.Serve(w, r, func() bool {
+				p, err := s.d.Auth.Resolve(r.Context(), r)
+				return err != nil || p != nil
+			})
 			return nil
 		}))
 	}
