@@ -12,7 +12,13 @@ to review by hand.
   `log/slog` logging, `embed` for the dashboard bundle.
 - Third-party Go modules, each reviewed for licence, maintenance and advisories:
   - `github.com/shirou/gopsutil/v4` (BSD-3-Clause) — cross-platform CPU, memory
-    and disk counters without elevated privileges.
+    and disk counters without elevated privileges. The agent calls only
+    `cpu.Times`, `mem.VirtualMemory` and `disk.Usage`. Its platform modules are
+    linked per target: `go-ole` and `wmi` on Windows (packaged with `cpu` though
+    the agent does not call WMI), `tklauser/go-sysconf` and `numcpus` on Linux
+    and macOS, and `ebitengine/purego` on macOS (system calls without CGO).
+    `testify`, `go-cmp` and `yaml` appear in `go.sum` only as gopsutil's test
+    dependencies and are not compiled into any binary.
   - `modernc.org/sqlite` (BSD-3-Clause) — pure-Go SQLite, so Windows builds need
     no CGO toolchain. Used in WAL mode.
   - `golang.org/x/crypto` (BSD-3-Clause) — Argon2id for the owner password.
